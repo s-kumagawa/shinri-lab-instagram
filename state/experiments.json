@@ -65,7 +65,7 @@
  },
  {
   "id": "E006",
-  "status": "running",
+  "status": "inconclusive",
   "hypothesis": "選択肢が出た瞬間に「正解は最後に発表！」と予告すると、約4秒地点の離脱が減り完走率が上がる",
   "variable": "teaser",
   "control": "none",
@@ -73,7 +73,9 @@
   "metric": "completion_%",
   "min_n": 3,
   "threshold": 0.2,
-  "started": "2026-11-23"
+  "started": "2026-11-23",
+  "decided": "2026-11-29",
+  "result": "差なし。完走率の中央値 予告なし29.6%（3本）→ 予告あり32.4%（3本）で+9%（基準20%未満）。予告は標準にしない（今後はオフ）"
  },
  {
   "id": "E007",

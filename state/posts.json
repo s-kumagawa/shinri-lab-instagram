@@ -1099,5 +1099,26 @@
    "ig_reels_avg_watch_time": 4538
   },
   "follower_delta_d1": 0
+ },
+ {
+  "media_id": "18119034713466894",
+  "permalink": "https://www.instagram.com/reel/DgUpTWPhCNU/",
+  "timestamp": "2026-11-29T10:45:26+0000",
+  "type": "reel",
+  "slug": "2026-11-29_quiz-planning",
+  "topic": "習慣",
+  "hook": "卒論、自分の予想どおりに書き終えたのは？",
+  "test": null,
+  "series": "quiz",
+  "format": "quiz",
+  "vars": {
+   "format": "brand_v1",
+   "length_s": "14",
+   "cta": "comment",
+   "hook_type": "plain",
+   "teaser": "none"
+  },
+  "hypothesis": "E006",
+  "duration": 14.0
  }
 ]
