@@ -812,6 +812,20 @@
    "follows": null,
    "profile_visits": null,
    "ig_reels_avg_watch_time": 4902
+  },
+  "d7": {
+   "auto": true,
+   "age_h": 168,
+   "measured_at": "2026-11-29T19:43",
+   "reach": 131,
+   "views": 150,
+   "likes": 0,
+   "comments": 0,
+   "saved": 0,
+   "shares": 0,
+   "follows": null,
+   "profile_visits": null,
+   "ig_reels_avg_watch_time": 4902
   }
  },
  {
@@ -998,7 +1012,21 @@
    "profile_visits": null,
    "ig_reels_avg_watch_time": 5675
   },
-  "follower_delta_d1": 0
+  "follower_delta_d1": 0,
+  "d3": {
+   "auto": true,
+   "age_h": 72,
+   "measured_at": "2026-11-29T19:43",
+   "reach": 113,
+   "views": 135,
+   "likes": 0,
+   "comments": 0,
+   "saved": 0,
+   "shares": 0,
+   "follows": null,
+   "profile_visits": null,
+   "ig_reels_avg_watch_time": 5675
+  }
  },
  {
   "media_id": "18131498839863033",
@@ -1055,6 +1083,21 @@
    "teaser": "teaser"
   },
   "hypothesis": "E006",
-  "duration": 14.0
+  "duration": 14.0,
+  "d1": {
+   "auto": true,
+   "age_h": 24,
+   "measured_at": "2026-11-29T19:43",
+   "reach": 105,
+   "views": 117,
+   "likes": 0,
+   "comments": 0,
+   "saved": 0,
+   "shares": 0,
+   "follows": null,
+   "profile_visits": null,
+   "ig_reels_avg_watch_time": 4538
+  },
+  "follower_delta_d1": 0
  }
 ]
