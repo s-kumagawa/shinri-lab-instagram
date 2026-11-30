@@ -1163,5 +1163,26 @@
    "ig_reels_avg_watch_time": 3696
   },
   "follower_delta_d1": 0
+ },
+ {
+  "media_id": "18195016984409501",
+  "permalink": "https://www.instagram.com/reel/DgXONtyxEEz/",
+  "timestamp": "2026-11-30T10:46:35+0000",
+  "type": "reel",
+  "slug": "2026-11-30_quiz-default",
+  "topic": "日常の心理",
+  "hook": "臓器提供、最初の設定で同意率は変わる？",
+  "test": null,
+  "series": "quiz",
+  "format": "quiz",
+  "vars": {
+   "format": "brand_v1",
+   "length_s": "14",
+   "cta": "comment",
+   "hook_type": "plain",
+   "teaser": "none"
+  },
+  "hypothesis": "E004",
+  "duration": 14.0
  }
 ]
