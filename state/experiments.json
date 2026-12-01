@@ -79,13 +79,15 @@
  },
  {
   "id": "E007",
-  "status": "backlog",
-  "hypothesis": "「自分ならどうする？」と考えさせる場面型の問題は、研究の数字を当てる問題より完走率が高い（#02・#08が上位）",
+  "status": "running",
+  "hypothesis": "問題文を「あなたが〜」の場面型にすると、第三者の実験を当てる事実型より完走率が上がる",
   "variable": "q_type",
-  "control": "number",
-  "treatment": "scenario",
+  "control": "fact",
+  "treatment": "scene",
   "metric": "completion_%",
   "min_n": 3,
-  "threshold": 0.2
+  "threshold": 0.2,
+  "started": "2026-12-02",
+  "note": "判定ルール：問題文が「あなた」で始まる場面設定なら scene、第三者の実験・事実を問うなら fact。E004（cta）と交差させて割り当て"
  }
 ]

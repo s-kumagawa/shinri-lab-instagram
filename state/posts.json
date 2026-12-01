@@ -1227,5 +1227,26 @@
    "ig_reels_avg_watch_time": 4004
   },
   "follower_delta_d1": 0
+ },
+ {
+  "media_id": "17903908989389628",
+  "permalink": "https://www.instagram.com/reel/DgZzKqfqL2Y/",
+  "timestamp": "2026-12-01T10:47:53+0000",
+  "type": "reel",
+  "slug": "2026-12-01_quiz-blindness",
+  "topic": "人間関係",
+  "hook": "選んだ写真をすり替えられても気づく？",
+  "test": null,
+  "series": "quiz",
+  "format": "quiz",
+  "vars": {
+   "format": "brand_v1",
+   "length_s": "14",
+   "cta": "share",
+   "hook_type": "plain",
+   "teaser": "none"
+  },
+  "hypothesis": "E004",
+  "duration": 14.0
  }
 ]

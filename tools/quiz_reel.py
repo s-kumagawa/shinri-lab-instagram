@@ -8,7 +8,8 @@ content = {
   "term": "0.1秒の第一印象",                 # 用語バッジ
   "ref": "Willis & Todorov (2006) Psychological Science",
   "teaser": true,                           # （任意）選択肢と同時に「正解は最後に発表！」を出す（実験E006）
-  "cta": "share"                            # （任意）エンドカードを「友達に出題」に（実験E004）。既定は comment
+  "cta": "share",                           # （任意）エンドカードを「友達に出題」に（実験E004）。既定は comment
+  "tag": "多数派！", "drum": "多かったのは…"  # （任意）正解のない「どっちを選ぶ？」型の問題用
 }
 ブランド要素：黄色×黒の配色、シリーズ名「3秒心理クイズ」、キャラクター「ハカセ」、
 決まった効果音（ポップ・カウントダウン・正解チャイム）。"""
@@ -238,7 +239,7 @@ def quiz_reel(c, out, tmp):
                     kk2 = back((t - T_REV) / 0.3)
                     def tag(d, w, h):
                         d.rounded_rectangle((6, 6, w - 6, h - 6), radius=(h - 12) // 2, fill=WHITE, outline=INK, width=6)
-                        d.text((w / 2, h / 2), '正解！', font=font(50), fill=CORAL, anchor='mm')
+                        d.text((w / 2, h / 2), c.get('tag', '正解！'), font=font(50), fill=CORAL, anchor='mm')
                     late.append((tag, (int(x1 - 230), int(yb - 40), int(x1 + 10), int(yb + 60)), kk2))
 
             for fn, box, kk2 in late:
@@ -263,7 +264,7 @@ def quiz_reel(c, out, tmp):
                 outlined(dr, (360, Z + 195), '答えてね！', 64, sw=8)
             # 正解は…
             if T_DRUM <= t < T_REV:
-                outlined(dr, (W / 2, Z + 150), '正解は…', 120, sw=12)
+                outlined(dr, (W / 2, Z + 150), c.get('drum', '正解は…'), 120, sw=12)
             # 根拠
             if t >= T_EXP:
                 kk = ease((t - T_EXP) / 0.35)

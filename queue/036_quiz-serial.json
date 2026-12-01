@@ -1,0 +1,36 @@
+{
+ "slug": "quiz-serial",
+ "type": "quiz",
+ "series": "quiz",
+ "topic": "習慣",
+ "hook": "単語リスト、よく覚えていたのはどこ？",
+ "hypothesis": "E004",
+ "hypotheses": [
+  "E004",
+  "E007"
+ ],
+ "vars": {
+  "format": "brand_v1",
+  "length_s": "14",
+  "cta": "comment",
+  "hook_type": "plain",
+  "teaser": "none",
+  "q_type": "fact"
+ },
+ "content": {
+  "no": 20,
+  "q": "単語を順番に聞いて\n思い出す実験\nよく覚えていたのは？",
+  "choices": [
+   "最初と最後",
+   "真ん中",
+   "どこも同じ"
+  ],
+  "answer": 0,
+  "reveal": "最初と最後の単語ほど\nよく思い出された\n真ん中は忘れやすい",
+  "term": "系列位置効果",
+  "ref": "Murdock (1962) J. Experimental Psych.",
+  "teaser": false,
+  "cta": "comment"
+ },
+ "caption": "【3秒心理クイズ】単語のリストを順番に聞いて、あとで思い出す実験。よく覚えていたのはどこ？\n\nA：最初と最後\nB：真ん中\nC：どこも同じ\n\nA・B・Cでコメントしてね💬\n（答えは動画の最後で発表）\n\n.\n.\n.\n\n▼答えと解説\n正解は A：最初と最後\n\n最初のほうの単語（初頭効果）と最後のほうの単語（新近効果）がよく思い出され、真ん中は忘れられやすいことがわかりました。これが【系列位置効果】です。\n\nプレゼンや自己紹介は、大事なことを最初と最後に。\n\n出典：Murdock (1962) Journal of Experimental Psychology\n\n━━━━━━━━━━\nしんりラボ｜根拠のある心理学\n毎日1問、研究にもとづく心理クイズ\n→ @shinri.lab.jp\n━━━━━━━━━━\n\n#心理学 #心理クイズ #記憶術 #プレゼン #心理学豆知識"
+}

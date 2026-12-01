@@ -99,7 +99,7 @@ def publish(post_dir, base_url):
            'type': m['type'], 'slug': os.path.basename(post_dir.rstrip('/')),
            'topic': m.get('topic'), 'hook': m.get('hook'), 'test': m.get('test'),
            'series': m.get('series'), 'format': m.get('format'), 'vars': m.get('vars'),
-           'hypothesis': m.get('hypothesis'), 'duration': m.get('duration')}
+           'hypothesis': m.get('hypothesis'), 'hypotheses': m.get('hypotheses'), 'duration': m.get('duration')}
     log = os.path.join(ROOT, 'state', 'posts.json')
     posts = json.load(open(log, encoding='utf-8')) if os.path.exists(log) else []
     posts.append(rec)

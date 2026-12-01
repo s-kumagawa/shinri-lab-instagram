@@ -19,7 +19,7 @@ def build(spec_path, date=None):
     sp = json.load(open(spec_path, encoding='utf-8'))
     date = date or dt.datetime.now(JST).strftime('%Y-%m-%d')
     out = os.path.join(ROOT, 'posts', f'{date}_{sp["slug"]}'); os.makedirs(out, exist_ok=True)
-    man = {k: sp.get(k) for k in ('type', 'series', 'topic', 'hook', 'test', 'vars', 'hypothesis')}
+    man = {k: sp.get(k) for k in ('type', 'series', 'topic', 'hook', 'test', 'vars', 'hypothesis', 'hypotheses')}
     man['caption'] = sp['caption']
     if sp['type'] == 'carousel':
         d = sp['content']; total = len(d['items']) + 3
