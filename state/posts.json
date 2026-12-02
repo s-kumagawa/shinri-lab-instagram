@@ -1291,5 +1291,31 @@
    "ig_reels_avg_watch_time": 5576
   },
   "follower_delta_d1": 0
+ },
+ {
+  "media_id": "18662628736023217",
+  "permalink": "https://www.instagram.com/reel/DgcXzL_hltY/",
+  "timestamp": "2026-12-02T10:46:17+0000",
+  "type": "reel",
+  "slug": "2026-12-02_quiz-towel",
+  "topic": "人間関係",
+  "hook": "タオルの再利用、効いたメッセージは？",
+  "test": null,
+  "series": "quiz",
+  "format": "quiz",
+  "vars": {
+   "format": "brand_v1",
+   "length_s": "14",
+   "cta": "comment",
+   "hook_type": "plain",
+   "teaser": "none",
+   "q_type": "fact"
+  },
+  "hypothesis": "E004",
+  "hypotheses": [
+   "E004",
+   "E007"
+  ],
+  "duration": 14.0
  }
 ]
