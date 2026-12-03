@@ -1360,5 +1360,31 @@
    "ig_reels_avg_watch_time": 1590
   },
   "follower_delta_d1": 0
+ },
+ {
+  "media_id": "17991937202878380",
+  "permalink": "https://www.instagram.com/reel/Dge8vopTUyX/",
+  "timestamp": "2026-12-03T10:47:47+0000",
+  "type": "reel",
+  "slug": "2026-12-03_quiz-sunkcost",
+  "topic": "お金・消費",
+  "hook": "あなたならどっちの旅行に行く？",
+  "test": null,
+  "series": "quiz",
+  "format": "quiz",
+  "vars": {
+   "format": "brand_v1",
+   "length_s": "14",
+   "cta": "share",
+   "hook_type": "plain",
+   "teaser": "none",
+   "q_type": "scene"
+  },
+  "hypothesis": "E004",
+  "hypotheses": [
+   "E004",
+   "E007"
+  ],
+  "duration": 14.0
  }
 ]

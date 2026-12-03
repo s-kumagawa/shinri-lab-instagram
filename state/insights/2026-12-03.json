@@ -1,10 +1,10 @@
 {
- "taken_at": "2026-12-03T19:44:20.789928+09:00",
+ "taken_at": "2026-12-03T19:48:26.972953+09:00",
  "account": {
   "id": "17841473061253620",
   "followers_count": 10,
   "follows_count": 0,
-  "media_count": 24,
+  "media_count": 25,
   "username": "shinri.lab.jp",
   "day": {
    "reach": 0,
@@ -15,6 +15,27 @@
   }
  },
  "media": [
+  {
+   "id": "17991937202878380",
+   "caption": "【3秒心理クイズ】あなたは2つの旅行を予約済み。でも日程が重なってしまった！どっちに行く？（キャンセル料は戻らない）\n\n",
+   "comments_count": 0,
+   "like_count": 0,
+   "media_product_type": "REELS",
+   "media_type": "VIDEO",
+   "permalink": "https://www.instagram.com/reel/Dge8vopTUyX/",
+   "timestamp": "2026-12-03T10:47:47+0000",
+   "insights": {
+    "reach": 0,
+    "views": 0,
+    "likes": 0,
+    "comments": 0,
+    "shares": 0,
+    "saved": 0,
+    "total_interactions": 0,
+    "ig_reels_avg_watch_time": 0,
+    "ig_reels_video_view_total_time": 0
+   }
+  },
   {
    "id": "18662628736023217",
    "caption": "【3秒心理クイズ】ホテルのタオル再利用のお願い。より多くの人が再利用したのはどっちのメッセージ？\n\nA：環境を守るために",
