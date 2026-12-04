@@ -1429,5 +1429,31 @@
    "ig_reels_avg_watch_time": 4878
   },
   "follower_delta_d1": 0
+ },
+ {
+  "media_id": "18107380451023946",
+  "permalink": "https://www.instagram.com/reel/DghhXPWIfVd/",
+  "timestamp": "2026-12-04T10:46:15+0000",
+  "type": "reel",
+  "slug": "2026-12-04_quiz-spacing",
+  "topic": "習慣",
+  "hook": "同じ勉強時間、長く覚えていたのは？",
+  "test": null,
+  "series": "quiz",
+  "format": "quiz",
+  "vars": {
+   "format": "brand_v1",
+   "length_s": "14",
+   "cta": "share",
+   "hook_type": "plain",
+   "teaser": "none",
+   "q_type": "fact"
+  },
+  "hypothesis": "E004",
+  "hypotheses": [
+   "E004",
+   "E007"
+  ],
+  "duration": 14.0
  }
 ]

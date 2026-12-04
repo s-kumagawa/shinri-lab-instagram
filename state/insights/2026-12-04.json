@@ -1,10 +1,10 @@
 {
- "taken_at": "2026-12-04T19:44:02.989769+09:00",
+ "taken_at": "2026-12-04T19:46:40.258058+09:00",
  "account": {
   "id": "17841473061253620",
   "followers_count": 10,
   "follows_count": 0,
-  "media_count": 25,
+  "media_count": 26,
   "username": "shinri.lab.jp",
   "day": {
    "reach": 29,
@@ -16,6 +16,27 @@
  },
  "media": [
   {
+   "id": "18107380451023946",
+   "caption": "【3秒心理クイズ】同じ勉強時間なら、長く覚えていられるのはどっち？\n\nA：一気にまとめて勉強\nB：日を分けて少しずつ勉強",
+   "comments_count": 0,
+   "like_count": 0,
+   "media_product_type": "REELS",
+   "media_type": "VIDEO",
+   "permalink": "https://www.instagram.com/reel/DghhXPWIfVd/",
+   "timestamp": "2026-12-04T10:46:15+0000",
+   "insights": {
+    "reach": 0,
+    "views": 0,
+    "likes": 0,
+    "comments": 0,
+    "shares": 0,
+    "saved": 0,
+    "total_interactions": 0,
+    "ig_reels_avg_watch_time": 0,
+    "ig_reels_video_view_total_time": 0
+   }
+  },
+  {
    "id": "17991937202878380",
    "caption": "【3秒心理クイズ】あなたは2つの旅行を予約済み。でも日程が重なってしまった！どっちに行く？（キャンセル料は戻らない）\n\n",
    "comments_count": 0,
@@ -26,7 +47,7 @@
    "timestamp": "2026-12-03T10:47:47+0000",
    "insights": {
     "reach": 72,
-    "views": 86,
+    "views": 91,
     "likes": 0,
     "comments": 0,
     "shares": 0,
