@@ -9,7 +9,8 @@ content = {
   "ref": "Willis & Todorov (2006) Psychological Science",
   "teaser": true,                           # （任意）選択肢と同時に「正解は最後に発表！」を出す（実験E006）
   "cta": "share",                           # （任意）エンドカードを「友達に出題」に（実験E004）。既定は comment
-  "tag": "多数派！", "drum": "多かったのは…"  # （任意）正解のない「どっちを選ぶ？」型の問題用
+  "tag": "多数派！", "drum": "多かったのは…", # （任意）正解のない「どっちを選ぶ？」型の問題用
+  "open": "instant"                         # （任意）1コマ目から帯と問題を表示（2026-12-06 方向転換 v2）
 }
 ブランド要素：黄色×黒の配色、シリーズ名「3秒心理クイズ」、キャラクター「ハカセ」、
 決まった効果音（ポップ・カウントダウン・正解チャイム）。"""
@@ -188,7 +189,7 @@ def quiz_reel(c, out, tmp):
             x0 = x + off
             dr.polygon([(x0, 0), (x0 + 60, 0), (x0 + 60 + H * 0.5, H), (x0 + H * 0.5, H)], fill=YEL2 + (255,))
         # 上部の帯：シリーズ名
-        k = back((t - 0.0) / 0.35)
+        k = 1.0 if c.get('open') == 'instant' else back((t - 0.0) / 0.35)  # v2: 1コマ目から帯を表示
         def band(d, w, h):
             d.rounded_rectangle((0, 0, w, h), radius=h // 2, fill=INK)
             d.text((w / 2, h / 2), f"3秒心理クイズ  #{c.get('no', 1):02d}", font=font(54), fill=YEL, anchor='mm')
@@ -199,7 +200,7 @@ def quiz_reel(c, out, tmp):
         if t < T_END:
             # 問題文
             qs = min(fit(dr, qlines, 112, 960, 12), int(330 / (1.24 * len(qlines))))
-            k = back((t - T_Q) / 0.35)
+            k = 1.0 if c.get('open') == 'instant' else back((t - T_Q) / 0.35)  # v2: 1コマ目から問題を表示
             def qdraw(d, w, h):
                 y = h / 2 - (len(qlines) - 1) * qs * 0.62
                 for ln in qlines:

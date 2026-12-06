@@ -1,0 +1,34 @@
+{
+ "slug": "quiz-ultimatum",
+ "type": "quiz",
+ "series": "quiz",
+ "topic": "お金・消費",
+ "hook": "1万円を分ける。2千円なら受け取る？",
+ "hypothesis": "E008",
+ "vars": {
+  "format": "brand_v2",
+  "length_s": "14",
+  "cta": "comment",
+  "hook_type": "plain",
+  "teaser": "none",
+  "q_type": "scene"
+ },
+ "content": {
+  "no": 21,
+  "q": "相手が1万円を分ける\nあなたの分は2千円\n受け取る？断る？",
+  "choices": [
+   "受け取る",
+   "断る（2人とも0円）"
+  ],
+  "answer": 1,
+  "reveal": "合理的には受け取るのが得なのに\n2割ほどの低い提案は\n約半数が断った",
+  "term": "最後通牒ゲーム",
+  "ref": "Camerer (2003) Behavioral Game Theory",
+  "teaser": false,
+  "cta": "comment",
+  "open": "instant",
+  "tag": "多数派！",
+  "drum": "多かったのは…"
+ },
+ "caption": "【3秒心理クイズ】相手が1万円を2人で分ける。あなたの取り分は2千円。断ると2人とも0円。あなたなら？\n\nA：受け取る\nB：断る（2人とも0円になる）\n\nあなたはどっち？A・Bでコメントしてね💬\n（答えは動画の最後で発表）\n\n.\n.\n.\n\n▼答えと解説\n実験で多かったのは… 断る人が約半数\n\nお金だけ考えれば、2千円でも受け取ったほうが得です。\nでも多くの実験で、2割以下のような低い提案は約半数の人が断りました。\n人は損をしてでも「不公平」を罰したくなる。これが【最後通牒ゲーム】で見られる心理です。\n\n出典：Güth, Schmittberger & Schwarze (1982) / Camerer (2003) Behavioral Game Theory\n\n━━━━━━━━━━\nしんりラボ｜根拠のある心理学\n毎日1問、研究にもとづく心理クイズ\n→ @shinri.lab.jp\n━━━━━━━━━━\n\n#心理学 #心理クイズ #行動経済学 #お金の心理学"
+}

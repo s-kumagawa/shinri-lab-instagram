@@ -1567,5 +1567,31 @@
    "ig_reels_avg_watch_time": 6119
   },
   "follower_delta_d1": 0
+ },
+ {
+  "media_id": "17970875310230044",
+  "permalink": "https://www.instagram.com/reel/DgmrDL9BMQM/",
+  "timestamp": "2026-12-06T10:47:07+0000",
+  "type": "reel",
+  "slug": "2026-12-06_quiz-endowment",
+  "topic": "お金・消費",
+  "hook": "もらったマグカップ、いくらなら売る？",
+  "test": null,
+  "series": "quiz",
+  "format": "quiz",
+  "vars": {
+   "format": "brand_v1",
+   "length_s": "14",
+   "cta": "comment",
+   "hook_type": "plain",
+   "teaser": "none",
+   "q_type": "scene"
+  },
+  "hypothesis": "E004",
+  "hypotheses": [
+   "E004",
+   "E007"
+  ],
+  "duration": 14.0
  }
 ]

@@ -1,10 +1,10 @@
 {
- "taken_at": "2026-12-06T19:44:32.380565+09:00",
+ "taken_at": "2026-12-06T19:47:31.881918+09:00",
  "account": {
   "id": "17841473061253620",
   "followers_count": 10,
   "follows_count": 0,
-  "media_count": 27,
+  "media_count": 28,
   "username": "shinri.lab.jp",
   "day": {
    "reach": 8,
@@ -15,6 +15,27 @@
   }
  },
  "media": [
+  {
+   "id": "17970875310230044",
+   "caption": "【3秒心理クイズ】あなたがもらったマグカップ。「いくらなら売る？」と「同じカップをいくらなら買う？」高い値段をつけるのは",
+   "comments_count": 0,
+   "like_count": 0,
+   "media_product_type": "REELS",
+   "media_type": "VIDEO",
+   "permalink": "https://www.instagram.com/reel/DgmrDL9BMQM/",
+   "timestamp": "2026-12-06T10:47:07+0000",
+   "insights": {
+    "reach": 0,
+    "views": 0,
+    "likes": 0,
+    "comments": 0,
+    "shares": 0,
+    "saved": 0,
+    "total_interactions": 0,
+    "ig_reels_avg_watch_time": 0,
+    "ig_reels_video_view_total_time": 0
+   }
+  },
   {
    "id": "18459697279120661",
    "caption": "【3秒心理クイズ】あなたは医師。600人がかかった危険な病気に、どっちの治療を選ぶ？\n\nA：確実に200人が助かる\nB：",

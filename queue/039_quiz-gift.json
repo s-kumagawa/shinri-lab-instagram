@@ -1,0 +1,32 @@
+{
+ "slug": "quiz-gift",
+ "type": "quiz",
+ "series": "quiz",
+ "topic": "人間関係",
+ "hook": "プレゼント、本当に喜ばれるのは？",
+ "hypothesis": "E008",
+ "vars": {
+  "format": "brand_v2",
+  "length_s": "14",
+  "cta": "comment",
+  "hook_type": "plain",
+  "teaser": "none",
+  "q_type": "scene"
+ },
+ "content": {
+  "no": 23,
+  "q": "友達へのプレゼント\n本当に喜ばれたのは\nどっち？",
+  "choices": [
+   "欲しいと言っていた物",
+   "サプライズで選んだ物"
+  ],
+  "answer": 0,
+  "reveal": "受け取る側は\n「欲しいと言っていた物」のほうを\nより喜んでいた",
+  "term": "プレゼントのすれ違い",
+  "ref": "Gino & Flynn (2011)",
+  "teaser": false,
+  "cta": "comment",
+  "open": "instant"
+ },
+ "caption": "【3秒心理クイズ】友達へのプレゼント。本当に喜ばれたのはどっち？\n\nA：本人が欲しいと言っていた物\nB：あなたがサプライズで選んだ物\n\nあなたはどっち？A・Bでコメントしてね💬\n（答えは動画の最後で発表）\n\n.\n.\n.\n\n▼答えと解説\n正解は A：欲しいと言っていた物\n\n贈る側は「サプライズのほうが気持ちが伝わる」と考えがちですが、受け取る側は、自分が欲しいと言っていた物のほうをより喜んでいました。\n\n迷ったら、素直に「何が欲しい？」と聞くのが正解かも。\n\n出典：Gino & Flynn (2011) Journal of Experimental Social Psychology\n\n━━━━━━━━━━\nしんりラボ｜根拠のある心理学\n毎日1問、研究にもとづく心理クイズ\n→ @shinri.lab.jp\n━━━━━━━━━━\n\n#心理学 #心理クイズ #プレゼント #人間関係 #心理学豆知識"
+}

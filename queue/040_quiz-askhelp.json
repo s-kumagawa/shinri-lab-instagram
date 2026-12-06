@@ -1,0 +1,32 @@
+{
+ "slug": "quiz-askhelp",
+ "type": "quiz",
+ "series": "quiz",
+ "topic": "人間関係",
+ "hook": "頼みごと、OKしてくれる人は予想より？",
+ "hypothesis": "E008",
+ "vars": {
+  "format": "brand_v2",
+  "length_s": "14",
+  "cta": "comment",
+  "hook_type": "plain",
+  "teaser": "none",
+  "q_type": "scene"
+ },
+ "content": {
+  "no": 24,
+  "q": "知らない人に頼みごと\nOKしてくれる人は\nあなたの予想より？",
+  "choices": [
+   "多い",
+   "少ない"
+  ],
+  "answer": 0,
+  "reveal": "頼む人は「断られる」と思いがち\n実際にOKした人は\n予想の約2倍だった",
+  "term": "頼みごとの過小評価",
+  "ref": "Flynn & Lake (2008)",
+  "teaser": false,
+  "cta": "comment",
+  "open": "instant"
+ },
+ "caption": "【3秒心理クイズ】知らない人にちょっとした頼みごと。OKしてくれる人は、あなたの予想より多い？少ない？\n\nA：多い\nB：少ない\n\nあなたはどっち？A・Bでコメントしてね💬\n（答えは動画の最後で発表）\n\n.\n.\n.\n\n▼答えと解説\n正解は A：多い（予想の約2倍）\n\nアンケートへの協力などを頼む実験で、頼む人は「何人に断られるか」を多めに見積もっていました。\n実際にOKしてくれた人は、予想の約2倍。\n\n人は思ったより親切です。困ったときは、遠慮せず頼ってみて。\n\n出典：Flynn & Lake (2008) Journal of Personality and Social Psychology\n\n━━━━━━━━━━\nしんりラボ｜根拠のある心理学\n毎日1問、研究にもとづく心理クイズ\n→ @shinri.lab.jp\n━━━━━━━━━━\n\n#心理学 #心理クイズ #人間関係 #頼み方 #心理学豆知識"
+}

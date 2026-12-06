@@ -1,0 +1,32 @@
+{
+ "slug": "quiz-likinggap",
+ "type": "quiz",
+ "series": "quiz",
+ "topic": "人間関係",
+ "hook": "初対面の会話のあと、相手はあなたをどう思ってる？",
+ "hypothesis": "E008",
+ "vars": {
+  "format": "brand_v2",
+  "length_s": "14",
+  "cta": "comment",
+  "hook_type": "plain",
+  "teaser": "none",
+  "q_type": "scene"
+ },
+ "content": {
+  "no": 25,
+  "q": "初対面の人と話したあと\n相手はあなたのことを\nどう思っている？",
+  "choices": [
+   "思ったより好き",
+   "思ったほど好きじゃない"
+  ],
+  "answer": 0,
+  "reveal": "多くの人は相手からの好感を\n実際より低く見積もっていた\n「好かれていないかも」は思い込み",
+  "term": "ライキング・ギャップ",
+  "ref": "Boothby et al. (2018) Psychological Science",
+  "teaser": false,
+  "cta": "comment",
+  "open": "instant"
+ },
+ "caption": "【3秒心理クイズ】初対面の人と会話したあと。相手はあなたのことを、あなたが思うより好き？それとも思ったほど好きじゃない？\n\nA：思ったより好き\nB：思ったほど好きじゃない\n\nあなたはどっち？A・Bでコメントしてね💬\n（答えは動画の最後で発表）\n\n.\n.\n.\n\n▼答えと解説\n正解は A：思ったより好き\n\n初対面の会話のあと、多くの人は「相手が自分をどれくらい好きか」を実際より低く見積もっていました。\nこの思い込みは【ライキング・ギャップ】と呼ばれます。\n\n会話のあと反省会をしがちな人へ。あなたは思っているより好かれています。\n\n出典：Boothby, Cooney, Sandstrom & Clark (2018) Psychological Science\n\n━━━━━━━━━━\nしんりラボ｜根拠のある心理学\n毎日1問、研究にもとづく心理クイズ\n→ @shinri.lab.jp\n━━━━━━━━━━\n\n#心理学 #心理クイズ #人間関係 #会話術 #心理学豆知識"
+}

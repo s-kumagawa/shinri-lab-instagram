@@ -89,5 +89,18 @@
   "threshold": 0.2,
   "started": "2026-12-02",
   "note": "判定ルール：問題文が「あなた」で始まる場面設定なら scene、第三者の実験・事実を問うなら fact。E004（cta）と交差させて割り当て"
+ },
+ {
+  "id": "E008",
+  "status": "running",
+  "started": "2026-12-09",
+  "hypothesis": "方向転換v2（1コマ目から問題を表示＋すべて「あなたなら？」の2択の場面型＋答えは人間の意外な傾向）で初日リーチが上がる",
+  "variable": "format",
+  "control": "brand_v1",
+  "treatment": "brand_v2",
+  "metric": "reach",
+  "min_n": 3,
+  "threshold": 0.3,
+  "note": "strategy.md の方向転換ルール（4週間で平均リーチ300未満）による変更。複数の要素を同時に変えるため、効果の内訳は分からない前提"
  }
 ]
