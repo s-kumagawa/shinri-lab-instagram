@@ -1,0 +1,27 @@
+{
+ "type": "reel",
+ "series": "quiz",
+ "topic": "お金・消費",
+ "hook": "もらったマグカップ、いくらなら売る？",
+ "test": null,
+ "vars": {
+  "format": "brand_v1",
+  "length_s": "14",
+  "cta": "comment",
+  "hook_type": "plain",
+  "teaser": "none",
+  "q_type": "scene"
+ },
+ "hypothesis": "E004",
+ "hypotheses": [
+  "E004",
+  "E007"
+ ],
+ "caption": "【3秒心理クイズ】あなたがもらったマグカップ。「いくらなら売る？」と「同じカップをいくらなら買う？」高い値段をつけるのはどっち？\n\nA：売る時\nB：同じくらい\nC：買う時\n\nA・B・Cでコメントしてね💬\n（答えは動画の最後で発表）\n\n.\n.\n.\n\n▼答えと解説\n正解は A：売る時\n\nマグカップを使った実験では、カップをもらった人がつけた売値は、もらっていない人がつけた買値の2倍以上でした。\n自分の物になった瞬間に価値を高く感じる。これが【保有効果】です。\n\nフリマで値下げできないときは、思い出してみて。\n\n出典：Kahneman, Knetsch & Thaler (1990) Journal of Political Economy\n\n━━━━━━━━━━\nしんりラボ｜根拠のある心理学\n毎日1問、研究にもとづく心理クイズ\n→ @shinri.lab.jp\n━━━━━━━━━━\n\n#心理学 #心理クイズ #保有効果 #行動経済学 #お金の勉強",
+ "format": "quiz",
+ "media": [
+  "reel.mp4"
+ ],
+ "cover": "reel_cover.jpg",
+ "duration": 14.0
+}
