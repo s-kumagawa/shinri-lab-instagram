@@ -1,0 +1,27 @@
+{
+ "type": "reel",
+ "series": "quiz",
+ "topic": "人間関係",
+ "hook": "コピー機の列、どう頼めば譲ってもらえる？",
+ "test": null,
+ "vars": {
+  "format": "brand_v1",
+  "length_s": "14",
+  "cta": "share",
+  "hook_type": "plain",
+  "teaser": "none",
+  "q_type": "scene"
+ },
+ "hypothesis": "E004",
+ "hypotheses": [
+  "E004",
+  "E007"
+ ],
+ "caption": "【3秒心理クイズ】あなたがコピー機の列で先に使わせてほしいとき。より譲ってもらえたのはどっちの頼み方？\n\nA：「先にコピーしていいですか？」\nB：「コピーしなければならないので、先にいいですか？」\n\n友達にも出題してみて📩\n何人が正解できるか、紙飛行機マークで送ってね（答えは動画の最後で発表）\n\n.\n.\n.\n\n▼答えと解説\n正解は B\n\n少ない枚数のとき、理由なしの頼み方では約6割、「コピーしなければならないので」では約9割が譲ってくれました。\n理由として中身がなくても「〜ので」があるだけで通りやすくなる。俗に【カチッサー効果】と呼ばれます。\n（枚数が多いと、この効果は消えました）\n\n出典：Langer, Blank & Chanowitz (1978) Journal of Personality and Social Psychology\n\n━━━━━━━━━━\nしんりラボ｜根拠のある心理学\n毎日1問、研究にもとづく心理クイズ\n→ @shinri.lab.jp\n━━━━━━━━━━\n\n#心理学 #心理クイズ #人間関係 #頼み方 #心理学豆知識",
+ "format": "quiz",
+ "media": [
+  "reel.mp4"
+ ],
+ "cover": "reel_cover.jpg",
+ "duration": 14.0
+}
