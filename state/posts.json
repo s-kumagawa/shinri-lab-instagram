@@ -1636,5 +1636,31 @@
    "ig_reels_avg_watch_time": 3776
   },
   "follower_delta_d1": 0
+ },
+ {
+  "media_id": "18120250991039938",
+  "permalink": "https://www.instagram.com/reel/DgpP3gKB_wl/",
+  "timestamp": "2026-12-07T10:47:07+0000",
+  "type": "reel",
+  "slug": "2026-12-07_quiz-because",
+  "topic": "人間関係",
+  "hook": "コピー機の列、どう頼めば譲ってもらえる？",
+  "test": null,
+  "series": "quiz",
+  "format": "quiz",
+  "vars": {
+   "format": "brand_v1",
+   "length_s": "14",
+   "cta": "share",
+   "hook_type": "plain",
+   "teaser": "none",
+   "q_type": "scene"
+  },
+  "hypothesis": "E004",
+  "hypotheses": [
+   "E004",
+   "E007"
+  ],
+  "duration": 14.0
  }
 ]
