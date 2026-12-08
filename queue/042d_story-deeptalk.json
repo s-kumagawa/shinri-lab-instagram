@@ -1,0 +1,387 @@
+{
+ "slug": "story-deeptalk",
+ "type": "story",
+ "series": "story",
+ "topic": "人間関係",
+ "hook": "初対面の雑談、天気の話で終わってない？",
+ "hypothesis": "E012",
+ "vars": {
+  "concept": "story",
+  "format": "story_v2",
+  "script": "one_finding",
+  "length_s": "20",
+  "cta": "share"
+ },
+ "content": {
+  "no": 7,
+  "series": "明日使える心理学",
+  "ref": "Kardas, Kumar & Epley (2022)",
+  "shots": [
+   {
+    "dur": 2.8,
+    "bg": "cafe",
+    "fg": [
+     "table"
+    ],
+    "cam": {
+     "from": [
+      1.0,
+      540,
+      960
+     ],
+     "to": [
+      1.1,
+      540,
+      920
+     ]
+    },
+    "actors": [
+     {
+      "who": "mina",
+      "x": 310,
+      "y": 840,
+      "scale": 0.62,
+      "mood": "sad",
+      "pose": "down",
+      "talk": true
+     },
+     {
+      "who": "takumi",
+      "x": 770,
+      "y": 840,
+      "scale": 0.62,
+      "mood": "normal",
+      "pose": "down"
+     }
+    ],
+    "props": [
+     {
+      "type": "say",
+      "on": 0,
+      "at": 0.3,
+      "text": "今日…\n寒いですね",
+      "pos": [
+       300,
+       480
+      ],
+      "size": [
+       360,
+       170
+      ]
+     },
+     {
+      "type": "thought",
+      "on": 0,
+      "at": 1.3,
+      "text": "会話が続かない…",
+      "pos": [
+       720,
+       300
+      ],
+      "size": [
+       440,
+       160
+      ]
+     }
+    ],
+    "fx": [
+     {
+      "type": "sweat",
+      "on": 0,
+      "at": 1.0
+     }
+    ],
+    "telop": {
+     "who": "mina",
+     "text": "初対面の雑談\n天気の話で終わってない？",
+     "hl": "天気の話"
+    }
+   },
+   {
+    "dur": 2.6,
+    "bg": "lab",
+    "cam": {
+     "from": [
+      1.12,
+      600,
+      840
+     ],
+     "to": [
+      1.0,
+      540,
+      960
+     ]
+    },
+    "actors": [
+     {
+      "who": "hakase",
+      "x": 620,
+      "y": 800,
+      "scale": 0.76,
+      "mood": "normal",
+      "pose": "point",
+      "talk": true,
+      "enter": "right"
+     }
+    ],
+    "fx": [
+     {
+      "type": "speed",
+      "at": 0.3
+     }
+    ],
+    "telop": {
+     "who": "hakase",
+     "text": "初対面で「深い質問」を\nし合う実験があるんじゃ",
+     "hl": "深い質問"
+    }
+   },
+   {
+    "dur": 2.8,
+    "bg": "cafe",
+    "fg": [
+     "table"
+    ],
+    "actors": [
+     {
+      "who": "mina",
+      "x": 310,
+      "y": 840,
+      "scale": 0.62,
+      "mood": "normal",
+      "pose": "down",
+      "talk": true
+     },
+     {
+      "who": "takumi",
+      "x": 770,
+      "y": 840,
+      "scale": 0.62,
+      "mood": "think",
+      "pose": "think"
+     }
+    ],
+    "props": [
+     {
+      "type": "say",
+      "on": 0,
+      "at": 0.2,
+      "text": "最近いちばん\nうれしかったことは？",
+      "pos": [
+       400,
+       450
+      ],
+      "size": [
+       520,
+       180
+      ]
+     }
+    ],
+    "telop": {
+     "who": "hakase",
+     "text": "例えばこんな質問じゃ。\n気まずくなると思う？",
+     "hl": "気まずく"
+    }
+   },
+   {
+    "dur": 2.6,
+    "bg": "lab",
+    "actors": [
+     {
+      "who": "hakase",
+      "x": 800,
+      "y": 950,
+      "scale": 0.56,
+      "mood": "think",
+      "pose": "think",
+      "talk": true
+     }
+    ],
+    "props": [
+     {
+      "type": "card",
+      "title": "予想してみて",
+      "text": "話したあとの感想は？\n予想と比べてどうだった？",
+      "at": 0.2,
+      "box": [
+       90,
+       290,
+       990,
+       640
+      ]
+     }
+    ],
+    "fx": [
+     {
+      "type": "question",
+      "on": 0,
+      "at": 0.6
+     }
+    ],
+    "telop": {
+     "who": "hakase",
+     "text": "やる前の予想と\nやった後、どう違う？",
+     "hl": "どう違う"
+    }
+   },
+   {
+    "dur": 3.2,
+    "bg": "cafe",
+    "fg": [
+     "table"
+    ],
+    "actors": [
+     {
+      "who": "mina",
+      "x": 310,
+      "y": 840,
+      "scale": 0.62,
+      "mood": "happy",
+      "pose": "down",
+      "talk": true
+     },
+     {
+      "who": "takumi",
+      "x": 770,
+      "y": 840,
+      "scale": 0.62,
+      "mood": "happy",
+      "pose": "down",
+      "talk": true
+     }
+    ],
+    "props": [
+     {
+      "type": "meter",
+      "pos": [
+       290,
+       400
+      ],
+      "label": "予想の楽しさ",
+      "value": 2,
+      "at": 0.3
+     },
+     {
+      "type": "meter",
+      "pos": [
+       790,
+       400
+      ],
+      "label": "実際の楽しさ",
+      "value": 5,
+      "at": 1.0
+     }
+    ],
+    "fx": [
+     {
+      "type": "sparkle",
+      "on": 1,
+      "at": 1.1
+     }
+    ],
+    "telop": {
+     "who": "hakase",
+     "text": "予想より気まずくなく\nずっと楽しかったんじゃ",
+     "hl": "ずっと楽しかった"
+    }
+   },
+   {
+    "dur": 3.0,
+    "bg": "lab",
+    "actors": [
+     {
+      "who": "mina",
+      "x": 300,
+      "y": 840,
+      "scale": 0.66,
+      "mood": "think",
+      "pose": "think",
+      "change": [
+       {
+        "at": 1.4,
+        "mood": "happy",
+        "pose": "down"
+       }
+      ]
+     },
+     {
+      "who": "hakase",
+      "x": 780,
+      "y": 840,
+      "scale": 0.66,
+      "mood": "normal",
+      "pose": "point",
+      "talk": true
+     }
+    ],
+    "fx": [
+     {
+      "type": "sparkle",
+      "on": 0,
+      "at": 1.4
+     }
+    ],
+    "telop": {
+     "who": "hakase",
+     "text": "相手も本当は\n深い話をしたがっておる",
+     "hl": "深い話をしたがって"
+    }
+   },
+   {
+    "dur": 2.6,
+    "bg": "street_day",
+    "cam": {
+     "from": [
+      1.1,
+      540,
+      900
+     ],
+     "to": [
+      1.0,
+      540,
+      960
+     ]
+    },
+    "actors": [
+     {
+      "who": "mina",
+      "x": 330,
+      "y": 820,
+      "scale": 0.7,
+      "mood": "happy",
+      "pose": "walk",
+      "move": [
+       300,
+       420
+      ]
+     },
+     {
+      "who": "takumi",
+      "x": 760,
+      "y": 820,
+      "scale": 0.7,
+      "mood": "happy",
+      "pose": "walk",
+      "move": [
+       640,
+       760
+      ]
+     }
+    ],
+    "fx": [
+     {
+      "type": "sparkle",
+      "on": 0
+     }
+    ],
+    "telop": {
+     "who": "mina",
+     "text": "天気の次は\n「最近うれしかったこと」",
+     "hl": "最近うれしかったこと"
+    }
+   }
+  ],
+  "end": "フォローで毎日1つ\n明日使える心理学"
+ },
+ "caption": "初対面の雑談、「今日寒いですね」のあとが続かない…ということはありませんか？\n\n初対面の2人に「最近いちばん感謝していることは？」のような深い質問をし合ってもらう実験があります。やる前、多くの人は「気まずくなりそう」「浅い話のほうが楽しそう」と予想していました。でも実際は、予想より気まずくなく、楽しく、相手とのつながりも強く感じていました。\n\n私たちは「相手は深い話に興味がない」と思い込みがちです。相手も本当は、もう少し深い話をしたがっています。\n\n雑談が苦手な友達に送ってあげてください📩\nフォローすると、毎日1つ「明日使える心理学」が届きます。\n\n出典：Kardas, Kumar & Epley (2022) Journal of Personality and Social Psychology\n\n━━━━━━━━━━\nしんりラボ｜根拠のある心理学\n→ @shinri.lab.jp\n━━━━━━━━━━\n\n#心理学 #雑談 #会話術 #初対面 #コミュニケーション"
+}

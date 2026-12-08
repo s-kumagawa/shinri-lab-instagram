@@ -1,0 +1,337 @@
+{
+ "slug": "story-compliment",
+ "type": "story",
+ "series": "story",
+ "topic": "人間関係",
+ "hook": "「いいな」と思っても、褒めずに飲み込んでない？",
+ "hypothesis": "E012",
+ "vars": {
+  "concept": "story",
+  "format": "story_v2",
+  "script": "one_finding",
+  "length_s": "20",
+  "cta": "share"
+ },
+ "content": {
+  "no": 6,
+  "series": "明日使える心理学",
+  "ref": "Zhao & Epley (2021)",
+  "shots": [
+   {
+    "dur": 2.8,
+    "bg": "office",
+    "cam": {
+     "from": [
+      1.0,
+      540,
+      960
+     ],
+     "to": [
+      1.1,
+      540,
+      920
+     ]
+    },
+    "actors": [
+     {
+      "who": "mina",
+      "x": 320,
+      "y": 820,
+      "scale": 0.7,
+      "mood": "think",
+      "pose": "think"
+     },
+     {
+      "who": "takumi",
+      "x": 780,
+      "y": 820,
+      "scale": 0.7,
+      "mood": "normal",
+      "pose": "down"
+     }
+    ],
+    "props": [
+     {
+      "type": "thought",
+      "on": 0,
+      "at": 0.4,
+      "text": "資料すごい…でも\n言ったら変かな",
+      "pos": [
+       400,
+       420
+      ],
+      "size": [
+       500,
+       190
+      ]
+     }
+    ],
+    "fx": [
+     {
+      "type": "sweat",
+      "on": 0,
+      "at": 0.6
+     }
+    ],
+    "telop": {
+     "who": "mina",
+     "text": "「いいな」と思っても\n褒めずに飲み込んでない？",
+     "hl": "飲み込んで"
+    }
+   },
+   {
+    "dur": 2.8,
+    "bg": "lab",
+    "cam": {
+     "from": [
+      1.12,
+      600,
+      840
+     ],
+     "to": [
+      1.0,
+      540,
+      960
+     ]
+    },
+    "actors": [
+     {
+      "who": "hakase",
+      "x": 620,
+      "y": 800,
+      "scale": 0.76,
+      "mood": "normal",
+      "pose": "point",
+      "talk": true,
+      "enter": "right"
+     }
+    ],
+    "fx": [
+     {
+      "type": "speed",
+      "at": 0.3
+     }
+    ],
+    "telop": {
+     "who": "hakase",
+     "text": "友達を褒めるメッセージを\n書いてもらう実験があるんじゃ",
+     "hl": "実験"
+    }
+   },
+   {
+    "dur": 2.6,
+    "bg": "lab",
+    "actors": [
+     {
+      "who": "hakase",
+      "x": 800,
+      "y": 950,
+      "scale": 0.56,
+      "mood": "think",
+      "pose": "think",
+      "talk": true
+     }
+    ],
+    "props": [
+     {
+      "type": "card",
+      "title": "予想してみて",
+      "text": "褒められた相手は\nどれくらいうれしかった？",
+      "at": 0.2,
+      "box": [
+       90,
+       290,
+       990,
+       640
+      ]
+     }
+    ],
+    "fx": [
+     {
+      "type": "question",
+      "on": 0,
+      "at": 0.6
+     }
+    ],
+    "telop": {
+     "who": "hakase",
+     "text": "書いた人の予想と\n相手の本音、どう違う？",
+     "hl": "どう違う"
+    }
+   },
+   {
+    "dur": 3.4,
+    "bg": "office",
+    "actors": [
+     {
+      "who": "mina",
+      "x": 320,
+      "y": 840,
+      "scale": 0.66,
+      "mood": "think",
+      "pose": "down"
+     },
+     {
+      "who": "takumi",
+      "x": 780,
+      "y": 840,
+      "scale": 0.66,
+      "mood": "happy",
+      "pose": "wave"
+     }
+    ],
+    "props": [
+     {
+      "type": "meter",
+      "pos": [
+       300,
+       400
+      ],
+      "label": "褒めた側の予想",
+      "value": 2,
+      "at": 0.4
+     },
+     {
+      "type": "meter",
+      "pos": [
+       790,
+       400
+      ],
+      "label": "相手の本音",
+      "value": 5,
+      "at": 1.1
+     }
+    ],
+    "fx": [
+     {
+      "type": "sparkle",
+      "on": 1,
+      "at": 1.2
+     }
+    ],
+    "telop": {
+     "who": "hakase",
+     "text": "相手は予想より\nずっとうれしかったんじゃ",
+     "hl": "ずっとうれしかった"
+    }
+   },
+   {
+    "dur": 2.8,
+    "bg": "lab",
+    "actors": [
+     {
+      "who": "mina",
+      "x": 300,
+      "y": 960,
+      "scale": 0.56,
+      "mood": "wow",
+      "pose": "hands_face",
+      "enter": "left",
+      "jump": true
+     }
+    ],
+    "props": [
+     {
+      "type": "card",
+      "title": "しかも",
+      "text": "「気まずい」も\n予想よりずっと少なかった",
+      "at": 0.1,
+      "box": [
+       90,
+       290,
+       990,
+       640
+      ]
+     }
+    ],
+    "telop": {
+     "who": "mina",
+     "text": "気まずくなるのは\n思い込みだった…！",
+     "hl": "思い込み"
+    }
+   },
+   {
+    "dur": 3.0,
+    "bg": "lab",
+    "actors": [
+     {
+      "who": "mina",
+      "x": 300,
+      "y": 840,
+      "scale": 0.66,
+      "mood": "think",
+      "pose": "think"
+     },
+     {
+      "who": "hakase",
+      "x": 780,
+      "y": 840,
+      "scale": 0.66,
+      "mood": "normal",
+      "pose": "point",
+      "talk": true
+     }
+    ],
+    "telop": {
+     "who": "hakase",
+     "text": "褒める側は「言い方」ばかり\n気にしてしまうからじゃ",
+     "hl": "言い方"
+    }
+   },
+   {
+    "dur": 2.8,
+    "bg": "office",
+    "actors": [
+     {
+      "who": "mina",
+      "x": 320,
+      "y": 820,
+      "scale": 0.7,
+      "mood": "happy",
+      "pose": "down",
+      "talk": true
+     },
+     {
+      "who": "takumi",
+      "x": 780,
+      "y": 820,
+      "scale": 0.7,
+      "mood": "happy",
+      "pose": "down"
+     }
+    ],
+    "props": [
+     {
+      "type": "say",
+      "on": 0,
+      "at": 0.2,
+      "text": "この資料\nすごく見やすい！",
+      "hl": true,
+      "pos": [
+       400,
+       430
+      ],
+      "size": [
+       480,
+       180
+      ]
+     }
+    ],
+    "fx": [
+     {
+      "type": "hearts",
+      "on": 1,
+      "at": 1.0
+     }
+    ],
+    "telop": {
+     "who": "mina",
+     "text": "思ったら\nそのまま言ってみよう",
+     "hl": "そのまま言って"
+    }
+   }
+  ],
+  "end": "フォローで毎日1つ\n明日使える心理学"
+ },
+ "caption": "「いいな」と思っても、「急に言ったら変かな」と褒め言葉を飲み込んでいませんか？\n\n友達を褒めるメッセージを書いてもらい、受け取った相手の気持ちと比べた研究があります。褒めた側は、相手がどれくらいうれしいかを実際より低く、どれくらい気まずいかを実際より高く見積もっていました。\n\n褒める側は「うまく言えるかな」と言い方ばかり気にしてしまいます。でも相手が受け取るのは、言い方より「あたたかさ」です。\n\nいつも頑張っているあの人に送ってみてください📩\nフォローすると、毎日1つ「明日使える心理学」が届きます。\n\n出典：Zhao & Epley (2021) Psychological Science\n\n━━━━━━━━━━\nしんりラボ｜根拠のある心理学\n→ @shinri.lab.jp\n━━━━━━━━━━\n\n#心理学 #人間関係 #褒め言葉 #コミュニケーション #心理学豆知識"
+}
