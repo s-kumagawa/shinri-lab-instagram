@@ -1,0 +1,363 @@
+{
+ "slug": "story-likinggap",
+ "type": "story",
+ "series": "story",
+ "topic": "人間関係",
+ "hook": "初対面のあと、ひとり反省会してない？",
+ "hypothesis": "E012",
+ "vars": {
+  "concept": "story",
+  "format": "story_v2",
+  "script": "one_finding",
+  "length_s": "20",
+  "cta": "share"
+ },
+ "content": {
+  "no": 4,
+  "series": "明日使える心理学",
+  "ref": "Boothby, Cooney, Sandstrom & Clark (2018)",
+  "shots": [
+   {
+    "dur": 2.8,
+    "bg": "street_night",
+    "cam": {
+     "from": [
+      1.0,
+      540,
+      960
+     ],
+     "to": [
+      1.1,
+      540,
+      920
+     ]
+    },
+    "actors": [
+     {
+      "who": "mina",
+      "x": 300,
+      "y": 820,
+      "scale": 0.7,
+      "mood": "sad",
+      "pose": "walk",
+      "move": [
+       260,
+       560
+      ]
+     }
+    ],
+    "props": [
+     {
+      "type": "thought",
+      "on": 0,
+      "at": 0.4,
+      "text": "しゃべりすぎた…\nつまらなかったよね",
+      "pos": [
+       640,
+       430
+      ],
+      "size": [
+       500,
+       190
+      ]
+     }
+    ],
+    "fx": [
+     {
+      "type": "gloom",
+      "on": 0
+     }
+    ],
+    "telop": {
+     "who": "mina",
+     "text": "初対面のあと\nひとり反省会してない？",
+     "hl": "ひとり反省会"
+    }
+   },
+   {
+    "dur": 2.8,
+    "bg": "cafe",
+    "fg": [
+     "table"
+    ],
+    "actors": [
+     {
+      "who": "mina",
+      "x": 310,
+      "y": 840,
+      "scale": 0.62,
+      "mood": "normal",
+      "pose": "down",
+      "talk": true
+     },
+     {
+      "who": "takumi",
+      "x": 770,
+      "y": 840,
+      "scale": 0.62,
+      "mood": "normal",
+      "pose": "down",
+      "talk": true
+     }
+    ],
+    "telop": {
+     "who": "hakase",
+     "text": "初対面の2人が話したあと\n本音を聞いた実験じゃ",
+     "hl": "本音"
+    }
+   },
+   {
+    "dur": 3.4,
+    "bg": "cafe",
+    "fg": [
+     "table"
+    ],
+    "actors": [
+     {
+      "who": "mina",
+      "x": 310,
+      "y": 840,
+      "scale": 0.62,
+      "mood": "sad",
+      "pose": "think"
+     },
+     {
+      "who": "takumi",
+      "x": 770,
+      "y": 840,
+      "scale": 0.62,
+      "mood": "happy",
+      "pose": "down"
+     }
+    ],
+    "props": [
+     {
+      "type": "thought",
+      "on": 0,
+      "at": 0.2,
+      "text": "嫌われたかも…",
+      "pos": [
+       300,
+       420
+      ],
+      "size": [
+       440,
+       160
+      ]
+     },
+     {
+      "type": "thought",
+      "on": 1,
+      "at": 0.8,
+      "text": "楽しかった！\nまた話したい",
+      "pos": [
+       780,
+       420
+      ],
+      "size": [
+       460,
+       190
+      ]
+     },
+     {
+      "type": "meter",
+      "pos": [
+       290,
+       615
+      ],
+      "label": "ミナの予想",
+      "value": 2,
+      "at": 1.5
+     },
+     {
+      "type": "meter",
+      "pos": [
+       790,
+       615
+      ],
+      "label": "タクミの本音",
+      "value": 5,
+      "at": 2.1
+     }
+    ],
+    "telop": {
+     "who": "hakase",
+     "text": "みんな「好かれ度」を\n低く見積もっていた",
+     "hl": "低く見積もって"
+    }
+   },
+   {
+    "dur": 2.6,
+    "bg": "lab",
+    "actors": [
+     {
+      "who": "hakase",
+      "x": 800,
+      "y": 950,
+      "scale": 0.56,
+      "mood": "think",
+      "pose": "think",
+      "talk": true
+     }
+    ],
+    "props": [
+     {
+      "type": "card",
+      "title": "予想してみて",
+      "text": "数か月いっしょに暮らした\nルームメイトなら？",
+      "at": 0.2,
+      "box": [
+       90,
+       290,
+       990,
+       640
+      ]
+     }
+    ],
+    "fx": [
+     {
+      "type": "question",
+      "on": 0,
+      "at": 0.6
+     }
+    ],
+    "telop": {
+     "who": "hakase",
+     "text": "仲良くなれば\nこのズレは消える？",
+     "hl": "消える？"
+    }
+   },
+   {
+    "dur": 2.6,
+    "bg": "lab",
+    "actors": [
+     {
+      "who": "mina",
+      "x": 300,
+      "y": 960,
+      "scale": 0.56,
+      "mood": "wow",
+      "pose": "hands_face",
+      "enter": "left",
+      "jump": true
+     }
+    ],
+    "props": [
+     {
+      "type": "card",
+      "title": "答え",
+      "text": "数か月たっても\nズレは続いた",
+      "at": 0.1,
+      "box": [
+       90,
+       290,
+       990,
+       640
+      ]
+     }
+    ],
+    "telop": {
+     "who": "hakase",
+     "text": "数か月たっても\nズレは続いたんじゃ",
+     "hl": "続いた"
+    }
+   },
+   {
+    "dur": 3.0,
+    "bg": "lab",
+    "actors": [
+     {
+      "who": "mina",
+      "x": 300,
+      "y": 840,
+      "scale": 0.66,
+      "mood": "sad",
+      "pose": "think"
+     },
+     {
+      "who": "hakase",
+      "x": 780,
+      "y": 840,
+      "scale": 0.66,
+      "mood": "normal",
+      "pose": "point",
+      "talk": true
+     }
+    ],
+    "props": [
+     {
+      "type": "thought",
+      "on": 0,
+      "at": 0.3,
+      "text": "あの返し\n変だった…",
+      "pos": [
+       330,
+       400
+      ],
+      "size": [
+       400,
+       180
+      ]
+     }
+    ],
+    "telop": {
+     "who": "hakase",
+     "text": "自分の小さな失敗ばかり\n思い出すからじゃ",
+     "hl": "小さな失敗"
+    }
+   },
+   {
+    "dur": 2.8,
+    "bg": "room_night",
+    "actors": [
+     {
+      "who": "mina",
+      "x": 600,
+      "y": 800,
+      "scale": 0.72,
+      "mood": "happy",
+      "pose": "phone"
+     }
+    ],
+    "props": [
+     {
+      "type": "phone",
+      "on": 0,
+      "pos": [
+       600,
+       1090
+      ],
+      "chat": [
+       [
+        "R",
+        "今日楽しかった！"
+       ],
+       [
+        "R",
+        "また話そう"
+       ],
+       [
+        "L",
+        "ぜひ！"
+       ]
+      ]
+     }
+    ],
+    "fx": [
+     {
+      "type": "hearts",
+      "on": 0,
+      "at": 1.2
+     }
+    ],
+    "telop": {
+     "who": "mina",
+     "text": "反省会より\n「また話そう」を送ろう",
+     "hl": "また話そう"
+    }
+   }
+  ],
+  "end": "フォローで毎日1つ\n明日使える心理学"
+ },
+ "caption": "初対面のあと「しゃべりすぎたかな」「つまらなかったよね」とひとり反省会、していませんか？\n\n初対面の2人に会話してもらい、あとで本音を聞いた研究があります。ほとんどの人が「相手からどれくらい好かれたか」を、実際より低く見積もっていました（ライキング・ギャップ）。\n数か月いっしょに暮らしたルームメイト同士でも、このズレは続いていました。\n\n自分の小さな失敗ばかり思い出してしまうのが原因のひとつです。相手は、あなたが思うより楽しかったかもしれません。\n\n反省会しがちな友達に送ってあげてください📩\nフォローすると、毎日1つ「明日使える心理学」が届きます。\n\n出典：Boothby, Cooney, Sandstrom & Clark (2018) Psychological Science\n\n━━━━━━━━━━\nしんりラボ｜根拠のある心理学\n→ @shinri.lab.jp\n━━━━━━━━━━\n\n#心理学 #人間関係 #初対面 #会話 #心理学豆知識"
+}

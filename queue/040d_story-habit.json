@@ -1,0 +1,282 @@
+{
+ "slug": "story-habit",
+ "type": "story",
+ "series": "story",
+ "topic": "習慣",
+ "hook": "三日坊主で自分を責めてない？",
+ "hypothesis": "E012",
+ "vars": {
+  "concept": "story",
+  "format": "story_v2",
+  "script": "one_finding",
+  "length_s": "20",
+  "cta": "share"
+ },
+ "content": {
+  "no": 5,
+  "series": "明日使える心理学",
+  "ref": "Lally, van Jaarsveld, Potts & Wardle (2010)",
+  "shots": [
+   {
+    "dur": 2.8,
+    "bg": "room_night",
+    "cam": {
+     "from": [
+      1.0,
+      540,
+      960
+     ],
+     "to": [
+      1.1,
+      540,
+      920
+     ]
+    },
+    "actors": [
+     {
+      "who": "mina",
+      "x": 560,
+      "y": 800,
+      "scale": 0.72,
+      "mood": "sad",
+      "pose": "down"
+     }
+    ],
+    "props": [
+     {
+      "type": "thought",
+      "on": 0,
+      "at": 0.4,
+      "text": "また3日でやめた…\n意志が弱いのかな",
+      "pos": [
+       600,
+       420
+      ],
+      "size": [
+       500,
+       190
+      ]
+     }
+    ],
+    "fx": [
+     {
+      "type": "gloom",
+      "on": 0
+     }
+    ],
+    "telop": {
+     "who": "mina",
+     "text": "三日坊主で\n自分を責めてない？",
+     "hl": "自分を責めて"
+    }
+   },
+   {
+    "dur": 2.6,
+    "bg": "lab",
+    "cam": {
+     "from": [
+      1.12,
+      600,
+      840
+     ],
+     "to": [
+      1.0,
+      540,
+      960
+     ]
+    },
+    "actors": [
+     {
+      "who": "hakase",
+      "x": 620,
+      "y": 800,
+      "scale": 0.76,
+      "mood": "normal",
+      "pose": "point",
+      "talk": true,
+      "enter": "right"
+     }
+    ],
+    "fx": [
+     {
+      "type": "speed",
+      "at": 0.3
+     }
+    ],
+    "telop": {
+     "who": "hakase",
+     "text": "「21日で習慣になる」って\n聞いたことない？",
+     "hl": "21日"
+    }
+   },
+   {
+    "dur": 2.8,
+    "bg": "lab",
+    "actors": [
+     {
+      "who": "hakase",
+      "x": 800,
+      "y": 950,
+      "scale": 0.56,
+      "mood": "think",
+      "pose": "think",
+      "talk": true
+     }
+    ],
+    "props": [
+     {
+      "type": "card",
+      "title": "予想してみて",
+      "text": "自動でできるまで\n実際は何日？",
+      "at": 0.2,
+      "box": [
+       90,
+       290,
+       990,
+       640
+      ]
+     }
+    ],
+    "fx": [
+     {
+      "type": "question",
+      "on": 0,
+      "at": 0.6
+     }
+    ],
+    "telop": {
+     "who": "hakase",
+     "text": "96人の新しい習慣を\n毎日記録した研究じゃ",
+     "hl": "毎日記録"
+    }
+   },
+   {
+    "dur": 3.0,
+    "bg": "lab",
+    "actors": [
+     {
+      "who": "mina",
+      "x": 300,
+      "y": 960,
+      "scale": 0.56,
+      "mood": "wow",
+      "pose": "hands_face",
+      "enter": "left",
+      "jump": true
+     }
+    ],
+    "props": [
+     {
+      "type": "compare",
+      "items": [
+       [
+        "よく聞く説",
+        21
+       ],
+       [
+        "研究",
+        66
+       ]
+      ],
+      "unit": "日",
+      "title": "習慣になるまで（研究は真ん中の値）",
+      "box": [
+       90,
+       330,
+       990,
+       760
+      ],
+      "at": 0.1
+     }
+    ],
+    "telop": {
+     "who": "hakase",
+     "text": "真ん中の値で約66日\n人により18〜254日",
+     "hl": "約66日"
+    }
+   },
+   {
+    "dur": 2.8,
+    "bg": "lab",
+    "actors": [
+     {
+      "who": "mina",
+      "x": 300,
+      "y": 840,
+      "scale": 0.66,
+      "mood": "think",
+      "pose": "think",
+      "change": [
+       {
+        "at": 1.2,
+        "mood": "happy",
+        "pose": "down"
+       }
+      ]
+     },
+     {
+      "who": "hakase",
+      "x": 780,
+      "y": 840,
+      "scale": 0.66,
+      "mood": "normal",
+      "pose": "point",
+      "talk": true
+     }
+    ],
+    "fx": [
+     {
+      "type": "sparkle",
+      "on": 0,
+      "at": 1.2
+     }
+    ],
+    "telop": {
+     "who": "hakase",
+     "text": "しかも1日休んでも\n影響はほぼなし",
+     "hl": "ほぼなし"
+    }
+   },
+   {
+    "dur": 2.8,
+    "bg": "street_day",
+    "cam": {
+     "from": [
+      1.1,
+      540,
+      900
+     ],
+     "to": [
+      1.0,
+      540,
+      960
+     ]
+    },
+    "actors": [
+     {
+      "who": "mina",
+      "x": 540,
+      "y": 820,
+      "scale": 0.7,
+      "mood": "happy",
+      "pose": "cheer",
+      "jump": true
+     }
+    ],
+    "fx": [
+     {
+      "type": "sparkle",
+      "on": 0
+     }
+    ],
+    "telop": {
+     "who": "mina",
+     "text": "やめたんじゃなくて\nまだ途中だったんだ！",
+     "hl": "まだ途中"
+    }
+   }
+  ],
+  "end": "フォローで毎日1つ\n明日使える心理学"
+ },
+ "caption": "三日坊主で「自分は意志が弱い」と責めていませんか？\n\n「21日で習慣になる」とよく言われますが、しっかりした根拠はありません。96人が新しい習慣（水を飲む、走るなど）を毎日記録した研究では、自動でできるようになるまで真ん中の値で約66日。人によって18〜254日と大きな差がありました。\nしかも、ときどき1日やらない日があっても、習慣が身につく流れにはほとんど影響しませんでした。\n\n3日でやめたのではなく、まだ途中だっただけ。今日からまた1日目を始めましょう。\n\n保存して、くじけそうな日に見返してください📌\nフォローすると、毎日1つ「明日使える心理学」が届きます。\n\n出典：Lally, van Jaarsveld, Potts & Wardle (2010) European Journal of Social Psychology\n\n━━━━━━━━━━\nしんりラボ｜根拠のある心理学\n→ @shinri.lab.jp\n━━━━━━━━━━\n\n#心理学 #習慣化 #三日坊主 #自分磨き #心理学豆知識"
+}

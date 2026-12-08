@@ -103,6 +103,30 @@ def background(name):
         d.rectangle((40, 900, 300, 920), fill=(140, 120, 100))
         for fx_, col in ((80, (120, 200, 255)), (160, (255, 140, 160)), (240, (150, 230, 150))):
             d.polygon([(fx_ - 18, 840), (fx_ + 18, 840), (fx_ + 34, 900), (fx_ - 34, 900)], fill=col)
+    elif name == 'classroom':
+        _grad(d, (236, 228, 212), (226, 216, 198), 0, 1300)
+        d.rectangle((110, 250, 970, 700), fill=(52, 92, 74)); d.rectangle((110, 690, 970, 712), fill=(150, 112, 80))
+        for i in range(3):
+            y = 340 + i * 90; d.line((180, y, 180 + rnd.randint(300, 600), y), fill=(220, 236, 226), width=8)
+        d.rectangle((0, 1300, W, H), fill=(196, 160, 120)); d.rectangle((0, 1300, W, 1320), fill=(176, 140, 100))
+        d.rectangle((40, 760, 170, 1240), fill=(220, 206, 186)); d.rectangle((910, 760, 1040, 1240), fill=(220, 206, 186))
+    elif name == 'stage':
+        _grad(d, (34, 30, 60), (60, 44, 80), 0, 1300)
+        for x0, x1 in ((0, 170), (910, W)):
+            d.rectangle((x0, 0, x1, 1300), fill=(170, 50, 70))
+            for k in range(x0 + 20, x1, 40): d.line((k, 0, k, 1300), fill=(146, 40, 60), width=8)
+        d.rectangle((0, 0, W, 90), fill=(150, 40, 60))
+        d.polygon([(470, 0), (610, 0), (900, 1320), (180, 1320)], fill=(255, 240, 200, 46))
+        d.rectangle((0, 1300, W, H), fill=(120, 80, 60)); d.rectangle((0, 1300, W, 1330), fill=(150, 104, 76))
+        d.ellipse((240, 1280, 840, 1360), fill=(255, 240, 200, 60))
+    elif name == 'office':
+        _grad(d, (226, 234, 242), (210, 220, 232), 0, 1300)
+        for wx in (120, 600):
+            d.rectangle((wx, 240, wx + 360, 720), fill=(176, 214, 244)); d.rectangle((wx + 172, 240, wx + 188, 720), fill=(240, 244, 248))
+            d.rectangle((wx, 470, wx + 360, 486), fill=(240, 244, 248))
+        d.rectangle((0, 1300, W, H), fill=(150, 156, 170)); d.rectangle((0, 1300, W, 1322), fill=(170, 176, 190))
+        d.rectangle((760, 1020, 1080, 1060), fill=(196, 160, 120)); d.rectangle((800, 880, 1000, 1010), fill=(60, 64, 80))
+        d.rectangle((890, 1010, 910, 1022), fill=(60, 64, 80)); d.ellipse((60, 1100, 200, 1300), fill=(100, 170, 110)); d.rectangle((110, 1200, 150, 1300), fill=(190, 110, 80))
     _BG[name] = im.convert('RGBA'); return _BG[name]
 
 
@@ -163,6 +187,52 @@ def prop(im, d, p, lt, anchor):
         for i in range(5):
             hx = x - 160 + i * 80; full = i < shown
             heart(d, hx, y + 22, 26, CORAL if full else (210, 210, 220))
+    elif typ == 'compare':  # 予想と実際などを棒グラフで比べる（1本ずつ伸びる）
+        x0, y0, x1, y1 = p.get('box', (90, 360, W - 90, 760)); items = p['items']; unit = p.get('unit', '')
+        k = back(lt / 0.3); vmax = p.get('max', max(v for _, v in items))
+        def panel(dd, w, h):
+            dd.rounded_rectangle((0, 0, w, h), radius=36, fill=WHITE)
+            top = 30
+            if p.get('title'):
+                dd.text((w / 2, 60), p['title'], font=font(46), fill=INK, anchor='mm'); top = 110
+            rh = (h - top - 30) / len(items)
+            for i, (lab, v) in enumerate(items):
+                cy = top + rh * (i + 0.5)
+                g = ease((lt - 0.35 - i * 0.55) / 0.5)
+                dd.text((40, cy), lab, font=font(44), fill=INK, anchor='lm')
+                bx0, bx1 = 300, w - 190; bw = (bx1 - bx0) * v / vmax * g
+                dd.rounded_rectangle((bx0, cy - 32, bx1, cy + 32), radius=32, fill=(236, 236, 242))
+                hl = i == p.get('hl', len(items) - 1)
+                if bw > 8: dd.rounded_rectangle((bx0, cy - 32, bx0 + max(bw, 64), cy + 32), radius=32, fill=CORAL if hl else (170, 172, 188))
+                if g > 0.05:
+                    num = v * g; txt = (f"{num:.0f}" if float(v).is_integer() else f"{num:.1f}") + unit
+                    dd.text((w - 40, cy), txt, font=font(58 if hl else 50), fill=CORAL if hl else INK, anchor='rm')
+        pop_layer(im, panel, (int(x0), int(y0), int(x1), int(y1)), k)
+    elif typ == 'crowd':  # 大勢の人（実験の参加者など）。hi 人だけ色がつく
+        x0, y0, x1, y1 = p.get('box', (100, 700, W - 100, 1280)); n = p.get('n', 10); cols = p.get('cols', 5)
+        rows = (n + cols - 1) // cols; sc = p.get('scale', 0.2); hi = p.get('hi', 0)
+        order = p.get('order') or list(range(n))
+        lit = set(order[:min(hi, int(max(0.0, lt - p.get('reveal', 0.6)) / 0.18) + (1 if lt >= p.get('reveal', 0.6) else 0))])
+        for r in range(rows):
+            for c_ in range(cols):
+                i = r * cols + c_
+                if i >= n: break
+                fx_ = x0 + (x1 - x0) * (c_ + 0.5 + (0.25 if r % 2 else 0)) / (cols + 0.25)
+                fy = y0 + (y1 - y0) * (r + 1) / rows
+                if lt < i * 0.04: continue
+                img = figure('hi' if i in lit else 'extra', sc, flip=fx_ > W / 2)
+                im.alpha_composite(img, (int(fx_ - img.width / 2), int(fy - img.height)))
+        for j, txt in enumerate(p.get('thoughts', [])):
+            if lt < 0.5 + j * 0.35: continue
+            i = p.get('thinkers', list(range(n)))[j]; r, c_ = divmod(i, cols)
+            fx_ = x0 + (x1 - x0) * (c_ + 0.5 + (0.25 if r % 2 else 0)) / (cols + 0.25); fy = y0 + (y1 - y0) * (r + 1) / rows
+            fs = int(max(30, min(52, 110 * sc))); ty = fy - 780 * sc - fs; tw = d.textlength(txt, font=font(fs)) + fs * 1.2
+            d.rounded_rectangle((fx_ - tw / 2, ty - fs, fx_ + tw / 2, ty + fs), radius=fs, fill=(255, 255, 255, 240), outline=INK, width=3)
+            d.text((fx_, ty), txt, font=font(fs), fill=INK, anchor='mm')
+        if p.get('label') and lt >= p.get('reveal', 0.6):
+            ly = p.get('label_y', y0 - 70); lw = d.textlength(p['label'], font=font(48)) / 2 + 50
+            d.rounded_rectangle((W / 2 - lw, ly - 44, W / 2 + lw, ly + 44), radius=44, fill=CORAL)
+            d.text((W / 2, ly), p['label'], font=font(48), fill=WHITE, anchor='mm')
     elif typ == 'card':
         k = back(lt / 0.3)
         def card(dd, w, h):
@@ -171,6 +241,20 @@ def prop(im, d, p, lt, anchor):
             dd.text((w / 2, 43), p.get('title', '明日使えるセリフ'), font=font(48), fill=WHITE, anchor='mm')
             bubble_text(dd, (20, 80, w - 20, h - 20), p['text'], 70)
         pop_layer(im, card, p.get('box', (90, 330, W - 90, 700)), k)
+
+
+_FIG = {}
+
+
+def figure(who, sc, flip=False, pose='down'):
+    """群衆用の小さな人型（毎フレーム描かないようにキャッシュ）"""
+    key = (who, round(sc, 3), flip, pose)
+    if key not in _FIG:
+        w, h = int(760 * sc), int(1000 * sc)
+        cv = Image.new('RGBA', (w, h), (0, 0, 0, 0))
+        draw_chara(cv, who, w / 2, h - 40 * sc - 690 * sc, sc, 'normal', 0.0, False, pose=pose, flip=flip)
+        _FIG[key] = cv.crop(cv.getbbox() or (0, 0, w, h))
+    return _FIG[key]
 
 
 def heart(d, x, y, r, col):

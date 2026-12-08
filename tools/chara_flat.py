@@ -494,7 +494,8 @@ def render(who, scale, mood='normal', t=0.0, talking=False, pose='down', prev_po
 
 # ---------------- ピクトグラム型（特徴をすべて削いだシンプルな人型） ----------------
 PICT = True   # True：髪・服・顔・靴なし。丸い頭と体だけ。人物は色で見分ける（テロップの名前の色と同じ）
-PICT_COL = {'hakase': (242, 178, 44), 'mina': (88, 192, 168), 'takumi': (92, 128, 214)}
+PICT_COL = {'hakase': (242, 178, 44), 'mina': (88, 192, 168), 'takumi': (92, 128, 214),
+            'extra': (182, 184, 198), 'hi': (255, 108, 78)}  # extra＝その他大勢、hi＝群衆の中で目立たせる人
 
 
 def render_pict(who, scale, mood='normal', t=0.0, talking=False, pose='down', prev_pose=None, blend=1.0, squash=0.0):

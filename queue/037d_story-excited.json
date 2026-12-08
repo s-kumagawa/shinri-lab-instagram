@@ -1,0 +1,316 @@
+{
+ "slug": "story-excited",
+ "type": "story",
+ "series": "story",
+ "topic": "メンタル",
+ "hook": "人前に出る前、「落ち着け」って言い聞かせてない？",
+ "hypothesis": "E012",
+ "vars": {
+  "concept": "story",
+  "format": "story_v2",
+  "script": "one_finding",
+  "length_s": "20",
+  "cta": "share"
+ },
+ "content": {
+  "no": 2,
+  "series": "明日使える心理学",
+  "ref": "Brooks (2014)",
+  "shots": [
+   {
+    "dur": 2.8,
+    "bg": "stage",
+    "cam": {
+     "from": [
+      1.0,
+      540,
+      960
+     ],
+     "to": [
+      1.1,
+      540,
+      920
+     ]
+    },
+    "actors": [
+     {
+      "who": "mina",
+      "x": 540,
+      "y": 800,
+      "scale": 0.72,
+      "mood": "sad",
+      "pose": "hands_face"
+     }
+    ],
+    "props": [
+     {
+      "type": "thought",
+      "on": 0,
+      "at": 0.4,
+      "text": "落ち着け、\n落ち着け…",
+      "pos": [
+       760,
+       430
+      ],
+      "size": [
+       420,
+       190
+      ]
+     }
+    ],
+    "fx": [
+     {
+      "type": "sweat",
+      "on": 0,
+      "at": 0.5
+     }
+    ],
+    "telop": {
+     "who": "mina",
+     "text": "本番前「落ち着け」って\n言い聞かせてない？",
+     "hl": "落ち着け"
+    }
+   },
+   {
+    "dur": 2.4,
+    "bg": "lab",
+    "cam": {
+     "from": [
+      1.12,
+      600,
+      840
+     ],
+     "to": [
+      1.0,
+      540,
+      960
+     ]
+    },
+    "actors": [
+     {
+      "who": "hakase",
+      "x": 620,
+      "y": 800,
+      "scale": 0.76,
+      "mood": "normal",
+      "pose": "point",
+      "talk": true,
+      "enter": "right"
+     }
+    ],
+    "fx": [
+     {
+      "type": "speed",
+      "at": 0.3
+     }
+    ],
+    "telop": {
+     "who": "hakase",
+     "text": "落ち着こうとするより\nもっと効く一言があるんじゃ",
+     "hl": "もっと効く一言"
+    }
+   },
+   {
+    "dur": 3.0,
+    "bg": "stage",
+    "props": [
+     {
+      "type": "crowd",
+      "n": 2,
+      "cols": 2,
+      "box": [
+       40,
+       820,
+       1040,
+       1300
+      ],
+      "scale": 0.62,
+      "thoughts": [
+       "緊張してる",
+       "ワクワクしてる"
+      ],
+      "thinkers": [
+       0,
+       1
+      ]
+     }
+    ],
+    "telop": {
+     "who": "hakase",
+     "text": "カラオケの前に\nどちらかを言ってもらった",
+     "hl": "どちらか"
+    }
+   },
+   {
+    "dur": 2.6,
+    "bg": "lab",
+    "actors": [
+     {
+      "who": "hakase",
+      "x": 800,
+      "y": 950,
+      "scale": 0.56,
+      "mood": "think",
+      "pose": "think",
+      "talk": true
+     }
+    ],
+    "props": [
+     {
+      "type": "card",
+      "title": "予想してみて",
+      "text": "上手に歌えたのは\nどっちの一言？",
+      "at": 0.2,
+      "box": [
+       90,
+       290,
+       990,
+       640
+      ]
+     }
+    ],
+    "fx": [
+     {
+      "type": "question",
+      "on": 0,
+      "at": 0.6
+     }
+    ],
+    "telop": {
+     "who": "hakase",
+     "text": "上手に歌えたのは\nどっちだと思う？",
+     "hl": "どっち"
+    }
+   },
+   {
+    "dur": 3.0,
+    "bg": "lab",
+    "actors": [
+     {
+      "who": "mina",
+      "x": 300,
+      "y": 960,
+      "scale": 0.56,
+      "mood": "wow",
+      "pose": "hands_face",
+      "enter": "left",
+      "jump": true
+     }
+    ],
+    "props": [
+     {
+      "type": "compare",
+      "items": [
+       [
+        "緊張してる",
+        53
+       ],
+       [
+        "ワクワク",
+        81
+       ]
+      ],
+      "unit": "%",
+      "title": "歌の正確さ（平均）",
+      "box": [
+       90,
+       330,
+       990,
+       760
+      ],
+      "at": 0.1
+     }
+    ],
+    "telop": {
+     "who": "hakase",
+     "text": "「ワクワクしてる」の人が\nずっと上手に歌えた",
+     "hl": "ワクワクしてる"
+    }
+   },
+   {
+    "dur": 3.0,
+    "bg": "lab",
+    "actors": [
+     {
+      "who": "mina",
+      "x": 300,
+      "y": 840,
+      "scale": 0.66,
+      "mood": "think",
+      "pose": "think",
+      "change": [
+       {
+        "at": 1.4,
+        "mood": "happy",
+        "pose": "down"
+       }
+      ]
+     },
+     {
+      "who": "hakase",
+      "x": 780,
+      "y": 840,
+      "scale": 0.66,
+      "mood": "normal",
+      "pose": "point",
+      "talk": true
+     }
+    ],
+    "fx": [
+     {
+      "type": "sparkle",
+      "on": 0,
+      "at": 1.4
+     }
+    ],
+    "telop": {
+     "who": "hakase",
+     "text": "ドキドキは同じ。\n呼び方を変えるだけじゃ",
+     "hl": "呼び方を変える"
+    }
+   },
+   {
+    "dur": 2.6,
+    "bg": "stage",
+    "actors": [
+     {
+      "who": "mina",
+      "x": 540,
+      "y": 800,
+      "scale": 0.72,
+      "mood": "happy",
+      "pose": "cheer",
+      "jump": true
+     }
+    ],
+    "props": [
+     {
+      "type": "say",
+      "on": 0,
+      "at": 0.2,
+      "text": "ワクワクしてきた！",
+      "hl": true,
+      "pos": [
+       540,
+       430
+      ]
+     }
+    ],
+    "fx": [
+     {
+      "type": "sparkle",
+      "on": 0,
+      "at": 0.3
+     }
+    ],
+    "telop": {
+     "who": "mina",
+     "text": "次の本番前に\n言ってみよう",
+     "hl": "言ってみよう"
+    }
+   }
+  ],
+  "end": "フォローで毎日1つ\n明日使える心理学"
+ },
+ "caption": "プレゼン、面接、発表の前。「落ち着け、落ち着け」と自分に言い聞かせていませんか？\n\nある実験では、カラオケで歌う前に「緊張してる」か「ワクワクしてる」のどちらかを声に出して言ってもらいました。歌の正確さ（ゲームの採点）は「緊張してる」が平均約53%、「ワクワクしてる」が約81%。\nスピーチの実験でも、「落ち着いてる」より「ワクワクしてる」と言った人のほうが、自信があって説得力があると評価されました。\n\n緊張もワクワクも、心臓のドキドキは同じ。無理に落ち着くより、呼び方を変えるほうがかんたんです。\n\n本番前の人に送ってあげてください📩\nフォローすると、毎日1つ「明日使える心理学」が届きます。\n\n出典：Brooks (2014) Journal of Experimental Psychology: General\n\n━━━━━━━━━━\nしんりラボ｜根拠のある心理学\n→ @shinri.lab.jp\n━━━━━━━━━━\n\n#心理学 #緊張 #あがり症 #プレゼン #面接対策"
+}

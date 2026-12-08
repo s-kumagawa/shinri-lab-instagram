@@ -1,0 +1,351 @@
+{
+ "slug": "story-spotlight",
+ "type": "story",
+ "series": "story",
+ "topic": "人間関係",
+ "hook": "寝ぐせのまま出てきちゃった…みんなに見られてる気がする",
+ "hypothesis": "E012",
+ "vars": {
+  "concept": "story",
+  "format": "story_v2",
+  "script": "one_finding",
+  "length_s": "20",
+  "cta": "share"
+ },
+ "content": {
+  "no": 1,
+  "series": "明日使える心理学",
+  "ref": "Gilovich, Medvec & Savitsky (2000)",
+  "shots": [
+   {
+    "dur": 2.8,
+    "bg": "street_day",
+    "cam": {
+     "from": [
+      1.0,
+      540,
+      960
+     ],
+     "to": [
+      1.1,
+      540,
+      920
+     ]
+    },
+    "actors": [
+     {
+      "who": "mina",
+      "x": 300,
+      "y": 820,
+      "scale": 0.7,
+      "mood": "sad",
+      "pose": "walk",
+      "move": [
+       260,
+       560
+      ]
+     },
+     {
+      "who": "extra",
+      "x": 900,
+      "y": 880,
+      "scale": 0.55,
+      "mood": "normal",
+      "pose": "walk",
+      "move": [
+       1000,
+       760
+      ]
+     },
+     {
+      "who": "extra",
+      "x": 120,
+      "y": 900,
+      "scale": 0.5,
+      "mood": "normal",
+      "pose": "walk",
+      "move": [
+       40,
+       160
+      ]
+     }
+    ],
+    "props": [
+     {
+      "type": "thought",
+      "on": 0,
+      "at": 0.4,
+      "text": "寝ぐせ、\nみんな見てる…",
+      "pos": [
+       660,
+       440
+      ],
+      "size": [
+       460,
+       190
+      ]
+     }
+    ],
+    "fx": [
+     {
+      "type": "sweat",
+      "on": 0,
+      "at": 0.5
+     }
+    ],
+    "telop": {
+     "who": "mina",
+     "text": "寝ぐせのまま来ちゃった…\nみんなに見られてる？",
+     "hl": "見られてる"
+    }
+   },
+   {
+    "dur": 3.0,
+    "bg": "classroom",
+    "actors": [
+     {
+      "who": "takumi",
+      "x": 540,
+      "y": 780,
+      "scale": 0.72,
+      "mood": "normal",
+      "pose": "walk",
+      "enter": "left"
+     }
+    ],
+    "props": [
+     {
+      "type": "crowd",
+      "n": 8,
+      "cols": 4,
+      "box": [
+       60,
+       880,
+       1020,
+       1300
+      ],
+      "scale": 0.26,
+      "hi": 0
+     }
+    ],
+    "fx": [
+     {
+      "type": "sweat",
+      "on": 0,
+      "at": 0.9
+     }
+    ],
+    "telop": {
+     "who": "hakase",
+     "text": "目立つTシャツで教室に\n入ってもらう実験じゃ",
+     "hl": "実験"
+    }
+   },
+   {
+    "dur": 2.8,
+    "bg": "lab",
+    "actors": [
+     {
+      "who": "hakase",
+      "x": 800,
+      "y": 950,
+      "scale": 0.56,
+      "mood": "think",
+      "pose": "think",
+      "talk": true
+     }
+    ],
+    "props": [
+     {
+      "type": "card",
+      "title": "予想してみて",
+      "text": "実際に気づいたのは\n何割？",
+      "at": 0.2,
+      "box": [
+       90,
+       290,
+       990,
+       640
+      ]
+     }
+    ],
+    "fx": [
+     {
+      "type": "question",
+      "on": 0,
+      "at": 0.6
+     }
+    ],
+    "telop": {
+     "who": "hakase",
+     "text": "本人の予想は「半分」\nじゃあ実際は？",
+     "hl": "実際は？"
+    }
+   },
+   {
+    "dur": 3.0,
+    "bg": "classroom",
+    "props": [
+     {
+      "type": "crowd",
+      "n": 12,
+      "cols": 6,
+      "box": [
+       40,
+       760,
+       1040,
+       1270
+      ],
+      "scale": 0.3,
+      "hi": 3,
+      "order": [
+       2,
+       7,
+       10
+      ],
+      "reveal": 0.7,
+      "label": "気づいたのは 約4人に1人"
+     }
+    ],
+    "telop": {
+     "who": "hakase",
+     "text": "実際に気づいたのは\nたった約4人に1人",
+     "hl": "約4人に1人"
+    }
+   },
+   {
+    "dur": 2.8,
+    "bg": "lab",
+    "actors": [
+     {
+      "who": "mina",
+      "x": 300,
+      "y": 960,
+      "scale": 0.56,
+      "mood": "wow",
+      "pose": "hands_face",
+      "enter": "left",
+      "jump": true
+     }
+    ],
+    "props": [
+     {
+      "type": "compare",
+      "items": [
+       [
+        "予想",
+        50
+       ],
+       [
+        "実際",
+        25
+       ]
+      ],
+      "unit": "%",
+      "title": "気づいた人の割合（およそ）",
+      "box": [
+       90,
+       330,
+       990,
+       760
+      ],
+      "at": 0.1
+     }
+    ],
+    "telop": {
+     "who": "mina",
+     "text": "予想の半分しか\n見てなかった…！",
+     "hl": "半分"
+    }
+   },
+   {
+    "dur": 3.0,
+    "bg": "classroom",
+    "props": [
+     {
+      "type": "crowd",
+      "n": 8,
+      "cols": 4,
+      "box": [
+       60,
+       760,
+       1020,
+       1290
+      ],
+      "scale": 0.32,
+      "thoughts": [
+       "発表こわい…",
+       "お腹すいた",
+       "髪へんかも"
+      ],
+      "thinkers": [
+       0,
+       3,
+       5
+      ]
+     }
+    ],
+    "telop": {
+     "who": "hakase",
+     "text": "みんな自分のことで\n頭がいっぱいなんじゃ",
+     "hl": "自分のこと"
+    }
+   },
+   {
+    "dur": 2.6,
+    "bg": "street_day",
+    "cam": {
+     "from": [
+      1.1,
+      540,
+      900
+     ],
+     "to": [
+      1.0,
+      540,
+      960
+     ]
+    },
+    "actors": [
+     {
+      "who": "mina",
+      "x": 300,
+      "y": 820,
+      "scale": 0.7,
+      "mood": "happy",
+      "pose": "walk",
+      "move": [
+       300,
+       620
+      ]
+     },
+     {
+      "who": "extra",
+      "x": 920,
+      "y": 880,
+      "scale": 0.55,
+      "mood": "normal",
+      "pose": "walk",
+      "move": [
+       1000,
+       800
+      ]
+     }
+    ],
+    "fx": [
+     {
+      "type": "sparkle",
+      "on": 0
+     }
+    ],
+    "telop": {
+     "who": "mina",
+     "text": "気にしてるの\n自分だけだったんだ！",
+     "hl": "自分だけ"
+    }
+   }
+  ],
+  "end": "フォローで毎日1つ\n明日使える心理学"
+ },
+ "caption": "寝ぐせ、服のシミ、言い間違い。「みんなに見られてる…」と1日中気になったこと、ありませんか？\n\nある実験では、目立つTシャツを着て教室に入ってもらい、何人が気づいたかを調べました。着た本人の予想は「半分くらいは気づいた」。でも実際に気づいたのは約4人に1人でした（スポットライト効果）。\n\n人は自分が思うほど、他人に見られていません。みんな自分のことで頭がいっぱいなんです。\n\n気にしすぎる友達に送ってあげてください📩\nフォローすると、毎日1つ「明日使える心理学」が届きます。\n\n出典：Gilovich, Medvec & Savitsky (2000) Journal of Personality and Social Psychology\n\n━━━━━━━━━━\nしんりラボ｜根拠のある心理学\n→ @shinri.lab.jp\n━━━━━━━━━━\n\n#心理学 #スポットライト効果 #人間関係 #自意識過剰 #心理学豆知識"
+}
