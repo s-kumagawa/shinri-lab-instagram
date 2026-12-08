@@ -1,5 +1,5 @@
 {
- "taken_at": "2026-12-08T13:13:14.375930+09:00",
+ "taken_at": "2026-12-08T19:43:54.390871+09:00",
  "account": {
   "id": "17841473061253620",
   "followers_count": 10,
@@ -7,26 +7,26 @@
   "media_count": 29,
   "username": "shinri.lab.jp",
   "day": {
-   "reach": 141,
-   "views": 163,
+   "reach": 0,
+   "views": 0,
    "accounts_engaged": 0,
    "total_interactions": 0,
    "profile_links_taps": 0
   },
   "funnel_d7": {
-   "reach": 727,
+   "reach": 631,
    "accounts_engaged": 0,
    "profile_views": 2,
    "total_interactions": 0,
-   "reach_non_follower": 727
+   "reach_non_follower": 631
   },
   "funnel_d28": {
-   "reach": 2464,
+   "reach": 2444,
    "accounts_engaged": 10,
    "profile_views": 3,
    "total_interactions": 6,
    "reach_follower": 1,
-   "reach_non_follower": 2464
+   "reach_non_follower": 2444
   }
  },
  "media": [

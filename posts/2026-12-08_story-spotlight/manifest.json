@@ -1,0 +1,23 @@
+{
+ "type": "reel",
+ "series": "story",
+ "topic": "人間関係",
+ "hook": "寝ぐせのまま出てきちゃった…みんなに見られてる気がする",
+ "test": null,
+ "vars": {
+  "concept": "story",
+  "format": "story_v2",
+  "script": "one_finding",
+  "length_s": "20",
+  "cta": "share"
+ },
+ "hypothesis": "E012",
+ "hypotheses": null,
+ "caption": "寝ぐせ、服のシミ、言い間違い。「みんなに見られてる…」と1日中気になったこと、ありませんか？\n\nある実験では、目立つTシャツを着て教室に入ってもらい、何人が気づいたかを調べました。着た本人の予想は「半分くらいは気づいた」。でも実際に気づいたのは約4人に1人でした（スポットライト効果）。\n\n人は自分が思うほど、他人に見られていません。みんな自分のことで頭がいっぱいなんです。\n\n気にしすぎる友達に送ってあげてください📩\nフォローすると、毎日1つ「明日使える心理学」が届きます。\n\n出典：Gilovich, Medvec & Savitsky (2000) Journal of Personality and Social Psychology\n\n━━━━━━━━━━\nしんりラボ｜根拠のある心理学\n→ @shinri.lab.jp\n━━━━━━━━━━\n\n#心理学 #スポットライト効果 #人間関係 #自意識過剰 #心理学豆知識",
+ "format": "story",
+ "media": [
+  "reel.mp4"
+ ],
+ "cover": "reel_cover.jpg",
+ "duration": 21.6
+}
