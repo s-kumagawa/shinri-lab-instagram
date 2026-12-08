@@ -340,7 +340,11 @@ def render_shot(sh, lt, t):
                 if ch.get('pose') and ch['pose'] != pose:
                     prev, pose, blend = pose, ch['pose'], (lt - ch['at']) / 0.35
         jump = lt / 0.45 if a.get('jump') and lt < 0.45 else 0.0
-        draw_chara(im, a['who'], x, y, sc, mood, t, a.get('talk', False) and lt < sh['dur'] - 0.2,
+        if sh.get('_vlen'):  # 声があるショットは、話している人だけ口を動かす（うなずき・身ぶり）
+            talking = a['who'] == sh['telop'].get('who') and VOICE_AT <= lt < VOICE_AT + sh['_vlen']
+        else:
+            talking = a.get('talk', False) and lt < sh['dur'] - 0.2
+        draw_chara(im, a['who'], x, y, sc, mood, t, talking,
                    pose=pose, flip=flip, prev_pose=prev, blend=min(1.0, blend), jump=jump)
     for fg in sh.get('fg', []):  # 手前に置く物（カフェのテーブルなど）
         if fg == 'table':
@@ -364,8 +368,29 @@ def render_shot(sh, lt, t):
     return im
 
 
+VOICE_AT = 0.25   # ショットが始まってからセリフを読み始めるまで（秒）
+
+
+def voice_clips(c):
+    """テロップのセリフを VOICEVOX で読み上げ、ショットの長さを声に合わせて伸ばす。content に "voice": false で声なし。
+    ショットごとに "voice": false で読まない、"voice_text" で読み方だけ変えられる。"""
+    clips = {}
+    if c.get('voice', True) is False: return clips
+    import tts
+    for k, sh in enumerate(c['shots']):
+        tel = sh.get('telop')
+        if not tel or not tel.get('who') or sh.get('voice') is False: continue
+        x = tts.synth(sh.get('voice_text', tel['text']), tel['who'])
+        x = x / max(1e-6, np.abs(x).max()) * 0.85
+        sh['_vlen'] = len(x) / 44100; clips[k] = x
+        sh['dur'] = max(sh['dur'], VOICE_AT + sh['_vlen'] + 0.4)
+    c['_credits'] = list(tts.CREDITS)
+    return clips
+
+
 def story_reel(c, out, tmp):
     shutil.rmtree(tmp, ignore_errors=True); os.makedirs(tmp)
+    clips = voice_clips(c)
     shots, t = [], 0.0
     for sh in c['shots']:
         shots.append((t, t + sh['dur'], sh)); t += sh['dur']
@@ -398,6 +423,9 @@ def story_reel(c, out, tmp):
                 dd.rounded_rectangle((w / 2 - 280, h - 130, w / 2 + 280, h - 40), radius=45, fill=YEL)
                 dd.text((w / 2, h - 85), HANDLE, font=font(52), fill=INK, anchor='mm')
             pop_layer(im, end, (0, 1250, W, 1640), k)
+            if c.get('_credits'):
+                d.text((W / 2, 1700), '音声：' + '／'.join('VOICEVOX:' + n for n in c['_credits']), font=font(30, False),
+                       fill=(255, 255, 255, 230), anchor='mm', stroke_width=3, stroke_fill=INK)
         # 共通の帯（シリーズ名・出典・進行）
         d.rounded_rectangle((W / 2 - 300, 120, W / 2 + 300, 200), radius=40, fill=YEL)
         d.text((W / 2, 160), f"{c.get('series', '明日使える心理学')} #{c.get('no', 1):02d}", font=font(46), fill=INK, anchor='mm')
@@ -417,7 +445,16 @@ def story_reel(c, out, tmp):
             if f['type'] in ('sparkle', 'hearts'): ev.append(('chime', s0 + f.get('at', 0)))
         for p in sh.get('props', []):
             if p['type'] in ('card', 'meter'): ev.append(('chime', s0 + p.get('at', 0)))
-    sfx = sfx_track(ev, DUR); m = min(len(b), len(sfx)); mix = b[:m] + SFX_GAIN * sfx[:m]
+    sfx = sfx_track(ev, DUR); m = min(len(b), len(sfx)); b, sfx = b[:m], sfx[:m]
+    voice = np.zeros(m); duck = np.ones(m)
+    for k, x in clips.items():
+        i = int((shots[k][0] + VOICE_AT) * 44100); j = min(m, i + len(x))
+        if i < m:
+            voice[i:j] += x[:j - i]
+            a0, a1 = max(0, i - 4410), min(m, j + 6615); duck[a0:a1] = 0.38  # 話している間は BGM を下げる
+    if clips:
+        k_ = np.ones(2205) / 2205; duck = np.convolve(duck, k_, mode='same')
+    mix = b * duck + SFX_GAIN * (0.7 if clips else 1.0) * sfx + voice
     wav = f'{tmp}/mix.wav'; write_wav(wav, mix / max(1.0, np.abs(mix).max() / 0.95))
     subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-framerate', str(FPS), '-i', f'{tmp}/%04d.png', '-i', wav, '-shortest',
                     '-c:v', 'libx264', '-profile:v', 'high', '-pix_fmt', 'yuv420p', '-crf', '20', '-movflags', '+faststart',

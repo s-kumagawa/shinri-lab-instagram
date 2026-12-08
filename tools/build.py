@@ -51,6 +51,12 @@ def build(spec_path, date=None):
     elif sp['type'] == 'story':
         dur = story_reel.story_reel(sp['content'], f'{out}/reel.mp4', tempfile.mkdtemp())
         man['type'] = 'reel'; man['format'] = 'story'
+        cr = sp['content'].get('_credits')
+        if cr and 'VOICEVOX' not in sp['caption']:  # VOICEVOX の利用規約：クレジット表記が必須
+            line = '音声：' + '、'.join('VOICEVOX:' + n for n in cr)
+            cap = sp['caption']; k = cap.find('\n\n━')
+            sp['caption'] = cap[:k] + '\n' + line + cap[k:] if k >= 0 else cap + '\n\n' + line
+            man['caption'] = sp['caption']
         man['media'] = ['reel.mp4']; man['cover'] = 'reel_cover.jpg'; man['duration'] = dur
         os.replace(f'{out}/reel_preview.jpg', f'{out}/preview.jpg')
     elif sp['type'] == 'dialog':
