@@ -235,14 +235,23 @@ def render_shot(sh, lt, t):
         x, y = a['x'], a['y']
         if 'move' in a:
             x0, x1 = a['move']; x = x0 + (x1 - x0) * min(1, lt / sh['dur'])
-        if a.get('enter') and lt < 0.4:
-            off = (1 - ease(lt / 0.4)) * (700 if a['enter'] == 'right' else -700); x += off
+        ENTER = 0.55
+        pose, prev, blend = a.get('pose', 'down'), None, 1.0
+        if a.get('enter') and lt < ENTER:  # 画面外から歩いて登場（減速して止まる）
+            off = (1 - ease(lt / ENTER)) * (620 if a['enter'] == 'right' else -620); x += off
+            pose = 'walk'
+        elif a.get('enter') and lt < ENTER + 0.35:  # 歩き → 目的のポーズへなめらかに
+            prev, blend = 'walk', (lt - ENTER) / 0.35
         anchors[i] = (x, y)
         mood = a.get('mood', 'normal')
-        for ch in a.get('change', []):  # 途中で表情・ポーズを変える
-            if lt >= ch['at']: mood = ch.get('mood', mood); a = {**a, 'pose': ch.get('pose', a.get('pose', 'down'))}
+        for ch in a.get('change', []):  # 途中で表情・ポーズを変える（0.35秒で補間）
+            if lt >= ch['at']:
+                mood = ch.get('mood', mood)
+                if ch.get('pose') and ch['pose'] != pose:
+                    prev, pose, blend = pose, ch['pose'], (lt - ch['at']) / 0.35
+        jump = lt / 0.45 if a.get('jump') and lt < 0.45 else 0.0
         draw_chara(im, a['who'], x, y, a.get('scale', 0.6), mood, t, a.get('talk', False) and lt < sh['dur'] - 0.2,
-                   pose=a.get('pose', 'down'), flip=a.get('flip', False))
+                   pose=pose, flip=a.get('flip', False), prev_pose=prev, blend=min(1.0, blend), jump=jump)
     for fg in sh.get('fg', []):  # 手前に置く物（カフェのテーブルなど）
         if fg == 'table':
             d.rounded_rectangle((60, 1180, W - 60, 1260), radius=20, fill=(170, 115, 80), outline=INK, width=8)

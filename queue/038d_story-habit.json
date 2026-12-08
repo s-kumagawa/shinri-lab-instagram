@@ -133,7 +133,8 @@
       "scale": 0.76,
       "mood": "wow",
       "pose": "shrug",
-      "enter": "left"
+      "enter": "left",
+      "jump": true
      },
      {
       "who": "hakase",
