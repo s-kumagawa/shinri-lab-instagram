@@ -1,0 +1,333 @@
+"""「明日使える心理学」ストーリー型リール（コンセプト story）：話をシーンで演じるアニメーション。
+各ショット＝背景＋キャラクター（全身・ポーズ・歩き・登場）＋小道具（心の声・吹き出し・スマホ・好感度メーター）
+＋漫画的な効果（汗・ガーン線・集中線・キラキラ・！？）＋カメラ（ズーム・パン）＋テロップ。ショットの切り替えは横スライド。
+
+content = {"no": 1, "series": "明日使える心理学", "ref": "...", "end": "フォローで毎日1つ\\n明日使える心理学",
+ "shots": [
+  {"dur": 2.6, "bg": "street_night", "cam": {"from": [1.0, 540, 960], "to": [1.15, 540, 900]},
+   "actors": [{"who": "mina", "x": 540, "y": 820, "scale": 0.7, "mood": "sad", "pose": "walk", "move": [380, 700]}],
+   "props": [{"type": "thought", "on": 0, "text": "さっきの会話\\n変じゃなかった…？"}],
+   "fx": [{"type": "gloom", "on": 0}],
+   "telop": {"who": "mina", "text": "初対面のあと\\n毎回反省会しちゃう…", "hl": "反省会"}}]}
+  actors[].enter: "left"/"right"（0.4秒で画面外から登場）、talk: true で口パク、flip: true で左右反転
+  props: thought（心の声）, say（吹き出し）, phone（スマホのチャット画面）, meter（好感度メーター）, card（明日使えるセリフ）
+  fx: gloom, sweat, sparkle, exclaim, question, hearts, speed（集中線）
+  bg: street_night / street_day / room_night / cafe / lab"""
+import os, sys, math, random, shutil, subprocess, zlib
+import numpy as np
+from PIL import Image, ImageDraw, ImageFilter
+sys.path.insert(0, os.path.dirname(__file__))
+from design import font, HANDLE
+from music import make_pop_bgm
+from quiz_reel import sfx_track, write_wav, read_wav, back, ease, pop_layer
+from chara import draw_chara
+
+W, H, FPS = 1080, 1920, 30
+WHITE = (255, 255, 255); INK = (24, 24, 32); YEL = (255, 214, 64); CORAL = (255, 92, 64)
+MINT = (110, 214, 190); GRAY = (160, 160, 180)
+NAME = {'mina': ('ミナ', MINT), 'hakase': ('ハカセ', YEL), 'takumi': ('タクミ', (140, 170, 255))}
+SFX_GAIN = 0.45
+END_DUR = 1.6
+SLIDE = 0.22  # ショット切り替えのスライド時間
+
+# ---------------- 背景 ----------------
+_BG = {}
+
+
+def _grad(d, top, bottom, y0=0, y1=H):
+    for y in range(y0, y1):
+        k = (y - y0) / max(1, y1 - y0)
+        d.line((0, y, W, y), fill=tuple(int(top[i] + (bottom[i] - top[i]) * k) for i in range(3)))
+
+
+def background(name):
+    if name in _BG: return _BG[name]
+    im = Image.new('RGB', (W, H)); d = ImageDraw.Draw(im, 'RGBA'); rnd = random.Random(name)
+    if name in ('street_night', 'street_day'):
+        night = name == 'street_night'
+        _grad(d, (20, 24, 56) if night else (120, 190, 255), (60, 50, 100) if night else (210, 235, 255), 0, 1300)
+        if night:
+            for _ in range(60):
+                x, y = rnd.randint(0, W), rnd.randint(0, 700); d.ellipse((x - 2, y - 2, x + 2, y + 2), fill=(255, 255, 230, 180))
+            d.ellipse((780, 160, 900, 280), fill=(255, 245, 200))
+        else:
+            for cx, cy in ((200, 260), (760, 180)):
+                for dx, r in ((-60, 60), (0, 80), (70, 55)):
+                    d.ellipse((cx + dx - r, cy - r * 0.7, cx + dx + r, cy + r * 0.7), fill=(255, 255, 255, 230))
+        for i, (bx, bw, bh) in enumerate([(-40, 260, 640), (200, 220, 820), (400, 260, 560), (640, 200, 760), (820, 300, 620)]):
+            col = (40, 42, 78) if night else (170, 185, 215)
+            d.rectangle((bx, 1300 - bh, bx + bw, 1300), fill=col)
+            for wy in range(1300 - bh + 40, 1280, 70):
+                for wx in range(bx + 30, bx + bw - 30, 60):
+                    lit = rnd.random() < (0.45 if night else 0.0)
+                    d.rectangle((wx, wy, wx + 30, wy + 40), fill=(255, 220, 120) if lit else ((60, 64, 110) if night else (200, 215, 240)))
+        d.rectangle((0, 1300, W, H), fill=(52, 52, 70) if night else (200, 200, 190))
+        d.rectangle((0, 1300, W, 1340), fill=(80, 80, 100) if night else (225, 225, 215))
+        if night:  # 街灯
+            d.rectangle((900, 700, 916, 1300), fill=(80, 80, 96)); d.ellipse((860, 660, 960, 720), fill=(255, 230, 150))
+            d.polygon([(870, 720), (950, 720), (1040, 1300), (780, 1300)], fill=(255, 230, 150, 40))
+        else:  # 木
+            for tx in (80, 980):
+                d.rectangle((tx - 14, 1080, tx + 14, 1300), fill=(120, 90, 60)); d.ellipse((tx - 110, 900, tx + 110, 1110), fill=(110, 190, 120))
+    elif name == 'room_night':
+        _grad(d, (60, 56, 96), (86, 76, 120), 0, 1320)
+        d.rectangle((620, 300, 960, 700), fill=(28, 34, 70), outline=(200, 190, 230), width=14)
+        d.line((790, 300, 790, 700), fill=(200, 190, 230), width=10); d.ellipse((830, 360, 910, 440), fill=(255, 245, 200))
+        d.rectangle((0, 1320, W, H), fill=(110, 90, 80))
+        d.rounded_rectangle((60, 1180, 620, 1400), radius=30, fill=(150, 170, 230), outline=INK, width=8)  # ベッド
+        d.rounded_rectangle((80, 1120, 260, 1200), radius=30, fill=WHITE, outline=INK, width=6)
+        d.ellipse((780, 1000, 920, 1060), fill=(255, 220, 140, 90)); d.rectangle((840, 1050, 860, 1300), fill=(90, 80, 90))
+    elif name == 'cafe':
+        _grad(d, (255, 226, 190), (240, 200, 160), 0, 1300)
+        d.rectangle((80, 300, 1000, 820), fill=(200, 230, 245), outline=(150, 110, 80), width=20)
+        d.line((540, 300, 540, 820), fill=(150, 110, 80), width=14)
+        for lx in (270, 810):
+            d.line((lx, 0, lx, 200), fill=(80, 60, 50), width=6); d.chord((lx - 80, 170, lx + 80, 330), 180, 360, fill=(255, 190, 90))
+            d.ellipse((lx - 140, 230, lx + 140, 400), fill=(255, 230, 150, 50))
+        d.rectangle((0, 1300, W, H), fill=(150, 105, 75))
+        for px, ph in ((60, 160), (1000, 200)):
+            d.rectangle((px - 40, 1300 - ph + 80, px + 40, 1300), fill=(190, 110, 80)); d.ellipse((px - 90, 1300 - ph - 40, px + 90, 1300 - ph + 120), fill=(100, 170, 110))
+    elif name == 'lab':
+        _grad(d, (200, 220, 240), (170, 195, 225), 0, 1320)
+        d.rounded_rectangle((120, 300, 960, 760), radius=20, fill=WHITE, outline=(120, 130, 150), width=16)
+        for i in range(5):
+            y = 380 + i * 70; d.line((180, y, 180 + rnd.randint(250, 650), y), fill=(120, 140, 200), width=8)
+        d.ellipse((700, 560, 880, 700), outline=CORAL, width=8)
+        d.rectangle((0, 1320, W, H), fill=(150, 160, 180))
+        d.rectangle((40, 900, 300, 920), fill=(140, 120, 100))
+        for fx_, col in ((80, (120, 200, 255)), (160, (255, 140, 160)), (240, (150, 230, 150))):
+            d.polygon([(fx_ - 18, 840), (fx_ + 18, 840), (fx_ + 34, 900), (fx_ - 34, 900)], fill=col, outline=INK)
+    _BG[name] = im.convert('RGBA'); return _BG[name]
+
+
+# ---------------- 小道具・効果 ----------------
+def fit(d, lines, size, maxw):
+    while size > 36 and any(d.textlength(l, font=font(size)) > maxw for l in lines):
+        size -= 4
+    return size
+
+
+def bubble_text(d, box, text, size, color=INK):
+    x0, y0, x1, y1 = box; lines = text.split('\n'); size = fit(d, lines, size, x1 - x0 - 50)
+    y = (y0 + y1) / 2 - (len(lines) - 1) * size * 0.62
+    for ln in lines:
+        d.text(((x0 + x1) / 2, y), ln, font=font(size), fill=color, anchor='mm'); y += size * 1.24
+
+
+def prop(im, d, p, lt, anchor):
+    ax, ay = anchor  # 対象キャラの頭の位置
+    a = int(255 * ease(lt / 0.25)); typ = p['type']
+    if typ == 'thought':
+        bx, by = p.get('pos', (ax + (180 if ax < W / 2 else -180), ay - 330))
+        w, h = p.get('size', (560, 210))
+        for i, r in enumerate((14, 22, 32)):
+            t_ = (i + 1) / 4; cx = ax + (bx - ax) * t_; cy = ay - 120 + (by + h / 2 - (ay - 120)) * t_
+            d.ellipse((cx - r, cy - r, cx + r, cy + r), fill=(255, 255, 255, a), outline=INK + (a,), width=4)
+        x0, y0 = bx - w / 2, by - h / 2
+        for k in range(7):  # もこもこの縁
+            ang = 2 * math.pi * k / 7; cx = bx + math.cos(ang) * w * 0.42; cy = by + math.sin(ang) * h * 0.36
+            d.ellipse((cx - 70, cy - 60, cx + 70, cy + 60), fill=(255, 255, 255, a), outline=INK + (a,), width=5)
+        d.ellipse((x0 + 20, y0 + 20, x0 + w - 20, y0 + h - 20), fill=(255, 255, 255, a))
+        bubble_text(d, (x0 + 10, y0, x0 + w - 10, y0 + h), p['text'], 50, INK + (a,))
+    elif typ == 'say':
+        w, h = p.get('size', (620, 170))
+        bx, by = p.get('pos', (ax + (210 if ax < W / 2 else -210), ay - 300))
+        x0, y0 = bx - w / 2, by - h / 2
+        d.polygon([(bx - 40, y0 + h - 4), (bx + 30, y0 + h - 4), (ax, ay - 130)], fill=(255, 255, 255, a), outline=INK + (a,))
+        d.rounded_rectangle((x0, y0, x0 + w, y0 + h), radius=50, fill=(255, 255, 255, a), outline=(CORAL if p.get('hl') else INK) + (a,), width=10 if p.get('hl') else 6)
+        bubble_text(d, (x0, y0, x0 + w, y0 + h), p['text'], 56, INK + (a,))
+    elif typ == 'phone':
+        px, py = p.get('pos', (ax, ay + 260))
+        k = back(lt / 0.3); w, h = 220 * k, 380 * k
+        d.rounded_rectangle((px - w / 2, py - h / 2, px + w / 2, py + h / 2), radius=34 * k, fill=(30, 30, 40), outline=INK, width=6)
+        if k > 0.9:
+            d.rounded_rectangle((px - 95, py - 165, px + 95, py + 165), radius=22, fill=(235, 240, 250))
+            for i, (side, txt) in enumerate(p.get('chat', [])):
+                f = font(26); tw = d.textlength(txt, font=f) + 30; yy = py - 130 + i * 70
+                x0 = px - 85 if side == 'L' else px + 85 - tw
+                d.rounded_rectangle((x0, yy, x0 + tw, yy + 52), radius=22, fill=(255, 255, 255) if side == 'L' else (140, 230, 140))
+                d.text((x0 + tw / 2, yy + 26), txt, font=f, fill=INK, anchor='mm')
+            if p.get('status'):
+                d.text((px + 80, py - 50), p['status'], font=font(24), fill=GRAY, anchor='rm')
+    elif typ == 'meter':
+        x, y = p['pos']; n = p.get('value', 3); lab = p.get('label', '')
+        d.rounded_rectangle((x - 230, y - 70, x + 230, y + 70), radius=30, fill=(255, 255, 255, 230), outline=INK, width=5)
+        d.text((x, y - 35), lab, font=font(34), fill=INK, anchor='mm')
+        shown = min(n, int(lt / 0.18) + 1)
+        for i in range(5):
+            hx = x - 160 + i * 80; full = i < shown
+            heart(d, hx, y + 22, 26, CORAL if full else (210, 210, 220))
+    elif typ == 'card':
+        k = back(lt / 0.3)
+        def card(dd, w, h):
+            dd.rounded_rectangle((10, 40, w - 10, h - 10), radius=40, fill=WHITE, outline=YEL, width=12)
+            dd.rounded_rectangle((w / 2 - 230, 0, w / 2 + 230, 86), radius=43, fill=CORAL)
+            dd.text((w / 2, 43), p.get('title', '明日使えるセリフ'), font=font(48), fill=WHITE, anchor='mm')
+            bubble_text(dd, (20, 80, w - 20, h - 20), p['text'], 70)
+        pop_layer(im, card, p.get('box', (90, 330, W - 90, 700)), k)
+
+
+def heart(d, x, y, r, col):
+    d.ellipse((x - r, y - r, x, y), fill=col); d.ellipse((x, y - r, x + r, y), fill=col)
+    d.polygon([(x - r, y - r / 2), (x + r, y - r / 2), (x, y + r)], fill=col)
+
+
+def fx(d, f, lt, t, anchor):
+    ax, ay = anchor; typ = f['type']
+    if typ == 'gloom':
+        cx, cy = ax, ay - 260
+        for dx, r in ((-70, 60), (0, 80), (70, 60)):
+            d.ellipse((cx + dx - r, cy - r * 0.6, cx + dx + r, cy + r * 0.6), fill=(110, 110, 140, 230))
+        for i in range(6):
+            x = cx - 100 + i * 40; y = cy + 50 + ((t * 300 + i * 37) % 120)
+            d.line((x, y, x - 6, y + 26), fill=(150, 180, 255), width=5)
+        for i in range(4):
+            x = ax - 90 + i * 60; d.line((x, ay - 175, x, ay - 115), fill=(80, 90, 160), width=6)
+    elif typ == 'sweat':
+        x, y = ax + 140, ay - 60 + (lt * 40) % 30
+        d.polygon([(x, y - 40), (x - 22, y + 10), (x + 22, y + 10)], fill=(150, 210, 255)); d.ellipse((x - 22, y - 10, x + 22, y + 32), fill=(150, 210, 255))
+    elif typ == 'sparkle':
+        for i, (dx, dy) in enumerate(((-200, -180), (190, -160), (220, 40), (-230, 30))):
+            s = 26 + 10 * math.sin(t * 8 + i)
+            x, y = ax + dx, ay + dy
+            d.polygon([(x, y - s), (x + s * 0.3, y - s * 0.3), (x + s, y), (x + s * 0.3, y + s * 0.3), (x, y + s), (x - s * 0.3, y + s * 0.3), (x - s, y), (x - s * 0.3, y - s * 0.3)], fill=YEL)
+    elif typ in ('exclaim', 'question'):
+        k = back(lt / 0.2); ch = '！' if typ == 'exclaim' else '？'
+        d.text((ax + 150, ay - 200), ch, font=font(int(150 * max(k, 0.05))), fill=CORAL, anchor='mm', stroke_width=8, stroke_fill=WHITE)
+    elif typ == 'hearts':
+        for i in range(5):
+            ph = (lt * 0.8 + i * 0.2) % 1.0
+            heart(d, ax - 160 + i * 80, ay - 150 - ph * 220, 22, CORAL + (int(255 * (1 - ph)),))
+    elif typ == 'speed':
+        cx, cy = f.get('center', (W / 2, H * 0.42)); rnd = random.Random(int(t * 15))
+        for _ in range(70):
+            a = rnd.uniform(0, 2 * math.pi); r0 = rnd.uniform(380, 520); r1 = 1400
+            d.line((cx + math.cos(a) * r0, cy + math.sin(a) * r0, cx + math.cos(a) * r1, cy + math.sin(a) * r1), fill=(255, 255, 255, 150), width=rnd.randint(3, 10))
+
+
+def telop(d, tel, lt, cy=1430):
+    nm, col = NAME.get(tel.get('who'), ('', WHITE))
+    lines = tel['text'].split('\n'); size = fit(d, lines, 76, 940)
+    h = len(lines) * size * 1.25 + 50
+    d.rounded_rectangle((40, cy - h / 2, W - 40, cy + h / 2), radius=36, fill=(20, 20, 30, 200))
+    if nm:
+        d.rounded_rectangle((70, cy - h / 2 - 34, 70 + 190, cy - h / 2 + 26), radius=28, fill=col)
+        d.text((165, cy - h / 2 - 4), nm, font=font(40), fill=INK, anchor='mm')
+    y = cy - (len(lines) - 1) * size * 1.25 / 2; hl = tel.get('hl')
+    for ln in lines:
+        f = font(size); x = W / 2 - d.textlength(ln, font=f) / 2
+        parts = [(ln, WHITE)]
+        if hl and hl in ln:
+            a, b = ln.split(hl, 1); parts = [(a, WHITE), (hl, YEL), (b, WHITE)]
+        for seg, c in parts:
+            if seg:
+                d.text((x, y), seg, font=f, fill=c, anchor='lm'); x += d.textlength(seg, font=f)
+        y += size * 1.25
+
+
+# ---------------- 本体 ----------------
+def render_shot(sh, lt, t):
+    im = background(sh['bg']).copy(); d = ImageDraw.Draw(im, 'RGBA')
+    anchors = {}
+    for f in sh.get('fx', []):
+        if f['type'] == 'speed' and lt >= f.get('at', 0): fx(d, f, lt - f.get('at', 0), t, (W / 2, H / 2))
+    for i, a in enumerate(sh.get('actors', [])):
+        x, y = a['x'], a['y']
+        if 'move' in a:
+            x0, x1 = a['move']; x = x0 + (x1 - x0) * min(1, lt / sh['dur'])
+        if a.get('enter') and lt < 0.4:
+            off = (1 - ease(lt / 0.4)) * (700 if a['enter'] == 'right' else -700); x += off
+        anchors[i] = (x, y)
+        mood = a.get('mood', 'normal')
+        for ch in a.get('change', []):  # 途中で表情・ポーズを変える
+            if lt >= ch['at']: mood = ch.get('mood', mood); a = {**a, 'pose': ch.get('pose', a.get('pose', 'down'))}
+        draw_chara(im, a['who'], x, y, a.get('scale', 0.6), mood, t, a.get('talk', False) and lt < sh['dur'] - 0.2,
+                   pose=a.get('pose', 'down'), flip=a.get('flip', False))
+    for fg in sh.get('fg', []):  # 手前に置く物（カフェのテーブルなど）
+        if fg == 'table':
+            d.rounded_rectangle((60, 1180, W - 60, 1260), radius=20, fill=(170, 115, 80), outline=INK, width=8)
+            d.rectangle((140, 1260, 180, 1500), fill=(140, 95, 65)); d.rectangle((W - 180, 1260, W - 140, 1500), fill=(140, 95, 65))
+            for cx in (330, 750):
+                d.rounded_rectangle((cx - 45, 1110, cx + 45, 1190), radius=12, fill=WHITE, outline=INK, width=5)
+    for p in sh.get('props', []):
+        if lt >= p.get('at', 0): prop(im, d, p, lt - p.get('at', 0), anchors.get(p.get('on', 0), (W / 2, 800)))
+    for f in sh.get('fx', []):
+        if f['type'] != 'speed' and lt >= f.get('at', 0) and lt < f.get('until', 99):
+            fx(d, f, lt - f.get('at', 0), t, anchors.get(f.get('on', 0), (W / 2, 800)))
+    # カメラ
+    cam = sh.get('cam')
+    if cam:
+        k = ease(lt / sh['dur']); z0, x0, y0 = cam['from']; z1, x1, y1 = cam.get('to', cam['from'])
+        z = z0 + (z1 - z0) * k; cx = x0 + (x1 - x0) * k; cy = y0 + (y1 - y0) * k
+        if abs(z - 1) > 0.01 or cx != W / 2 or cy != H / 2:
+            w, h = W / z, H / z; cx = min(max(cx, w / 2), W - w / 2); cy = min(max(cy, h / 2), H - h / 2)
+            im = im.crop((int(cx - w / 2), int(cy - h / 2), int(cx + w / 2), int(cy + h / 2))).resize((W, H), Image.BILINEAR)
+    return im
+
+
+def story_reel(c, out, tmp):
+    shutil.rmtree(tmp, ignore_errors=True); os.makedirs(tmp)
+    shots, t = [], 0.0
+    for sh in c['shots']:
+        shots.append((t, t + sh['dur'], sh)); t += sh['dur']
+    T_END = t; DUR = t + END_DUR
+    last = {}
+
+    def frame(t):
+        if t < T_END:
+            idx = next(i for i, s in enumerate(shots) if s[0] <= t < s[1])
+            s0, s1, sh = shots[idx]; lt = t - s0
+            im = render_shot(sh, lt, t)
+            if idx > 0 and lt < SLIDE:  # 横スライドで切り替え
+                p0, p1, psh = shots[idx - 1]
+                prev = render_shot(psh, p1 - p0 - 0.01, t)
+                k = ease(lt / SLIDE); off = int(W * k)
+                canvas = Image.new('RGBA', (W, H)); canvas.alpha_composite(prev, (-off, 0)); canvas.alpha_composite(im, (W - off, 0)); im = canvas
+            d = ImageDraw.Draw(im, 'RGBA')
+            if sh.get('telop'): telop(d, sh['telop'], lt)
+        else:
+            lt = t - T_END
+            im = background('street_day').copy(); d = ImageDraw.Draw(im, 'RGBA')
+            draw_chara(im, 'mina', 330, 820, 0.62, 'happy', t, pose='cheer')
+            draw_chara(im, 'hakase', 750, 820, 0.62, 'happy', t, pose='point', flip=True)
+            k = back(lt / 0.3)
+            def end(dd, w, h):
+                dd.rounded_rectangle((40, 0, w - 40, h), radius=40, fill=(20, 20, 30, 220))
+                lines = c.get('end', 'フォローで毎日1つ\n明日使える心理学').split('\n')
+                for i, ln in enumerate(lines):
+                    dd.text((w / 2, 90 + i * 110), ln, font=font(84), fill=YEL if i == len(lines) - 1 else WHITE, anchor='mm')
+                dd.rounded_rectangle((w / 2 - 280, h - 130, w / 2 + 280, h - 40), radius=45, fill=YEL)
+                dd.text((w / 2, h - 85), HANDLE, font=font(52), fill=INK, anchor='mm')
+            pop_layer(im, end, (0, 1250, W, 1640), k)
+        # 共通の帯（シリーズ名・出典・進行）
+        d.rounded_rectangle((W / 2 - 300, 120, W / 2 + 300, 200), radius=40, fill=YEL)
+        d.text((W / 2, 160), f"{c.get('series', '明日使える心理学')} #{c.get('no', 1):02d}", font=font(46), fill=INK, anchor='mm')
+        if c.get('ref'): d.text((W / 2, 236), '出典: ' + c['ref'], font=font(28, False), fill=(255, 255, 255, 200), anchor='mm', stroke_width=3, stroke_fill=INK)
+        d.rectangle((0, 0, int(W * min(1, t / DUR)), 10), fill=YEL)
+        return im.convert('RGB')
+
+    n = int(DUR * FPS)
+    for i in range(n):
+        frame(i / FPS).save(f'{tmp}/{i:04d}.png')
+    bgm = f'{tmp}/bgm.wav'; make_pop_bgm(DUR, bgm, seed=zlib.crc32(out.encode()))
+    b = read_wav(bgm) * 0.55
+    ev = [('swish', s0) for s0, _, _ in shots[1:]] + [('pop', T_END)]
+    for s0, _, sh in shots:
+        for f in sh.get('fx', []):
+            if f['type'] in ('exclaim', 'question', 'speed'): ev.append(('pop', s0 + f.get('at', 0)))
+            if f['type'] in ('sparkle', 'hearts'): ev.append(('chime', s0 + f.get('at', 0)))
+        for p in sh.get('props', []):
+            if p['type'] in ('card', 'meter'): ev.append(('chime', s0 + p.get('at', 0)))
+    sfx = sfx_track(ev, DUR); m = min(len(b), len(sfx)); mix = b[:m] + SFX_GAIN * sfx[:m]
+    wav = f'{tmp}/mix.wav'; write_wav(wav, mix / max(1.0, np.abs(mix).max() / 0.95))
+    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-framerate', str(FPS), '-i', f'{tmp}/%04d.png', '-i', wav, '-shortest',
+                    '-c:v', 'libx264', '-profile:v', 'high', '-pix_fmt', 'yuv420p', '-crf', '20', '-movflags', '+faststart',
+                    '-af', 'loudnorm=I=-15:TP=-1.5:LRA=11', '-ar', '44100', '-c:a', 'aac', '-b:a', '160k', out], check=True)
+    frame(0.6).save(out.replace('.mp4', '_cover.jpg'), quality=92)
+    picks = [0.6] + [s0 + min(1.6, (s1 - s0) * 0.7) for s0, s1, _ in shots[1:]] + [DUR - 0.5]
+    sheet = Image.new('RGB', (len(picks) * 270, 480))
+    for j, p in enumerate(picks):
+        sheet.paste(Image.open(f'{tmp}/{min(int(p * FPS), n - 1):04d}.png').resize((270, 480)), (j * 270, 0))
+    sheet.save(out.replace('.mp4', '_preview.jpg'), quality=85)
+    shutil.rmtree(tmp, ignore_errors=True)
+    return DUR

@@ -1,10 +1,13 @@
 """しんりラボのキャラクター（オリジナル）。3倍の解像度で描いて縮小し、輪郭をなめらかにする。
 - hakase（ハカセ）：白衣・丸メガネ・ふわふわの白髪。説明役。
 - mina（ミナ）：ボブヘア・ミントのパーカー。視聴者の代わりに悩みを言う役。
+- takumi（タクミ）：短い黒髪・ネイビーのジャケット。会話の相手役。
+pose: down / walk / point / think / phone / cheer / shrug / hands_face
 draw_chara(im, who, cx, cy, scale, mood, t, talking)
   mood: normal / talk / happy / sad / wow / think
   talking=True で口パク（約8回/秒）。まばたき・呼吸の揺れは t から自動。"""
 import math
+from functools import lru_cache
 from PIL import Image, ImageDraw
 
 SS = 3  # スーパーサンプリング倍率
@@ -95,39 +98,112 @@ def _mina(d, s, mood, blink, mo, t):
     _mouth(d, 0, 110 * s, 70 * s, mood, mo)
 
 
-def render(who, scale, mood='normal', t=0.0, talking=False):
-    """キャラクターを透過画像で返す（中心は頭の中心付近）"""
+def _takumi(d, s, mood, blink, mo, t):
+    # 体（ネイビーのジャケット）
+    d.rounded_rectangle((-175 * s, 170 * s, 175 * s, 520 * s), radius=110 * s, fill=(62, 84, 140), outline=OUT, width=int(10 * s))
+    d.polygon([(-60 * s, 175 * s), (0, 280 * s), (60 * s, 175 * s)], fill=WHITE, outline=OUT, width=int(7 * s))
+    # 顔
+    d.ellipse((-160 * s, -165 * s, 160 * s, 170 * s), fill=SKIN, outline=OUT, width=int(10 * s))
+    # 短い黒髪
+    d.chord((-172 * s, -195 * s, 172 * s, 40 * s), 180, 360, fill=(40, 40, 52))
+    for bx in (-120, -60, 0, 60, 120):
+        d.polygon([(bx * s - 40 * s, -90 * s), (bx * s + 40 * s, -90 * s), (bx * s + 20 * s, -40 * s)], fill=(40, 40, 52))
+    d.arc((-172 * s, -195 * s, 172 * s, 40 * s), 180, 360, fill=OUT, width=int(10 * s))
+    for side in (-1, 1):
+        ex = side * 66 * s
+        _eye(d, ex, 30 * s, 30 * s, mood, blink)
+        _brows(d, ex, -34 * s, 62 * s, mood, side)
+    _mouth(d, 0, 110 * s, 70 * s, mood, mo)
+
+
+STYLE = {  # 袖・ズボン・靴・体の幅
+    'hakase': ((255, 255, 255), (96, 96, 118), (70, 56, 56), 190),
+    'mina': ((110, 214, 190), (72, 84, 130), (240, 110, 90), 170),
+    'takumi': ((62, 84, 140), (52, 52, 64), (40, 40, 48), 175),
+}
+POSES = {  # 腕：[(上腕の角度, 長さ), (前腕の角度, 長さ)] 角度は真下=0、外側へ+、内側へ-
+    'down': ([(8, 130), (4, 120)], [(8, 130), (4, 120)]),
+    'point': ([(8, 130), (4, 120)], [(75, 130), (95, 130)]),
+    'think': ([(8, 130), (4, 120)], [(-25, 120), (-172, 150)]),
+    'phone': ([(-12, 130), (-125, 110)], [(-12, 130), (-125, 110)]),
+    'cheer': ([(150, 130), (168, 120)], [(150, 130), (168, 120)]),
+    'shrug': ([(55, 110), (125, 100)], [(55, 110), (125, 100)]),
+    'hands_face': ([(-30, 120), (-176, 175)], [(-30, 120), (-176, 175)]),
+}
+
+
+def _limbs(d, who, s, pose, sw, layer):
+    sleeve, pants, shoe, bw = STYLE[who]
+    walk = pose == 'walk'
+    if layer == 'legs':
+        for side in (-1, 1):
+            a = math.radians(22 * sw * side)
+            x0, y0 = side * 70 * s, 470 * s
+            x1, y1 = x0 + math.sin(a) * 200 * s, y0 + math.cos(a) * 200 * s
+            d.line((x0, y0, x1, y1), fill=OUT, width=int(84 * s)); d.line((x0, y0, x1, y1), fill=pants, width=int(66 * s))
+            d.ellipse((x1 - 62 * s + side * 10 * s, y1 - 26 * s, x1 + 62 * s + side * 10 * s, y1 + 34 * s), fill=shoe, outline=OUT, width=int(8 * s))
+        return
+    arms = POSES.get(pose, POSES['down']) if not walk else (
+        [(25 * sw, 130), (25 * sw + 12, 120)], [(-25 * sw, 130), (-25 * sw + 12, 120)])
+    for side, segs in ((-1, arms[0]), (1, arms[1])):
+        x, y = side * (bw - 25) * s, 235 * s
+        pts = [(x, y)]
+        for ang, ln in segs:
+            a = math.radians(ang)
+            x += side * math.sin(a) * ln * s; y += math.cos(a) * ln * s
+            pts.append((x, y))
+        for w_, c in ((int(76 * s), OUT), (int(58 * s), sleeve)):
+            d.line(pts, fill=c, width=w_, joint='curve')
+            for p in pts[:-1]:
+                d.ellipse((p[0] - w_ / 2, p[1] - w_ / 2, p[0] + w_ / 2, p[1] + w_ / 2), fill=c)
+        hx, hy = pts[-1]
+        d.ellipse((hx - 36 * s, hy - 36 * s, hx + 36 * s, hy + 36 * s), fill=SKIN, outline=OUT, width=int(8 * s))
+
+
+def render(who, scale, mood='normal', t=0.0, talking=False, pose='down'):
+    """キャラクター（全身）を透過画像で返す。原点＝頭の中心。画像内の原点位置は (w/2, 0.36*h)"""
+    blink = (t % 3.1) < 0.12
+    moq = round(4 * (0.5 + 0.5 * math.sin(t * 2 * math.pi * 4))) / 4 if talking else 0.0
+    swq = round(8 * math.sin(t * 2 * math.pi * 1.8)) / 8 if pose == 'walk' else 0.0
+    m = 'talk' if (talking and mood == 'normal') else mood
+    return _render(who, round(scale, 3), m, blink, moq, pose, swq)
+
+
+@lru_cache(maxsize=512)
+def _render(who, scale, m, blink, mo, pose, sw):
     s = scale * SS
-    size = int(1100 * s)
-    lay = Image.new('RGBA', (size, size), (0, 0, 0, 0))
+    w, h = int(1300 * s), int(1650 * s)
+    ox, oy = w / 2, h * 0.36
+    lay = Image.new('RGBA', (w, h), (0, 0, 0, 0))
     d = ImageDraw.Draw(lay, 'RGBA')
-    # 原点を中央に
     class D:
         def __getattr__(self, n):
             f = getattr(d, n)
             def g(*a, **k):
                 def sh(v):
                     if isinstance(v, (list, tuple)) and v and isinstance(v[0], (list, tuple)):
-                        return [(p[0] + size / 2, p[1] + size / 2) for p in v]
+                        return [(p[0] + ox, p[1] + oy) for p in v]
                     if isinstance(v, (list, tuple)) and len(v) == 4 and all(isinstance(q, (int, float)) for q in v):
-                        return (v[0] + size / 2, v[1] + size / 2, v[2] + size / 2, v[3] + size / 2)
+                        return (v[0] + ox, v[1] + oy, v[2] + ox, v[3] + oy)
                     if isinstance(v, (list, tuple)) and len(v) == 2 and all(isinstance(q, (int, float)) for q in v):
-                        return (v[0] + size / 2, v[1] + size / 2)
+                        return (v[0] + ox, v[1] + oy)
                     return v
                 return f(sh(a[0]), *a[1:], **k)
             return g
     dd = D()
-    blink = (t % 3.1) < 0.12
-    mo = (0.5 + 0.5 * math.sin(t * 2 * math.pi * 4)) if talking else 0.0
-    m = 'talk' if (talking and mood == 'normal') else mood
-    (_hakase if who == 'hakase' else _mina)(dd, s, m, blink, mo, t)
-    out = lay.resize((size // SS, size // SS), Image.LANCZOS)
-    return out
+    _limbs(dd, who, s, pose, sw, 'legs')
+    {'hakase': _hakase, 'mina': _mina, 'takumi': _takumi}[who](dd, s, m, blink, mo, 0)
+    _limbs(dd, who, s, pose, sw, 'arms')
+    return lay.resize((w // SS, h // SS), Image.LANCZOS)
 
 
-def draw_chara(im, who, cx, cy, scale, mood='normal', t=0.0, talking=False, tilt=0.0):
-    lay = render(who, scale, mood, t, talking)
-    bounce = (math.sin(t * 2 * math.pi * 1.2) * 6 + (abs(math.sin(t * 2 * math.pi * 4)) * 8 if talking else 0)) * scale
+def draw_chara(im, who, cx, cy, scale, mood='normal', t=0.0, talking=False, tilt=0.0, pose='down', flip=False):
+    """(cx, cy) に頭の中心が来るように描く"""
+    lay = render(who, scale, mood, t, talking, pose).copy()
+    if flip:
+        lay = lay.transpose(Image.FLIP_LEFT_RIGHT)
+    bounce = (math.sin(t * 2 * math.pi * 1.2) * 6 + (abs(math.sin(t * 2 * math.pi * 4)) * 8 if talking else 0)
+              + (abs(math.sin(t * 2 * math.pi * 1.8)) * 14 if pose == 'walk' else 0)) * scale
     if tilt:
-        lay = lay.rotate(tilt, resample=Image.BICUBIC)
-    im.alpha_composite(lay, (int(cx - lay.width / 2), int(cy - lay.height / 2 - bounce)))
+        lay = lay.rotate(tilt, resample=Image.BICUBIC, center=(lay.width / 2, lay.height * 0.36))
+    im.alpha_composite(lay, (int(cx - lay.width / 2), int(cy - lay.height * 0.36 - bounce)))

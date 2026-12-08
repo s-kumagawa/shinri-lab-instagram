@@ -1,0 +1,345 @@
+{
+ "slug": "story-request",
+ "type": "story",
+ "series": "story",
+ "topic": "人間関係",
+ "hook": "人に頼みごとするの苦手…断られそうで",
+ "hypothesis": "E012",
+ "vars": {
+  "concept": "story",
+  "format": "story_v1",
+  "length_s": "18",
+  "cta": "save"
+ },
+ "content": {
+  "no": 2,
+  "series": "明日使える心理学",
+  "ref": "Flynn & Lake (2008) / Langer et al. (1978)",
+  "shots": [
+   {
+    "dur": 2.6,
+    "bg": "room_night",
+    "cam": {
+     "from": [
+      1.0,
+      600,
+      960
+     ],
+     "to": [
+      1.15,
+      600,
+      900
+     ]
+    },
+    "actors": [
+     {
+      "who": "mina",
+      "x": 600,
+      "y": 800,
+      "scale": 0.72,
+      "mood": "sad",
+      "pose": "phone"
+     }
+    ],
+    "props": [
+     {
+      "type": "phone",
+      "on": 0,
+      "pos": [
+       600,
+       1090
+      ],
+      "chat": [
+       [
+        "R",
+        "お願いがあって…"
+       ]
+      ]
+     },
+     {
+      "type": "thought",
+      "on": 0,
+      "at": 0.5,
+      "text": "迷惑かな…\nやっぱやめよ",
+      "pos": [
+       560,
+       420
+      ]
+     }
+    ],
+    "fx": [
+     {
+      "type": "sweat",
+      "on": 0,
+      "at": 0.6
+     }
+    ],
+    "telop": {
+     "who": "mina",
+     "text": "人に頼みごとするの\n苦手…断られそうで",
+     "hl": "断られそう"
+    }
+   },
+   {
+    "dur": 2.2,
+    "bg": "lab",
+    "cam": {
+     "from": [
+      1.12,
+      600,
+      840
+     ],
+     "to": [
+      1.0,
+      540,
+      960
+     ]
+    },
+    "actors": [
+     {
+      "who": "hakase",
+      "x": 600,
+      "y": 800,
+      "scale": 0.76,
+      "mood": "normal",
+      "pose": "point",
+      "talk": true,
+      "enter": "right",
+      "flip": true
+     }
+    ],
+    "fx": [
+     {
+      "type": "speed",
+      "at": 0.3
+     },
+     {
+      "type": "sparkle",
+      "on": 0,
+      "at": 0.4
+     }
+    ],
+    "telop": {
+     "who": "hakase",
+     "text": "その心配\nだいたい外れるよ",
+     "hl": "外れる"
+    }
+   },
+   {
+    "dur": 1.4,
+    "bg": "lab",
+    "cam": {
+     "from": [
+      1.3,
+      380,
+      860
+     ],
+     "to": [
+      1.38,
+      380,
+      860
+     ]
+    },
+    "actors": [
+     {
+      "who": "mina",
+      "x": 380,
+      "y": 820,
+      "scale": 0.76,
+      "mood": "wow",
+      "pose": "shrug",
+      "enter": "left"
+     },
+     {
+      "who": "hakase",
+      "x": 820,
+      "y": 800,
+      "scale": 0.76,
+      "mood": "happy",
+      "pose": "down",
+      "flip": true
+     }
+    ],
+    "fx": [
+     {
+      "type": "speed",
+      "at": 0
+     },
+     {
+      "type": "exclaim",
+      "on": 0,
+      "at": 0.1
+     }
+    ],
+    "telop": {
+     "who": "mina",
+     "text": "ほんとに？"
+    }
+   },
+   {
+    "dur": 3.6,
+    "bg": "lab",
+    "actors": [
+     {
+      "who": "mina",
+      "x": 300,
+      "y": 840,
+      "scale": 0.62,
+      "mood": "wow",
+      "pose": "down"
+     },
+     {
+      "who": "hakase",
+      "x": 780,
+      "y": 840,
+      "scale": 0.62,
+      "mood": "normal",
+      "pose": "point",
+      "talk": true,
+      "flip": true
+     }
+    ],
+    "props": [
+     {
+      "type": "meter",
+      "pos": [
+       300,
+       540
+      ],
+      "label": "OKしてくれると思った数",
+      "value": 2,
+      "at": 0.3
+     },
+     {
+      "type": "meter",
+      "pos": [
+       780,
+       540
+      ],
+      "label": "実際にOKしてくれた数",
+      "value": 4,
+      "at": 1.2
+     }
+    ],
+    "fx": [
+     {
+      "type": "exclaim",
+      "on": 0,
+      "at": 2.0
+     }
+    ],
+    "telop": {
+     "who": "hakase",
+     "text": "OKしてくれる人は\n予想の約2倍いるんじゃ",
+     "hl": "約2倍"
+    }
+   },
+   {
+    "dur": 3.6,
+    "bg": "street_day",
+    "actors": [
+     {
+      "who": "mina",
+      "x": 300,
+      "y": 820,
+      "scale": 0.66,
+      "mood": "happy",
+      "pose": "down",
+      "talk": true
+     },
+     {
+      "who": "takumi",
+      "x": 770,
+      "y": 820,
+      "scale": 0.66,
+      "mood": "happy",
+      "pose": "down",
+      "flip": true
+     }
+    ],
+    "props": [
+     {
+      "type": "say",
+      "on": 0,
+      "at": 0.2,
+      "text": "急ぎなので\n先にお願いできる？",
+      "hl": true,
+      "pos": [
+       420,
+       470
+      ]
+     },
+     {
+      "type": "say",
+      "on": 1,
+      "at": 1.5,
+      "text": "いいよ！",
+      "pos": [
+       760,
+       560
+      ],
+      "size": [
+       300,
+       130
+      ]
+     }
+    ],
+    "fx": [
+     {
+      "type": "sparkle",
+      "on": 1,
+      "at": 1.5
+     }
+    ],
+    "telop": {
+     "who": "hakase",
+     "text": "「〜ので」と理由を添えると\nもっとOKされやすい",
+     "hl": "理由を添える"
+    }
+   },
+   {
+    "dur": 2.2,
+    "bg": "street_day",
+    "cam": {
+     "from": [
+      1.1,
+      540,
+      900
+     ],
+     "to": [
+      1.0,
+      540,
+      960
+     ]
+    },
+    "actors": [
+     {
+      "who": "mina",
+      "x": 300,
+      "y": 800,
+      "scale": 0.72,
+      "mood": "happy",
+      "pose": "walk",
+      "move": [
+       300,
+       640
+      ]
+     }
+    ],
+    "fx": [
+     {
+      "type": "sparkle",
+      "on": 0
+     }
+    ],
+    "telop": {
+     "who": "mina",
+     "text": "断られる前提は\nもうやめよう！",
+     "hl": "やめよう"
+    }
+   }
+  ],
+  "end": "フォローで毎日1つ\n明日使える心理学"
+ },
+ "caption": "頼みごとするの、苦手じゃないですか？\n\nその「断られそう」という心配、だいたい外れます。\n頼みごとの実験では、頼む人は「OKしてくれる人の数」を実際の約半分に見積もっていました。\n\nさらに、コピー機の列で順番を譲ってもらう実験では、理由なしだと約6割、「〜ので」と理由を添えると約9割が譲ってくれました。\n「急ぎなので、先にお願いできる？」と言ってみてください。\n\n保存して、明日試してみて📌\nフォローすると、毎日1つ「明日使える心理学」が届きます。\n\n出典：Flynn & Lake (2008) Journal of Personality and Social Psychology / Langer, Blank & Chanowitz (1978) Journal of Personality and Social Psychology\n\n━━━━━━━━━━\nしんりラボ｜根拠のある心理学\n→ @shinri.lab.jp\n━━━━━━━━━━\n\n#心理学 #頼み方 #人間関係 #仕事術 #心理学豆知識"
+}
