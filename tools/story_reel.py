@@ -20,7 +20,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 from design import font, HANDLE
 from music import make_pop_bgm
 from quiz_reel import sfx_track, write_wav, read_wav, back, ease, pop_layer
-from chara import draw_chara
+from chara_flat import draw_chara
 
 W, H, FPS = 1080, 1920, 30
 WHITE = (255, 255, 255); INK = (24, 24, 32); YEL = (255, 214, 64); CORAL = (255, 92, 64)
@@ -29,6 +29,12 @@ NAME = {'mina': ('ミナ', MINT), 'hakase': ('ハカセ', YEL), 'takumi': ('タ�
 SFX_GAIN = 0.45
 END_DUR = 1.6
 SLIDE = 0.22  # ショット切り替えのスライド時間
+CHARA_K = 1.3  # フラット絵柄は頭が小さいので、足元の位置はそのままで全体を大きく描く
+
+
+def place(y, scale):
+    """仕様の (頭の位置, 大きさ) → 実際の (頭の位置, 大きさ)。足元の高さは変えない"""
+    return y + 690 * scale * (1 - CHARA_K), scale * CHARA_K
 
 # ---------------- 背景 ----------------
 _BG = {}
@@ -74,8 +80,8 @@ def background(name):
         d.rectangle((620, 300, 960, 700), fill=(28, 34, 70), outline=(200, 190, 230), width=14)
         d.line((790, 300, 790, 700), fill=(200, 190, 230), width=10); d.ellipse((830, 360, 910, 440), fill=(255, 245, 200))
         d.rectangle((0, 1320, W, H), fill=(110, 90, 80))
-        d.rounded_rectangle((60, 1180, 620, 1400), radius=30, fill=(150, 170, 230), outline=INK, width=8)  # ベッド
-        d.rounded_rectangle((80, 1120, 260, 1200), radius=30, fill=WHITE, outline=INK, width=6)
+        d.rounded_rectangle((60, 1180, 620, 1400), radius=30, fill=(150, 170, 230)); d.rounded_rectangle((60, 1330, 620, 1400), radius=30, fill=(126, 146, 206))  # ベッド
+        d.rounded_rectangle((80, 1120, 260, 1200), radius=30, fill=WHITE); d.rounded_rectangle((80, 1170, 260, 1200), radius=30, fill=(226, 228, 238))
         d.ellipse((780, 1000, 920, 1060), fill=(255, 220, 140, 90)); d.rectangle((840, 1050, 860, 1300), fill=(90, 80, 90))
     elif name == 'cafe':
         _grad(d, (255, 226, 190), (240, 200, 160), 0, 1300)
@@ -96,7 +102,7 @@ def background(name):
         d.rectangle((0, 1320, W, H), fill=(150, 160, 180))
         d.rectangle((40, 900, 300, 920), fill=(140, 120, 100))
         for fx_, col in ((80, (120, 200, 255)), (160, (255, 140, 160)), (240, (150, 230, 150))):
-            d.polygon([(fx_ - 18, 840), (fx_ + 18, 840), (fx_ + 34, 900), (fx_ - 34, 900)], fill=col, outline=INK)
+            d.polygon([(fx_ - 18, 840), (fx_ + 18, 840), (fx_ + 34, 900), (fx_ - 34, 900)], fill=col)
     _BG[name] = im.convert('RGBA'); return _BG[name]
 
 
@@ -175,14 +181,11 @@ def heart(d, x, y, r, col):
 def fx(d, f, lt, t, anchor):
     ax, ay = anchor; typ = f['type']
     if typ == 'gloom':
-        cx, cy = ax, ay - 260
-        for dx, r in ((-70, 60), (0, 80), (70, 60)):
+        cx, cy = ax - 20, ay - 196 + 4 * math.sin(t * 3)  # 頭のすぐ上の小さな雨雲（吹き出しと重ならない高さ）
+        for dx, r in ((-52, 44), (0, 60), (52, 44)):
             d.ellipse((cx + dx - r, cy - r * 0.6, cx + dx + r, cy + r * 0.6), fill=(110, 110, 140, 230))
-        for i in range(6):
-            x = cx - 100 + i * 40; y = cy + 50 + ((t * 300 + i * 37) % 120)
-            d.line((x, y, x - 6, y + 26), fill=(150, 180, 255), width=5)
         for i in range(4):
-            x = ax - 90 + i * 60; d.line((x, ay - 175, x, ay - 115), fill=(80, 90, 160), width=6)
+            x = ax - 80 + i * 50; d.line((x, ay - 150, x, ay - 122), fill=(90, 100, 170), width=6)
     elif typ == 'sweat':
         x, y = ax + 140, ay - 60 + (lt * 40) % 30
         d.polygon([(x, y - 40), (x - 22, y + 10), (x + 22, y + 10)], fill=(150, 210, 255)); d.ellipse((x - 22, y - 10, x + 22, y + 32), fill=(150, 210, 255))
@@ -237,11 +240,14 @@ def render_shot(sh, lt, t):
             x0, x1 = a['move']; x = x0 + (x1 - x0) * min(1, lt / sh['dur'])
         ENTER = 0.55
         pose, prev, blend = a.get('pose', 'down'), None, 1.0
+        flip = a.get('flip', x > W / 2 + 40)  # 右向きが標準。画面右側の人は左（中央）を向く
+        if 'move' in a and a['move'][1] != a['move'][0]: flip = a['move'][1] < a['move'][0]
         if a.get('enter') and lt < ENTER:  # 画面外から歩いて登場（減速して止まる）
             off = (1 - ease(lt / ENTER)) * (620 if a['enter'] == 'right' else -620); x += off
-            pose = 'walk'
+            pose = 'walk'; flip = a['enter'] == 'right'
         elif a.get('enter') and lt < ENTER + 0.35:  # 歩き → 目的のポーズへなめらかに
             prev, blend = 'walk', (lt - ENTER) / 0.35
+        y, sc = place(y, a.get('scale', 0.6))
         anchors[i] = (x, y)
         mood = a.get('mood', 'normal')
         for ch in a.get('change', []):  # 途中で表情・ポーズを変える（0.35秒で補間）
@@ -250,14 +256,14 @@ def render_shot(sh, lt, t):
                 if ch.get('pose') and ch['pose'] != pose:
                     prev, pose, blend = pose, ch['pose'], (lt - ch['at']) / 0.35
         jump = lt / 0.45 if a.get('jump') and lt < 0.45 else 0.0
-        draw_chara(im, a['who'], x, y, a.get('scale', 0.6), mood, t, a.get('talk', False) and lt < sh['dur'] - 0.2,
-                   pose=pose, flip=a.get('flip', False), prev_pose=prev, blend=min(1.0, blend), jump=jump)
+        draw_chara(im, a['who'], x, y, sc, mood, t, a.get('talk', False) and lt < sh['dur'] - 0.2,
+                   pose=pose, flip=flip, prev_pose=prev, blend=min(1.0, blend), jump=jump)
     for fg in sh.get('fg', []):  # 手前に置く物（カフェのテーブルなど）
         if fg == 'table':
-            d.rounded_rectangle((60, 1180, W - 60, 1260), radius=20, fill=(170, 115, 80), outline=INK, width=8)
+            d.rounded_rectangle((60, 1180, W - 60, 1260), radius=20, fill=(176, 122, 86)); d.rounded_rectangle((60, 1236, W - 60, 1260), radius=12, fill=(150, 100, 70))
             d.rectangle((140, 1260, 180, 1500), fill=(140, 95, 65)); d.rectangle((W - 180, 1260, W - 140, 1500), fill=(140, 95, 65))
             for cx in (330, 750):
-                d.rounded_rectangle((cx - 45, 1110, cx + 45, 1190), radius=12, fill=WHITE, outline=INK, width=5)
+                d.rounded_rectangle((cx - 45, 1110, cx + 45, 1190), radius=12, fill=WHITE); d.rectangle((cx - 45, 1110, cx - 25, 1190), fill=(228, 230, 238)); d.ellipse((cx - 40, 1102, cx + 40, 1122), fill=(140, 90, 60))
     for p in sh.get('props', []):
         if lt >= p.get('at', 0): prop(im, d, p, lt - p.get('at', 0), anchors.get(p.get('on', 0), (W / 2, 800)))
     for f in sh.get('fx', []):
@@ -297,8 +303,8 @@ def story_reel(c, out, tmp):
         else:
             lt = t - T_END
             im = background('street_day').copy(); d = ImageDraw.Draw(im, 'RGBA')
-            draw_chara(im, 'mina', 330, 820, 0.62, 'happy', t, pose='cheer')
-            draw_chara(im, 'hakase', 750, 820, 0.62, 'happy', t, pose='point', flip=True)
+            draw_chara(im, 'mina', 330, *place(820, 0.62), 'happy', t, pose='cheer')
+            draw_chara(im, 'hakase', 750, *place(820, 0.62), 'happy', t, pose='point', flip=True)
             k = back(lt / 0.3)
             def end(dd, w, h):
                 dd.rounded_rectangle((40, 0, w - 40, h), radius=40, fill=(20, 20, 30, 220))
