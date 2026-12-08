@@ -1,0 +1,74 @@
+{
+ "slug": "dialog-habit",
+ "type": "dialog",
+ "series": "dialog",
+ "topic": "習慣",
+ "hook": "三日坊主またやっちゃった…",
+ "hypothesis": "E011",
+ "vars": {
+  "concept": "dialog",
+  "format": "dialog_v1",
+  "length_s": "16",
+  "cta": "save"
+ },
+ "content": {
+  "no": 3,
+  "series": "明日使える心理学",
+  "ref": "Lally et al. (2010) / Gollwitzer & Sheeran (2006)",
+  "lines": [
+   {
+    "who": "mina",
+    "mood": "sad",
+    "dur": 2.2,
+    "text": "三日坊主\nまたやっちゃった…",
+    "hl": "三日坊主"
+   },
+   {
+    "who": "hakase",
+    "mood": "normal",
+    "dur": 2.0,
+    "text": "1日休んだくらいで\n習慣は壊れないよ",
+    "hl": "壊れない"
+   },
+   {
+    "who": "mina",
+    "mood": "wow",
+    "dur": 1.3,
+    "text": "え、そうなの？"
+   },
+   {
+    "who": "hakase",
+    "mood": "normal",
+    "dur": 3.2,
+    "text": "たまに1回抜けても\n習慣化にはほぼ影響なし",
+    "hl": "ほぼ影響なし",
+    "visual": {
+     "type": "number",
+     "label": "習慣が身につくまで（真ん中の値）",
+     "value": "約66日"
+    }
+   },
+   {
+    "who": "hakase",
+    "mood": "happy",
+    "dur": 3.2,
+    "text": "「〇〇したら△△」と\nきっかけを決めると続く",
+    "hl": "きっかけ",
+    "visual": {
+     "type": "card",
+     "title": "続けるコツはこれ",
+     "text": "「歯みがきしたら\nスクワット10回」"
+    }
+   },
+   {
+    "who": "mina",
+    "mood": "happy",
+    "dur": 2.0,
+    "text": "今日からもう一回\nやってみる！",
+    "hl": "もう一回"
+   }
+  ],
+  "end": "フォローで毎日1つ\n明日使える心理学"
+ },
+ "caption": "三日坊主で落ち込んでいませんか？\n\n1日休んだくらいで、習慣は壊れません。\n習慣が「自動的」になるまでの日数を調べた研究では、真ん中の値で約66日。そして、ときどき1回やらない日があっても、習慣が身につく流れにはほとんど影響しませんでした。\n\n続けるコツは「〇〇したら△△する」と、きっかけとセットで決めること。94の研究のまとめで、実行できる確率が上がることが確認されています。\n\n保存して、明日試してみて📌\nフォローすると、毎日1つ「明日使える心理学」が届きます。\n\n出典：Lally et al. (2010) European Journal of Social Psychology / Gollwitzer & Sheeran (2006) Advances in Experimental Social Psychology\n\n━━━━━━━━━━\nしんりラボ｜根拠のある心理学\n→ @shinri.lab.jp\n━━━━━━━━━━\n\n#心理学 #習慣化 #三日坊主 #自己啓発 #心理学豆知識"
+}

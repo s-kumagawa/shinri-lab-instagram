@@ -1,0 +1,74 @@
+{
+ "slug": "dialog-request",
+ "type": "dialog",
+ "series": "dialog",
+ "topic": "人間関係",
+ "hook": "人に頼みごとするの苦手…断られそうで",
+ "hypothesis": "E011",
+ "vars": {
+  "concept": "dialog",
+  "format": "dialog_v1",
+  "length_s": "16",
+  "cta": "save"
+ },
+ "content": {
+  "no": 2,
+  "series": "明日使える心理学",
+  "ref": "Flynn & Lake (2008) / Langer et al. (1978)",
+  "lines": [
+   {
+    "who": "mina",
+    "mood": "sad",
+    "dur": 2.4,
+    "text": "人に頼みごとするの\n苦手…断られそうで",
+    "hl": "断られそう"
+   },
+   {
+    "who": "hakase",
+    "mood": "normal",
+    "dur": 2.0,
+    "text": "その心配\nだいたい外れるよ",
+    "hl": "外れる"
+   },
+   {
+    "who": "mina",
+    "mood": "wow",
+    "dur": 1.3,
+    "text": "ほんとに？"
+   },
+   {
+    "who": "hakase",
+    "mood": "normal",
+    "dur": 3.2,
+    "text": "頼む人は、OKしてくれる人数を\n半分くらいに見積もりがち",
+    "hl": "半分",
+    "visual": {
+     "type": "number",
+     "label": "OKしてくれた人は予想の",
+     "value": "約2倍"
+    }
+   },
+   {
+    "who": "hakase",
+    "mood": "happy",
+    "dur": 3.2,
+    "text": "「〜ので」と理由を添えると\nもっと通りやすくなる",
+    "hl": "理由を添える",
+    "visual": {
+     "type": "card",
+     "title": "頼むときはこれ",
+     "text": "「急ぎなので、\n先にお願いできる？」"
+    }
+   },
+   {
+    "who": "mina",
+    "mood": "happy",
+    "dur": 2.0,
+    "text": "断られる前提は\nもうやめよう！",
+    "hl": "やめよう"
+   }
+  ],
+  "end": "フォローで毎日1つ\n明日使える心理学"
+ },
+ "caption": "頼みごとするの、苦手じゃないですか？\n\nその「断られそう」という心配、だいたい外れます。\n頼みごとの実験では、頼む人は「OKしてくれる人の数」を実際の約半分に見積もっていました。\n\nさらに、コピー機の列で順番を譲ってもらう実験では、理由なしだと約6割、「〜ので」と理由を添えると約9割が譲ってくれました。\n「急ぎなので、先にお願いできる？」と言ってみてください。\n\n保存して、明日試してみて📌\nフォローすると、毎日1つ「明日使える心理学」が届きます。\n\n出典：Flynn & Lake (2008) Journal of Personality and Social Psychology / Langer, Blank & Chanowitz (1978) Journal of Personality and Social Psychology\n\n━━━━━━━━━━\nしんりラボ｜根拠のある心理学\n→ @shinri.lab.jp\n━━━━━━━━━━\n\n#心理学 #頼み方 #人間関係 #仕事術 #心理学豆知識"
+}

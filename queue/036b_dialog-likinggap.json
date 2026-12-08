@@ -1,0 +1,76 @@
+{
+ "slug": "dialog-likinggap",
+ "type": "dialog",
+ "series": "dialog",
+ "topic": "人間関係",
+ "hook": "初対面のあと毎回「嫌われたかも」って反省会…",
+ "hypothesis": "E011",
+ "vars": {
+  "concept": "dialog",
+  "format": "dialog_v1",
+  "length_s": "16",
+  "cta": "save"
+ },
+ "content": {
+  "no": 1,
+  "series": "明日使える心理学",
+  "ref": "Boothby et al. (2018) / Huang et al. (2017)",
+  "lines": [
+   {
+    "who": "mina",
+    "mood": "sad",
+    "dur": 2.4,
+    "text": "初対面のあと毎回\n「嫌われたかも」って\n反省会しちゃう…",
+    "hl": "嫌われたかも"
+   },
+   {
+    "who": "hakase",
+    "mood": "normal",
+    "dur": 2.0,
+    "text": "その反省会\nだいたい間違ってるよ",
+    "hl": "間違ってる"
+   },
+   {
+    "who": "mina",
+    "mood": "wow",
+    "dur": 1.3,
+    "text": "え、なんで！？"
+   },
+   {
+    "who": "hakase",
+    "mood": "normal",
+    "dur": 3.2,
+    "text": "会話のあと人は、相手からの好感を\n実際より低く見積もりがち",
+    "hl": "低く見積もり",
+    "visual": {
+     "type": "compare",
+     "left": "自分の予想",
+     "right": "相手の本音",
+     "winner": "right",
+     "caption": "相手はもっと好意的だった"
+    }
+   },
+   {
+    "who": "hakase",
+    "mood": "happy",
+    "dur": 3.2,
+    "text": "前の話を深掘りする質問は\n好かれやすいんじゃ",
+    "hl": "好かれやすい",
+    "visual": {
+     "type": "card",
+     "title": "次に会ったらこれ",
+     "text": "「この前の話、\nその後どうなった？」"
+    }
+   },
+   {
+    "who": "mina",
+    "mood": "happy",
+    "dur": 2.0,
+    "text": "反省会より\n次の質問を考えよう！",
+    "hl": "次の質問"
+   }
+  ],
+  "end": "フォローで毎日1つ\n明日使える心理学"
+ },
+ "caption": "初対面のあと「嫌われたかも」って反省会、していませんか？\n\nその反省会、だいたい間違っています。\n会話をした2人に聞いた研究では、多くの人が「相手からどれくらい好かれたか」を実際より低く見積もっていました（ライキング・ギャップ）。\n\nそして、相手の話を深掘りする質問が多い人ほど好かれやすいこともわかっています。\n次に会ったら「この前の話、その後どうなった？」と聞いてみてください。\n\n保存して、次の会話で試してみて📌\nフォローすると、毎日1つ「明日使える心理学」が届きます。\n\n出典：Boothby, Cooney, Sandstrom & Clark (2018) Psychological Science / Huang, Yeomans, Brooks, Minson & Gino (2017) Journal of Personality and Social Psychology\n\n━━━━━━━━━━\nしんりラボ｜根拠のある心理学\n→ @shinri.lab.jp\n━━━━━━━━━━\n\n#心理学 #人間関係 #会話術 #コミュニケーション #心理学豆知識"
+}
