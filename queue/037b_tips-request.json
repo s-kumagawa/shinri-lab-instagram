@@ -1,0 +1,64 @@
+{
+ "slug": "tips-request",
+ "type": "tips",
+ "series": "tips",
+ "topic": "人間関係",
+ "hook": "頼みごとが通りやすくなる3つ",
+ "hypothesis": "E010",
+ "vars": {
+  "concept": "tips",
+  "format": "tips_v1",
+  "length_s": "21",
+  "cta": "save"
+ },
+ "content": {
+  "no": 2,
+  "series": "明日使える心理学",
+  "tag": "保存推奨",
+  "hook": "頼みごとが\n通りやすくなる3つ",
+  "items": [
+   {
+    "title": "「〜ので」と理由を添える",
+    "chat": [
+     {
+      "side": "R",
+      "text": "先にコピーいい？",
+      "ng": true
+     },
+     {
+      "side": "R",
+      "text": "急ぎなので先にいい？",
+      "hl": true
+     }
+    ],
+    "proof": "理由があるだけで、譲ってもらえる率が約6割→約9割に｜Langer et al. (1978)"
+   },
+   {
+    "title": "メールより直接たのむ",
+    "chat": [
+     {
+      "side": "R",
+      "text": "（メールでお願い）",
+      "ng": true
+     },
+     {
+      "side": "R",
+      "text": "今ちょっといい？お願いが…",
+      "hl": true
+     }
+    ],
+    "proof": "対面のお願いは、メールより大幅にOKされやすかった｜Roghanizad & Bohns (2017)"
+   },
+   {
+    "title": "断られる心配はしすぎない",
+    "thought": {
+     "before": "どうせ断られる…",
+     "after": "OKは予想の約2倍"
+    },
+    "proof": "人は頼みごとをOKしてもらえる数を低く見積もる｜Flynn & Lake (2008)"
+   }
+  ],
+  "end": "保存して、次のお願いで試してみて"
+ },
+ "caption": "頼みごとが通りやすくなる3つのコツ🧠\n\n1. 「〜ので」と理由を添える\nコピー機の列で頼む実験では、理由なしだと約6割、「急ぎなので」のような理由があると約9割が譲ってくれました。\n\n2. メールより直接たのむ\n同じお願いでも、対面で頼んだほうがメールより大幅にOKされやすいことが分かっています。\n\n3. 断られる心配はしすぎない\n人は「OKしてくれる人の数」を実際の約半分に見積もりがち。思っているより、人は助けてくれます。\n\n保存して、明日1つ試してみてください📌\nフォローすると、毎日1つ「明日使える心理学」が届きます。\n\n出典：Langer, Blank & Chanowitz (1978) JPSP / Roghanizad & Bohns (2017) Journal of Experimental Social Psychology / Flynn & Lake (2008) JPSP\n\n━━━━━━━━━━\nしんりラボ｜根拠のある心理学\n毎日1つ「明日使える心理学」\n→ @shinri.lab.jp\n━━━━━━━━━━\n\n#心理学 #頼み方 #人間関係 #仕事術 #心理学豆知識"
+}

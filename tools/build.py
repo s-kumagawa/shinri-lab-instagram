@@ -2,7 +2,7 @@
   python3 tools/build.py queue/004_peak-end.json [YYYY-MM-DD]
 出力: 画像はJPEG（Instagram APIはJPEGのみ受付）、manifest.json、caption.txt、preview.jpg
 仕様の形式:
- {"slug":"peak-end","type":"carousel|reel|quiz|punch","series":"企画名(quiz/myth/choice/ngok/people/ranking)",
+ {"slug":"peak-end","type":"carousel|reel|quiz|punch|tips","series":"企画名(quiz/myth/choice/ngok/people/ranking)",
   "topic":"テーマ","hook":"冒頭の一言","test":"(旧)A/Bテストのラベル",
   "vars":{"変数名":"値", ...},      # 改善ループで比較する変数（hook_type, length_s, cta など）
   "hypothesis":"E003",             # この投稿が参加している実験ID（state/experiments.json）
@@ -10,7 +10,7 @@
 import json, os, sys, datetime as dt, tempfile
 from PIL import Image
 sys.path.insert(0, os.path.dirname(__file__))
-import carousel, reel, quiz_reel, punch_reel
+import carousel, reel, quiz_reel, punch_reel, tips_reel
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 JST = dt.timezone(dt.timedelta(hours=9))
@@ -46,6 +46,11 @@ def build(spec_path, date=None):
     elif sp['type'] == 'quiz':
         dur = quiz_reel.quiz_reel(sp['content'], f'{out}/reel.mp4', tempfile.mkdtemp())
         man['type'] = 'reel'; man['format'] = 'quiz'
+        man['media'] = ['reel.mp4']; man['cover'] = 'reel_cover.jpg'; man['duration'] = dur
+        os.replace(f'{out}/reel_preview.jpg', f'{out}/preview.jpg')
+    elif sp['type'] == 'tips':
+        dur = tips_reel.tips_reel(sp['content'], f'{out}/reel.mp4', tempfile.mkdtemp())
+        man['type'] = 'reel'; man['format'] = 'tips'
         man['media'] = ['reel.mp4']; man['cover'] = 'reel_cover.jpg'; man['duration'] = dur
         os.replace(f'{out}/reel_preview.jpg', f'{out}/preview.jpg')
     elif sp['type'] == 'punch':

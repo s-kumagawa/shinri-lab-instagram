@@ -1,0 +1,62 @@
+{
+ "slug": "tips-conversation",
+ "type": "tips",
+ "series": "tips",
+ "topic": "人間関係",
+ "hook": "会話が続く人がこっそりやってる3つ",
+ "hypothesis": "E010",
+ "vars": {
+  "concept": "tips",
+  "format": "tips_v1",
+  "length_s": "21",
+  "cta": "save"
+ },
+ "content": {
+  "no": 1,
+  "series": "明日使える心理学",
+  "tag": "保存推奨",
+  "hook": "会話が続く人が\nこっそりやってる3つ",
+  "items": [
+   {
+    "title": "深掘り質問で返す",
+    "chat": [
+     {
+      "side": "L",
+      "text": "休みは映画見てた"
+     },
+     {
+      "side": "R",
+      "text": "何見たの？どうだった？",
+      "hl": true
+     }
+    ],
+    "proof": "質問、特に深掘りの質問が多い人ほど好かれた｜Huang et al. (2017)"
+   },
+   {
+    "title": "自分の話も少しずつ",
+    "chat": [
+     {
+      "side": "L",
+      "text": "最近ちょっと疲れてて"
+     },
+     {
+      "side": "R",
+      "text": "わかる、実は私も先週…",
+      "hl": true
+     }
+    ],
+    "proof": "少しずつ自分の話をし合うと親しくなった｜Aron et al. (1997)"
+   },
+   {
+    "title": "反省会はしなくていい",
+    "thought": {
+     "before": "嫌われたかも…",
+     "after": "思ったより好かれてる"
+    },
+    "proof": "人は相手からの好感を低く見積もりがち｜Boothby et al. (2018)"
+   }
+  ],
+  "end": "保存して、明日1つ試してみて"
+ },
+ "caption": "会話が続く人が、こっそりやっている3つのこと🧠\n\n1. 深掘り質問で返す\n「映画見てた」に「何見たの？どうだった？」。質問、特に相手の話を深掘りする質問が多い人ほど好かれました。\n\n2. 自分の話も少しずつ\n聞くだけでなく、少しずつ自分のことも話し合うと、親しさが深まりました。\n\n3. 反省会はしなくていい\n人は会話のあと、相手からの好感を実際より低く見積もりがち。あなたは思っているより好かれています。\n\n保存して、明日1つ試してみてください📌\nフォローすると、毎日1つ「明日使える心理学」が届きます。\n\n出典：Huang, Yeomans, Brooks, Minson & Gino (2017) Journal of Personality and Social Psychology / Aron et al. (1997) Personality and Social Psychology Bulletin / Boothby et al. (2018) Psychological Science\n\n━━━━━━━━━━\nしんりラボ｜根拠のある心理学\n→ @shinri.lab.jp\n━━━━━━━━━━\n\n#心理学 #会話術 #人間関係 #コミュニケーション #心理学豆知識"
+}

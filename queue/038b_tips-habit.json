@@ -1,0 +1,62 @@
+{
+ "slug": "tips-habit",
+ "type": "tips",
+ "series": "tips",
+ "topic": "習慣",
+ "hook": "やる気に頼らない習慣化の3つ",
+ "hypothesis": "E010",
+ "vars": {
+  "concept": "tips",
+  "format": "tips_v1",
+  "length_s": "21",
+  "cta": "save"
+ },
+ "content": {
+  "no": 3,
+  "series": "明日使える心理学",
+  "tag": "保存推奨",
+  "hook": "やる気に頼らない\n習慣化の3つ",
+  "items": [
+   {
+    "title": "「〇〇したら△△」と決める",
+    "chat": [
+     {
+      "side": "L",
+      "text": "歯みがきしたら"
+     },
+     {
+      "side": "R",
+      "text": "スクワット10回",
+      "hl": true
+     }
+    ],
+    "proof": "94の研究のまとめで、実行できる確率が上がった｜Gollwitzer & Sheeran (2006)"
+   },
+   {
+    "title": "好きなことと抱き合わせる",
+    "chat": [
+     {
+      "side": "L",
+      "text": "ジムにいる間だけ"
+     },
+     {
+      "side": "R",
+      "text": "好きなオーディオブック",
+      "hl": true
+     }
+    ],
+    "proof": "ジムに通う回数が増えた｜Milkman et al. (2014)"
+   },
+   {
+    "title": "1日休んでも気にしない",
+    "thought": {
+     "before": "1日サボった…終わりだ",
+     "after": "1日抜けても影響なし"
+    },
+    "proof": "たまに1回抜けても、習慣化にはほぼ影響しなかった｜Lally et al. (2010)"
+   }
+  ],
+  "end": "保存して、今日1つ決めてみて"
+ },
+ "caption": "やる気に頼らない、習慣化の3つのコツ🧠\n\n1. 「〇〇したら△△する」と決める\n「いつ・何をするか」をきっかけとセットで決めると、実行できる確率が上がることが、94の研究のまとめで確認されています。\n\n2. 好きなことと抱き合わせる\n好きなオーディオブックを「ジムにいる間だけ」聴けるようにすると、ジムに通う回数が増えました。\n\n3. 1日休んでも気にしない\nたまに1回やらない日があっても、習慣が身につく流れにはほとんど影響しませんでした。\n\n保存して、明日1つ試してみてください📌\nフォローすると、毎日1つ「明日使える心理学」が届きます。\n\n出典：Gollwitzer & Sheeran (2006) Advances in Experimental Social Psychology / Milkman, Minson & Volpp (2014) Management Science / Lally et al. (2010) European Journal of Social Psychology\n\n━━━━━━━━━━\nしんりラボ｜根拠のある心理学\n毎日1つ「明日使える心理学」\n→ @shinri.lab.jp\n━━━━━━━━━━\n\n#心理学 #習慣化 #三日坊主 #自己啓発 #心理学豆知識"
+}
