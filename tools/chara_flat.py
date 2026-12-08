@@ -250,8 +250,21 @@ def mouth_shape(p, x, y, mood, mo):
         p.arc(x, y - 6, 12, 8, 30, 150, LIP, 4.5)
 
 
+FACELESS = True   # 顔のパーツを描かない（シンプルな人型）。気持ちは姿勢と効果で見せる
+# 気持ちごとの姿勢：頭の傾き（+で下を向く）・体の傾き（+で前のめり）・沈み込み
+MOOD_BODY = {'normal': (0, 0, 0), 'talk': (0, 0, 0), 'happy': (-7, -2, -4), 'sad': (18, 5, 3), 'wow': (-10, -6, -6), 'think': (6, 0, 0)}
+
+
+def face_simple(p, who):
+    p.ell(-62, 8, 15, 21, SKIN_SH, 24)             # 耳
+    p.poly(head_shape(), SKIN)
+    p.poly(path(bez([(-70, -4), (-66, 44), (-50, 76), (-14, 92)]), bez([(-14, 92), (-40, 64), (-52, 30), (-58, -4)])), SKIN_SH)
+
+
 def face(p, who, mood, blink, mo, look):
     c = C[who]
+    if FACELESS:
+        face_simple(p, who); return
     p.ell(-62, 8, 15, 21, SKIN_SH, 24)             # 耳
     p.ell(-61, 9, 8, 12, shade(SKIN_SH, 0.92), 20)
     p.poly(head_shape(), SKIN)
@@ -343,7 +356,11 @@ def hair_front(p, who, t):
 
 def accessories(p, who, mood):
     c = C[who]
-    if who == 'hakase':
+    if who == 'hakase' and FACELESS:  # メガネだけ残す（ハカセの目印）
+        for x, r in ((2, 22), (50, 18)):
+            p.arc(x + 2, 16, r, 20, 0, 360, (70, 66, 72), 4)
+        p.line([(24, 14), (32, 14)], (70, 66, 72), 4); p.line([(-20, 12), (-58, 4)], (70, 66, 72), 4)
+    elif who == 'hakase':
         for x, r in ((2, 22), (50, 18)):
             p.arc(x + 2, 16, r, 20, 0, 360, (70, 66, 72), 4)
         p.line([(24, 14), (32, 14)], (70, 66, 72), 4); p.line([(-20, 12), (-58, 4)], (70, 66, 72), 4)
@@ -409,6 +426,8 @@ def render(who, scale, mood='normal', t=0.0, talking=False, pose='down', prev_po
     lay = Image.new('RGBA', (w, h), (0, 0, 0, 0)); d = ImageDraw.Draw(lay, 'RGBA')
     ox, oy = w / 2, h - 40 * s - HEAD_H * s
     J = solve_pose(pose, prev_pose, blend, t, talking)
+    hd, ln, sl = MOOD_BODY.get(mood, (0, 0, 0))
+    J['head'] += hd; J['lean'] += ln; J['bob'] -= sl
     c = C[who]
     blink = (t % 3.3) < 0.11
     mo = (0.5 + 0.5 * math.sin(t * 2 * math.pi * 4.2)) if talking else 0.0
