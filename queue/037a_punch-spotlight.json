@@ -1,0 +1,49 @@
+{
+ "slug": "punch-spotlight",
+ "type": "punch",
+ "series": "punch",
+ "topic": "メンタル",
+ "hook": "あなたの失敗、誰も見てない",
+ "hypothesis": "E009",
+ "vars": {
+  "concept": "punch",
+  "format": "punch_v1",
+  "length_s": "9",
+  "cta": "send"
+ },
+ "content": {
+  "ref": "Gilovich, Medvec & Savitsky (2000)",
+  "scenes": [
+   {
+    "kind": "hook",
+    "dur": 2.0,
+    "text": "あなたの失敗\n誰も見てない",
+    "hl": "誰も見てない"
+   },
+   {
+    "kind": "big",
+    "dur": 2.0,
+    "small": "恥ずかしいTシャツで教室へ",
+    "big": "気づいたのは\n約2割"
+   },
+   {
+    "kind": "big",
+    "dur": 1.6,
+    "small": "本人の予想",
+    "big": "約5割"
+   },
+   {
+    "kind": "punch",
+    "dur": 2.2,
+    "text": "人は思うほど\nあなたを見ていない",
+    "badge": "スポットライト効果"
+   },
+   {
+    "kind": "cta",
+    "dur": 1.6,
+    "text": "気にしすぎな友達に\n送ってあげて"
+   }
+  ]
+ },
+ "caption": "あなたの失敗、実は誰も見ていません。\n\n恥ずかしいTシャツを着て教室に入る実験で、本人は「約半数が気づく」と予想しましたが、実際に気づいたのは約2割でした。\n人は、自分が思うほど他人に見られていません。これが【スポットライト効果】。\n\n気にしすぎな友達に送ってあげてください📩\n\n出典：Gilovich, Medvec & Savitsky (2000) Journal of Personality and Social Psychology\n\n━━━━━━━━━━\nしんりラボ｜根拠のある心理学\n研究にもとづく「ひとこと心理」を毎日\n→ @shinri.lab.jp\n━━━━━━━━━━\n\n#心理学 #気にしすぎ #スポットライト効果 #メンタル"
+}

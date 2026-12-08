@@ -129,7 +129,7 @@ def metrics(obj_id, names, **extra):
 
 POST_M = ['reach', 'views', 'likes', 'comments', 'shares', 'saved', 'total_interactions', 'follows', 'profile_visits']
 REEL_M = ['reach', 'views', 'likes', 'comments', 'shares', 'saved', 'total_interactions',
-          'ig_reels_avg_watch_time', 'ig_reels_video_view_total_time']
+          'ig_reels_avg_watch_time', 'ig_reels_video_view_total_time', 'reels_skip_rate', 'reposts']
 
 def insights():
     uid = ig_id()
@@ -137,6 +137,18 @@ def insights():
     now = int(time.time())
     acct['day'] = metrics(uid, ['reach', 'views', 'accounts_engaged', 'total_interactions', 'follows_and_unfollows', 'profile_links_taps'],
                           period='day', metric_type='total_value', since=now - 86400, until=now)
+    # ファネル（直近7日・28日）：非フォロワーへのリーチ → 反応 → プロフィール訪問 → フォロー
+    for label, days in (('d7', 7), ('d28', 28)):
+        f = metrics(uid, ['reach', 'accounts_engaged', 'profile_views', 'follows_and_unfollows', 'total_interactions'],
+                    period='day', metric_type='total_value', since=now - days * 86400, until=now)
+        try:
+            j = call('GET', f'{uid}/insights', metric='reach', period='day', metric_type='total_value',
+                     breakdown='follow_type', since=now - days * 86400, until=now)
+            for b in j['data'][0]['total_value'].get('breakdowns', [{}])[0].get('results', []):
+                f['reach_' + b['dimension_values'][0].lower()] = b['value']
+        except ApiError:
+            pass
+        acct['funnel_' + label] = f
     media = call('GET', f'{uid}/media', fields='id,caption,media_type,media_product_type,timestamp,permalink,like_count,comments_count', limit=50)['data']
     posts = []
     for m in media:

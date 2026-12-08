@@ -1,0 +1,49 @@
+{
+ "slug": "punch-loss",
+ "type": "punch",
+ "series": "punch",
+ "topic": "お金・消費",
+ "hook": "1万円なくすと、もらう喜びの約2倍つらい",
+ "hypothesis": "E009",
+ "vars": {
+  "concept": "punch",
+  "format": "punch_v1",
+  "length_s": "10",
+  "cta": "send"
+ },
+ "content": {
+  "ref": "Tversky & Kahneman (1992)",
+  "scenes": [
+   {
+    "kind": "hook",
+    "dur": 2.0,
+    "text": "損のつらさは\n得の約2倍",
+    "hl": "約2倍"
+   },
+   {
+    "kind": "big",
+    "dur": 2.0,
+    "small": "1万円もらう喜びより",
+    "big": "1万円失う痛みが\n強い"
+   },
+   {
+    "kind": "big",
+    "dur": 1.8,
+    "small": "だから人は",
+    "big": "「今だけ」に\n弱い"
+   },
+   {
+    "kind": "punch",
+    "dur": 2.2,
+    "text": "「買わないと損」は\n脳のクセ",
+    "badge": "損失回避"
+   },
+   {
+    "kind": "cta",
+    "dur": 1.6,
+    "text": "セールに弱い友達に\n送ってあげて"
+   }
+  ]
+ },
+ "caption": "損のつらさは、得の喜びの約2倍。\n\n人は同じ金額でも、得をする喜びより、損をする痛みを強く感じます（およそ2倍と推定）。これが【損失回避】。\n「今だけ」「買わないと損」に心が動くのは、この脳のクセのせいです。\n\nセールに弱い友達に送ってあげてください📩\n\n出典：Tversky & Kahneman (1992) Journal of Risk and Uncertainty\n\n━━━━━━━━━━\nしんりラボ｜根拠のある心理学\n研究にもとづく「ひとこと心理」を毎日\n→ @shinri.lab.jp\n━━━━━━━━━━\n\n#心理学 #お金の心理学 #行動経済学 #節約"
+}

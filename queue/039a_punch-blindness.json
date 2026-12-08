@@ -1,0 +1,49 @@
+{
+ "slug": "punch-blindness",
+ "type": "punch",
+ "series": "punch",
+ "topic": "人間関係",
+ "hook": "選んだ理由、実はでっちあげてるかも",
+ "hypothesis": "E009",
+ "vars": {
+  "concept": "punch",
+  "format": "punch_v1",
+  "length_s": "10",
+  "cta": "send"
+ },
+ "content": {
+  "ref": "Johansson et al. (2005) Science",
+  "scenes": [
+   {
+    "kind": "hook",
+    "dur": 2.0,
+    "text": "選んだ理由\nでっちあげてるかも",
+    "hl": "でっちあげてるかも"
+   },
+   {
+    "kind": "big",
+    "dur": 2.0,
+    "small": "選んだ写真をこっそりすり替え",
+    "big": "気づいたのは\n約1割"
+   },
+   {
+    "kind": "big",
+    "dur": 1.8,
+    "small": "多くの人は",
+    "big": "選んでない写真の\n理由を語った"
+   },
+   {
+    "kind": "punch",
+    "dur": 2.2,
+    "text": "自分の選択も\n案外わかっていない",
+    "badge": "選択盲"
+   },
+   {
+    "kind": "cta",
+    "dur": 1.6,
+    "text": "これ知ってた？\n友達に送ってみて"
+   }
+  ]
+ },
+ "caption": "選んだ理由、実はあとからでっちあげているかもしれません。\n\n2枚の顔写真から好みの方を選んだあと、こっそり選ばなかった方にすり替えて渡すと、気づいたのは約1割。多くの人は、選んでいない写真について「この笑顔が好きだから」と理由まで語りました。\nこれが【選択盲】です。\n\n友達にも送ってみてください📩\n\n出典：Johansson, Hall, Sikström & Olsson (2005) Science\n\n━━━━━━━━━━\nしんりラボ｜根拠のある心理学\n研究にもとづく「ひとこと心理」を毎日\n→ @shinri.lab.jp\n━━━━━━━━━━\n\n#心理学 #選択盲 #心理学豆知識 #脳科学"
+}

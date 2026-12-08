@@ -1,0 +1,49 @@
+{
+ "slug": "punch-bystander",
+ "type": "punch",
+ "series": "punch",
+ "topic": "人間関係",
+ "hook": "人が多いほど、助けてもらえない",
+ "hypothesis": "E009",
+ "vars": {
+  "concept": "punch",
+  "format": "punch_v1",
+  "length_s": "10",
+  "cta": "send"
+ },
+ "content": {
+  "ref": "Darley & Latané (1968)",
+  "scenes": [
+   {
+    "kind": "hook",
+    "dur": 2.0,
+    "text": "人が多いほど\n助けてもらえない",
+    "hl": "助けてもらえない"
+   },
+   {
+    "kind": "big",
+    "dur": 2.0,
+    "small": "自分しかいない時",
+    "big": "約85%が\n助けに動いた"
+   },
+   {
+    "kind": "big",
+    "dur": 1.8,
+    "small": "他に4人いると思った時",
+    "big": "約31%"
+   },
+   {
+    "kind": "punch",
+    "dur": 2.2,
+    "text": "「誰かがやる」が\n人を止める",
+    "badge": "傍観者効果"
+   },
+   {
+    "kind": "cta",
+    "dur": 1.6,
+    "text": "知っておいてほしい人に\n送ってあげて"
+   }
+  ]
+ },
+ "caption": "人が多いほど、助けてもらえない。\n\n助けを求める声を聞いたとき、自分しかいないと思った人は約85%がすぐ動きましたが、他に4人いると思った人では約31%でした。\n「誰かがやるだろう」が人を止める。これが【傍観者効果】です。\n\n困っている人を見たら「自分が最初の1人になる」。知っておいてほしい人に送ってください📩\n\n出典：Darley & Latané (1968) Journal of Personality and Social Psychology\n\n━━━━━━━━━━\nしんりラボ｜根拠のある心理学\n研究にもとづく「ひとこと心理」を毎日\n→ @shinri.lab.jp\n━━━━━━━━━━\n\n#心理学 #傍観者効果 #人間関係 #心理学豆知識"
+}
