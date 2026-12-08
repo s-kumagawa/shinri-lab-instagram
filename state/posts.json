@@ -1763,5 +1763,27 @@
    "reposts": 0
   },
   "follower_delta_d1": 0
+ },
+ {
+  "media_id": "18185900248440972",
+  "permalink": "https://www.instagram.com/reel/Dgr0m96BFp4/",
+  "timestamp": "2026-12-08T10:46:52+0000",
+  "type": "reel",
+  "slug": "2026-12-08_story-spotlight",
+  "topic": "人間関係",
+  "hook": "寝ぐせのまま出てきちゃった…みんなに見られてる気がする",
+  "test": null,
+  "series": "story",
+  "format": "story",
+  "vars": {
+   "concept": "story",
+   "format": "story_v2",
+   "script": "one_finding",
+   "length_s": "20",
+   "cta": "share"
+  },
+  "hypothesis": "E012",
+  "hypotheses": null,
+  "duration": 21.6
  }
 ]
