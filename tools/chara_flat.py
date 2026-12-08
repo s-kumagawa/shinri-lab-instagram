@@ -492,12 +492,78 @@ def render(who, scale, mood='normal', t=0.0, talking=False, pose='down', prev_po
     return lay
 
 
+# ---------------- ピクトグラム型（特徴をすべて削いだシンプルな人型） ----------------
+PICT = True   # True：髪・服・顔・靴なし。丸い頭と体だけ。人物は色で見分ける（テロップの名前の色と同じ）
+PICT_COL = {'hakase': (242, 178, 44), 'mina': (88, 192, 168), 'takumi': (92, 128, 214)}
+
+
+def render_pict(who, scale, mood='normal', t=0.0, talking=False, pose='down', prev_pose=None, blend=1.0, squash=0.0):
+    s = scale * SS
+    W_, H_ = 760, 1000
+    w, h = int(W_ * s), int(H_ * s)
+    lay = Image.new('RGBA', (w, h), (0, 0, 0, 0)); d = ImageDraw.Draw(lay, 'RGBA')
+    ox, oy = w / 2, h - 40 * s - HEAD_H * s
+    J = solve_pose(pose, prev_pose, blend, t, talking)
+    hd, ln, sl = MOOD_BODY.get(mood, (0, 0, 0))
+    J['head'] += hd; J['lean'] += ln; J['bob'] -= sl
+    col = PICT_COL.get(who, (120, 120, 140)); far = shade(col, 0.8)
+    sq = 1 - 0.07 * squash
+    hip_c = (0, HIP_Y)
+
+    def body_tf(q):
+        x, y = rot(q, hip_c, J['lean'])
+        return (x, HIP_Y + (y - HIP_Y) * sq - J['bob'])
+    neck_c = body_tf((0, NECK_Y + 20))
+
+    def head_tf(q):
+        x, y = body_tf(q)
+        return rot((x, y), neck_c, J['head'])
+    pb, ph, pl = Pen(d, s, ox, oy, body_tf), Pen(d, s, ox, oy, head_tf), Pen(d, s, ox, oy)
+    sw = 66
+    hipN, hipF = body_tf((-22, HIP_Y - 10)), body_tf((24, HIP_Y - 10))
+    # 脚：奥 → 手前（先は丸く、つま先を少し前へ）
+    for isfar, hp, ft in ((True, hipF, J['footF']), (False, hipN, J['footN'])):
+        c_ = far if isfar else col
+        k, a = ik(hp, (ft[0], ft[1] - 22), 152, 156, 1)
+        capsule(pl, hp, k, 50, 44, c_); capsule(pl, k, a, 44, 40, c_)
+        capsule(pl, a, (a[0] + 22, a[1] + 4), 40, 36, c_)
+    shF, shN = body_tf((sw - 34, SHOULDER_Y + 6)), body_tf((-sw + 24, SHOULDER_Y + 6))
+    tgtF, tgtN = body_tf(J['far']), body_tf(J['near'])
+    eF, wF = ik(shF, tgtF, UPPER, FORE + 18, J['bend'][1])
+    capsule(pl, shF, eF, 38, 34, far); capsule(pl, eF, wF, 34, 34, far)
+    # 胴体：肩が丸く、腰に向けて少し細い
+    top = SHOULDER_Y - 26
+    pb.poly(path(bez([(-sw + 20, top), (-sw - 4, top + 4), (-sw - 2, top + 40)]), bez([(-sw - 2, top + 40), (-sw + 8, top + 160), (-50, HIP_Y + 10)]),
+                 bez([(-50, HIP_Y + 10), (0, HIP_Y + 34), (52, HIP_Y + 10)]), bez([(52, HIP_Y + 10), (sw - 6, top + 160), (sw + 2, top + 40)]),
+                 bez([(sw + 2, top + 40), (sw + 4, top + 4), (sw - 20, top)])), col)
+    # 頭：首のすき間をあけた丸
+    ph.ell(4, 6, 64, 66, col, 48)
+    if pose == 'phone' and blend > 0.6:
+        eN, wN = ik(shN, tgtN, UPPER, FORE + 18, J['bend'][0])
+        px, py = (wN[0] + wF[0]) / 2 + 8, (wN[1] + wF[1]) / 2 - 26
+        pl.poly(path(ellpts(px - 12, py - 30, 6, 6, 180, 270, 6), ellpts(px + 12, py - 30, 6, 6, 270, 360, 6),
+                     ellpts(px + 12, py + 30, 6, 6, 0, 90, 6), ellpts(px - 12, py + 30, 6, 6, 90, 180, 6)), (44, 46, 60))
+        pl.poly([(px - 13, py - 28), (px + 13, py - 28), (px + 13, py + 26), (px - 13, py + 26)], (190, 225, 250))
+    # 手前の腕（胴体と同じ色なので、重なる所に細いすき間の色を入れて形を見せる）
+    eN, wN = ik(shN, tgtN, UPPER, FORE + 18, J['bend'][0])
+    gap = (255, 255, 255, 0)
+    mk = Image.new('L', lay.size, 0); pm = Pen(ImageDraw.Draw(mk), s, ox, oy)
+    capsule(pm, shN, eN, 38 + 12, 34 + 12, 255); capsule(pm, eN, wN, 34 + 12, 34 + 12, 255)
+    sh_ = body_tf((-sw + 24, SHOULDER_Y + 6))
+    pm.ell(sh_[0], sh_[1], 40, 40, 0, 24)  # 肩の付け根はつなげる
+    from PIL import ImageChops
+    a = ImageChops.subtract(lay.getchannel('A'), mk)
+    lay.putalpha(a)
+    capsule(pl, shN, eN, 38, 34, col); capsule(pl, eN, wN, 34, 34, col)
+    return lay
+
+
 def draw_chara(im, who, cx, cy, scale, mood='normal', t=0.0, talking=False, tilt=0.0, pose='down', flip=False,
                prev_pose=None, blend=1.0, jump=0.0):
     """(cx, cy)＝頭の中心。flip=True で左向き。jump（0〜1）で跳ねる"""
     hop = math.sin(math.pi * min(1, jump)) if 0 < jump < 1 else 0.0
     squash = max(0.0, 1 - abs(jump - 1) * 6) if jump > 0.8 else 0.0
-    lay = render(who, scale, mood, t, talking, pose, prev_pose, blend, squash)
+    lay = (render_pict if PICT else render)(who, scale, mood, t, talking, pose, prev_pose, blend, squash)
     small = lay.resize((lay.width // SS, lay.height // SS), Image.LANCZOS)
     if flip:
         small = small.transpose(Image.FLIP_LEFT_RIGHT)

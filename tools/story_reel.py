@@ -181,11 +181,11 @@ def heart(d, x, y, r, col):
 def fx(d, f, lt, t, anchor):
     ax, ay = anchor; typ = f['type']
     if typ == 'gloom':
-        cx, cy = ax - 20, ay - 196 + 4 * math.sin(t * 3)  # 頭のすぐ上の小さな雨雲（吹き出しと重ならない高さ）
+        cx, cy = ax - 20, ay - 150 + 4 * math.sin(t * 3)  # 頭のすぐ上の小さな雨雲（吹き出しと重ならない高さ）
         for dx, r in ((-52, 44), (0, 60), (52, 44)):
             d.ellipse((cx + dx - r, cy - r * 0.6, cx + dx + r, cy + r * 0.6), fill=(110, 110, 140, 230))
         for i in range(4):
-            x = ax - 80 + i * 50; d.line((x, ay - 150, x, ay - 122), fill=(90, 100, 170), width=6)
+            x = ax - 80 + i * 50; d.line((x, ay - 112, x, ay - 86), fill=(90, 100, 170), width=6)
     elif typ == 'sweat':
         x, y = ax + 140, ay - 60 + (lt * 40) % 30
         d.polygon([(x, y - 40), (x - 22, y + 10), (x + 22, y + 10)], fill=(150, 210, 255)); d.ellipse((x - 22, y - 10, x + 22, y + 32), fill=(150, 210, 255))
