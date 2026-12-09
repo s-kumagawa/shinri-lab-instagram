@@ -10,7 +10,8 @@
   "format": "story_v2",
   "script": "one_finding",
   "length_s": "20",
-  "cta": "share"
+  "cta": "share",
+  "voice": "voicevox"
  },
  "content": {
   "no": 4,

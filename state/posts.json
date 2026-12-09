@@ -1812,7 +1812,8 @@
    "format": "story_v2",
    "script": "one_finding",
    "length_s": "20",
-   "cta": "share"
+   "cta": "share",
+   "voice": "none"
   },
   "hypothesis": "E012",
   "hypotheses": null,
@@ -1834,5 +1835,28 @@
    "reposts": 0
   },
   "follower_delta_d1": 0
+ },
+ {
+  "media_id": "18125418449082042",
+  "permalink": "https://www.instagram.com/reel/DguZcW_ysAr/",
+  "timestamp": "2026-12-09T10:47:14+0000",
+  "type": "reel",
+  "slug": "2026-12-09_story-excited",
+  "topic": "メンタル",
+  "hook": "人前に出る前、「落ち着け」って言い聞かせてない？",
+  "test": null,
+  "series": "story",
+  "format": "story",
+  "vars": {
+   "concept": "story",
+   "format": "story_v2",
+   "script": "one_finding",
+   "length_s": "20",
+   "cta": "share",
+   "voice": "voicevox"
+  },
+  "hypothesis": "E012",
+  "hypotheses": null,
+  "duration": 24.43072562358277
  }
 ]
