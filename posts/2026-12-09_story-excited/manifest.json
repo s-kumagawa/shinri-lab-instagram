@@ -1,0 +1,23 @@
+{
+ "type": "reel",
+ "series": "story",
+ "topic": "メンタル",
+ "hook": "人前に出る前、「落ち着け」って言い聞かせてない？",
+ "test": null,
+ "vars": {
+  "concept": "story",
+  "format": "story_v2",
+  "script": "one_finding",
+  "length_s": "20",
+  "cta": "share"
+ },
+ "hypothesis": "E012",
+ "hypotheses": null,
+ "caption": "プレゼン、面接、発表の前。「落ち着け、落ち着け」と自分に言い聞かせていませんか？\n\nある実験では、カラオケで歌う前に「緊張してる」か「ワクワクしてる」のどちらかを声に出して言ってもらいました。歌の正確さ（ゲームの採点）は「緊張してる」が平均約53%、「ワクワクしてる」が約81%。\nスピーチの実験でも、「落ち着いてる」より「ワクワクしてる」と言った人のほうが、自信があって説得力があると評価されました。\n\n緊張もワクワクも、心臓のドキドキは同じ。無理に落ち着くより、呼び方を変えるほうがかんたんです。\n\n本番前の人に送ってあげてください📩\nフォローすると、毎日1つ「明日使える心理学」が届きます。\n\n出典：Brooks (2014) Journal of Experimental Psychology: General\n音声：VOICEVOX:春日部つむぎ、VOICEVOX:ちび式じい\n\n━━━━━━━━━━\nしんりラボ｜根拠のある心理学\n→ @shinri.lab.jp\n━━━━━━━━━━\n\n#心理学 #緊張 #あがり症 #プレゼン #面接対策",
+ "format": "story",
+ "media": [
+  "reel.mp4"
+ ],
+ "cover": "reel_cover.jpg",
+ "duration": 24.43072562358277
+}
