@@ -12,7 +12,7 @@ content = {"no": 1, "series": "明日使える心理学", "ref": "...", "end": "
   actors[].enter: "left"/"right"（0.4秒で画面外から登場）、talk: true で口パク、flip: true で左右反転
   props: thought（心の声）, say（吹き出し）, phone（スマホのチャット画面）, meter（好感度メーター）, card（明日使えるセリフ）,
          compare（予想と実際の棒グラフ）, crowd（大勢の人。hi 人だけ色がつく）
-  ショットに "savecard": {"title","point","items":[...],"ref"} を書くと「保存カード」（見返す用の要点1画面）になる。最後から2番目に置く
+  ショットに "tag": "質問① 初対面で" で場面ラベル（使い方の場面を示す）。"savecard" は旧仕様（使わない：オーナー指摘 12/10「露骨な保存の呼びかけはノイズ」）
   fx: gloom, sweat, sparkle, exclaim, question, hearts, speed（集中線）
   bg: street_night / street_day / room_night / cafe / lab"""
 import os, sys, math, random, shutil, subprocess, zlib
@@ -399,6 +399,11 @@ def render_shot(sh, lt, t):
     for f in sh.get('fx', []):
         if f['type'] != 'speed' and lt >= f.get('at', 0) and lt < f.get('until', 99):
             fx(d, f, lt - f.get('at', 0), t, anchors.get(f.get('on', 0), (W / 2, 800)))
+    if sh.get('tag'):  # 場面ラベル（例：「質問① 初対面で」）。左からすべり込む
+        k = back(min(1, lt / 0.3)); tg = sh['tag']; tw = d.textlength(tg, font=font(44))
+        x0 = 60 - (1 - k) * 400; y0 = 290
+        d.rounded_rectangle((x0, y0, x0 + tw + 60, y0 + 76), radius=38, fill=CORAL)
+        d.text((x0 + 30 + tw / 2, y0 + 38), tg, font=font(44), fill=WHITE, anchor='mm')
     # カメラ
     cam = sh.get('cam')
     if cam:
@@ -437,7 +442,6 @@ def story_reel(c, out, tmp):
     for sh in c['shots']:
         shots.append((t, t + sh['dur'], sh)); t += sh['dur']
     T_END = t; DUR = t + END_DUR
-    HAS_CARD = any(sh.get('savecard') for sh in c['shots'])
     last = {}
 
     def frame(t):
@@ -472,15 +476,8 @@ def story_reel(c, out, tmp):
         # 共通の帯（シリーズ名・出典・進行）
         d.rounded_rectangle((W / 2 - 300, 120, W / 2 + 300, 200), radius=40, fill=YEL)
         d.text((W / 2, 160), f"{c.get('series', '明日使える心理学')} #{c.get('no', 1):02d}", font=font(46), fill=INK, anchor='mm')
-        if c.get('ref') and not (HAS_CARD and t < 3.2): d.text((W / 2, 236), '出典: ' + c['ref'], font=font(28, False), fill=(255, 255, 255, 200), anchor='mm', stroke_width=3, stroke_fill=INK)
+        if c.get('ref'): d.text((W / 2, 236), '出典: ' + c['ref'], font=font(28, False), fill=(255, 255, 255, 200), anchor='mm', stroke_width=3, stroke_fill=INK)
         d.rectangle((0, 0, int(W * min(1, t / DUR)), 10), fill=YEL)
-        if HAS_CARD and t < 3.2:  # 冒頭で「最後に保存用まとめがある」と予告（最後まで見る理由・保存する理由）
-            a_ = int(255 * min(1, t / 0.2, (3.2 - t) / 0.3)); tag = '最後に保存用まとめあり'
-            tw = d.textlength(tag, font=font(34)); y0 = 212
-            d.rounded_rectangle((W / 2 - tw / 2 - 70, y0, W / 2 + tw / 2 + 30, y0 + 64), radius=32, fill=CORAL + (a_,))
-            bx = W / 2 - tw / 2 - 48
-            d.polygon([(bx, y0 + 14), (bx + 24, y0 + 14), (bx + 24, y0 + 50), (bx + 12, y0 + 40), (bx, y0 + 50)], fill=(255, 255, 255, a_))
-            d.text((W / 2 - 20, y0 + 32), tag, font=font(34), fill=(255, 255, 255, a_), anchor='mm')
         return im.convert('RGB')
 
     n = int(DUR * FPS)

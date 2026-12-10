@@ -1814,7 +1814,7 @@
    "length_s": "20",
    "cta": "share",
    "voice": "none",
-   "savecard": "no"
+   "uses": "none"
   },
   "hypothesis": "E012",
   "hypotheses": null,
@@ -1855,7 +1855,7 @@
    "length_s": "20",
    "cta": "share",
    "voice": "voicevox",
-   "savecard": "no"
+   "uses": "none"
   },
   "hypothesis": "E012",
   "hypotheses": null,
