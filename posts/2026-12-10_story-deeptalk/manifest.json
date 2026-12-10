@@ -1,0 +1,29 @@
+{
+ "type": "reel",
+ "series": "story",
+ "topic": "人間関係",
+ "hook": "初対面の雑談、天気の話で終わってない？",
+ "test": null,
+ "vars": {
+  "concept": "story",
+  "format": "story_v2",
+  "script": "one_finding",
+  "length_s": "20",
+  "cta": "share",
+  "voice": "voicevox",
+  "savecard": "no",
+  "uses": "3scenes"
+ },
+ "hypothesis": "E012",
+ "hypotheses": [
+  "E012",
+  "E013"
+ ],
+ "caption": "初対面の雑談、「今日寒いですね」のあとが続かない…ということはありませんか？\n\n初対面の2人に「最近いちばん感謝していることは？」のような深い質問をし合ってもらう実験があります。やる前、多くの人は「気まずくなりそう」「浅い話のほうが楽しそう」と予想していました。でも実際は、予想より気まずくなく、楽しく、相手とのつながりも強く感じていました。\n\n私たちは「相手は深い話に興味がない」と思い込みがちです。相手も本当は、もう少し深い話をしたがっています。\n\n▼天気の次に使える質問\n・最近いちばんうれしかったことは？\n・いま夢中になってることある？\n・最近だれかに感謝したことってある？\n\n雑談が苦手な友達に送ってあげてください📩\nフォローすると、毎日1つ「明日使える心理学」が届きます。\n\n出典：Kardas, Kumar & Epley (2022) Journal of Personality and Social Psychology\n音声：VOICEVOX:春日部つむぎ、VOICEVOX:ちび式じい\n\n━━━━━━━━━━\nしんりラボ｜根拠のある心理学\n→ @shinri.lab.jp\n━━━━━━━━━━\n\n#心理学 #雑談 #会話術 #初対面 #コミュニケーション",
+ "format": "story",
+ "media": [
+  "reel.mp4"
+ ],
+ "cover": "reel_cover.jpg",
+ "duration": 27.376712018140587
+}

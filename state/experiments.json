@@ -188,5 +188,19 @@
   "min_n": 3,
   "threshold": 0.2,
   "note": "12/10 オーナー指摘で保存カード案（露骨な呼びかけ）は取りやめ、中身で見返したくさせる形に変更。control はストーリー v2 の最初の2本（12/08・12/09）。いいね率・反応スコア・完走率も併記"
+ },
+ {
+  "id": "E014",
+  "status": "backlog",
+  "kind": "detail",
+  "hypothesis": "1コマ目を「明るい日常の場面＋誰でも経験する悩み」にすると、暗い背景・人を選ぶ悩みより3秒離脱が下がる",
+  "variable": "hook_scene",
+  "control": "dark_or_narrow",
+  "treatment": "bright_universal",
+  "metric": "skip_%",
+  "lower_is_better": true,
+  "min_n": 3,
+  "threshold": 0.15,
+  "note": "12/08 スポットライト（明るい街・寝ぐせ）41% と 12/09 緊張（暗い舞台・本番前）65% の差から。声の有無と重なっているので、声つきのまま比べる"
  }
 ]
