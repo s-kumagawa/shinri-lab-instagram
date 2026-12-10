@@ -10,7 +10,9 @@ content = {"no": 1, "series": "明日使える心理学", "ref": "...", "end": "
    "fx": [{"type": "gloom", "on": 0}],
    "telop": {"who": "mina", "text": "初対面のあと\\n毎回反省会しちゃう…", "hl": "反省会"}}]}
   actors[].enter: "left"/"right"（0.4秒で画面外から登場）、talk: true で口パク、flip: true で左右反転
-  props: thought（心の声）, say（吹き出し）, phone（スマホのチャット画面）, meter（好感度メーター）, card（明日使えるセリフ）
+  props: thought（心の声）, say（吹き出し）, phone（スマホのチャット画面）, meter（好感度メーター）, card（明日使えるセリフ）,
+         compare（予想と実際の棒グラフ）, crowd（大勢の人。hi 人だけ色がつく）
+  ショットに "savecard": {"title","point","items":[...],"ref"} を書くと「保存カード」（見返す用の要点1画面）になる。最後から2番目に置く
   fx: gloom, sweat, sparkle, exclaim, question, hearts, speed（集中線）
   bg: street_night / street_day / room_night / cafe / lab"""
 import os, sys, math, random, shutil, subprocess, zlib
@@ -313,8 +315,48 @@ def telop(d, tel, lt, cy=1430):
 
 
 # ---------------- 本体 ----------------
+def savecard(im, sc, lt):
+    """見返す用の「保存カード」：1画面で要点がわかり、スクショ・保存して後で使える形にする。
+    sc = {"title": "...", "point": "...", "items": ["...", ...], "ref": "...", "tag": "保存して見返そう"}"""
+    d = ImageDraw.Draw(im, 'RGBA'); k = back(lt / 0.3)
+    d.rectangle((0, 0, W, H), fill=(246, 241, 233))  # 背景は無地にして、要点だけに目が行くようにする
+    for i in range(0, W + H, 60):
+        d.line((i, 0, i - H, H), fill=(240, 233, 222), width=18)
+    def card(dd, w, h):
+        dd.rounded_rectangle((0, 0, w, h), radius=44, fill=WHITE)
+        dd.rounded_rectangle((0, 0, w, 210), radius=44, fill=YEL); dd.rectangle((0, 160, w, 210), fill=YEL)
+        dd.text((w / 2, 105), sc['title'], font=font(fit(dd, [sc['title']], 64, w - 120)), fill=INK, anchor='mm')
+        y = 260
+        pl = sc['point'].split('\n'); ps = fit(dd, pl, 62, w - 120)
+        for ln in pl:
+            dd.text((w / 2, y + ps / 2), ln, font=font(ps), fill=CORAL, anchor='mm'); y += ps * 1.3
+        y += 24; dd.line((60, y, w - 60, y), fill=(230, 226, 214), width=4); y += 40
+        for i, it in enumerate(sc.get('items', [])):
+            if lt < 0.45 + i * 0.3: break
+            lines = it.split('\n'); fs = fit(dd, lines, 52, w - 190)
+            dd.ellipse((56, y + 6, 116, y + 66), fill=MINT)
+            dd.line((72, y + 36, 84, y + 50), fill=WHITE, width=8); dd.line((84, y + 50, 102, y + 22), fill=WHITE, width=8)
+            for ln in lines:
+                dd.text((140, y + 36), ln, font=font(fs), fill=INK, anchor='lm'); y += fs * 1.3
+            y += 30
+        if sc.get('ref'):
+            dd.text((w / 2, h - 50), '出典：' + sc['ref'], font=font(28, False), fill=(120, 120, 130), anchor='mm')
+    pop_layer(im, card, (70, 290, W - 70, 1325), k)
+    # 右上の「保存」しるし（しおり）
+    if lt > 0.3:
+        tag = sc.get('tag', '保存して見返そう'); tw = d.textlength(tag, font=font(36))
+        x1, by = W - 90, 250; x0 = x1 - tw - 120
+        d.rounded_rectangle((x0, by - 42, x1, by + 42), radius=42, fill=CORAL)
+        d.text((x0 + 36 + tw / 2, by), tag, font=font(36), fill=WHITE, anchor='mm')
+        bx = x1 - 62
+        d.polygon([(bx, by - 26), (bx + 28, by - 26), (bx + 28, by + 26), (bx + 14, by + 13), (bx, by + 26)], fill=WHITE)
+
+
 def render_shot(sh, lt, t):
     im = background(sh['bg']).copy(); d = ImageDraw.Draw(im, 'RGBA')
+    if sh.get('savecard'):
+        savecard(im, sh['savecard'], lt)
+        return im
     anchors = {}
     for f in sh.get('fx', []):
         if f['type'] == 'speed' and lt >= f.get('at', 0): fx(d, f, lt - f.get('at', 0), t, (W / 2, H / 2))
@@ -395,6 +437,7 @@ def story_reel(c, out, tmp):
     for sh in c['shots']:
         shots.append((t, t + sh['dur'], sh)); t += sh['dur']
     T_END = t; DUR = t + END_DUR
+    HAS_CARD = any(sh.get('savecard') for sh in c['shots'])
     last = {}
 
     def frame(t):
@@ -429,8 +472,15 @@ def story_reel(c, out, tmp):
         # 共通の帯（シリーズ名・出典・進行）
         d.rounded_rectangle((W / 2 - 300, 120, W / 2 + 300, 200), radius=40, fill=YEL)
         d.text((W / 2, 160), f"{c.get('series', '明日使える心理学')} #{c.get('no', 1):02d}", font=font(46), fill=INK, anchor='mm')
-        if c.get('ref'): d.text((W / 2, 236), '出典: ' + c['ref'], font=font(28, False), fill=(255, 255, 255, 200), anchor='mm', stroke_width=3, stroke_fill=INK)
+        if c.get('ref') and not (HAS_CARD and t < 3.2): d.text((W / 2, 236), '出典: ' + c['ref'], font=font(28, False), fill=(255, 255, 255, 200), anchor='mm', stroke_width=3, stroke_fill=INK)
         d.rectangle((0, 0, int(W * min(1, t / DUR)), 10), fill=YEL)
+        if HAS_CARD and t < 3.2:  # 冒頭で「最後に保存用まとめがある」と予告（最後まで見る理由・保存する理由）
+            a_ = int(255 * min(1, t / 0.2, (3.2 - t) / 0.3)); tag = '最後に保存用まとめあり'
+            tw = d.textlength(tag, font=font(34)); y0 = 212
+            d.rounded_rectangle((W / 2 - tw / 2 - 70, y0, W / 2 + tw / 2 + 30, y0 + 64), radius=32, fill=CORAL + (a_,))
+            bx = W / 2 - tw / 2 - 48
+            d.polygon([(bx, y0 + 14), (bx + 24, y0 + 14), (bx + 24, y0 + 50), (bx + 12, y0 + 40), (bx, y0 + 50)], fill=(255, 255, 255, a_))
+            d.text((W / 2 - 20, y0 + 32), tag, font=font(34), fill=(255, 255, 255, a_), anchor='mm')
         return im.convert('RGB')
 
     n = int(DUR * FPS)
