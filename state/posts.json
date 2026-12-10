@@ -1909,5 +1909,33 @@
    "reposts": 0
   },
   "follower_delta_d1": 0
+ },
+ {
+  "media_id": "18001382021835502",
+  "permalink": "https://www.instagram.com/reel/Dgw-VD2SnTE/",
+  "timestamp": "2026-12-10T10:48:02+0000",
+  "type": "reel",
+  "slug": "2026-12-10_story-deeptalk",
+  "topic": "人間関係",
+  "hook": "初対面の雑談、天気の話で終わってない？",
+  "test": null,
+  "series": "story",
+  "format": "story",
+  "vars": {
+   "concept": "story",
+   "format": "story_v2",
+   "script": "one_finding",
+   "length_s": "20",
+   "cta": "share",
+   "voice": "voicevox",
+   "savecard": "no",
+   "uses": "3scenes"
+  },
+  "hypothesis": "E012",
+  "hypotheses": [
+   "E012",
+   "E013"
+  ],
+  "duration": 27.376712018140587
  }
 ]
