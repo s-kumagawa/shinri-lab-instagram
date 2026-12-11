@@ -1986,5 +1986,33 @@
    "reposts": 0
   },
   "follower_delta_d1": 0
+ },
+ {
+  "media_id": "18129304291914169",
+  "permalink": "https://www.instagram.com/reel/DgzjQ6lhSD6/",
+  "timestamp": "2026-12-11T10:49:07+0000",
+  "type": "reel",
+  "slug": "2026-12-11_story-compliment",
+  "topic": "人間関係",
+  "hook": "「いいな」と思っても、褒めずに飲み込んでない？",
+  "test": null,
+  "series": "story",
+  "format": "story",
+  "vars": {
+   "concept": "story",
+   "format": "story_v2",
+   "script": "one_finding",
+   "length_s": "20",
+   "cta": "share",
+   "voice": "voicevox",
+   "savecard": "no",
+   "uses": "3scenes"
+  },
+  "hypothesis": "E012",
+  "hypotheses": [
+   "E012",
+   "E013"
+  ],
+  "duration": 29.792063492063487
  }
 ]
