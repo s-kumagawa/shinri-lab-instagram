@@ -7,7 +7,8 @@ import numpy as np
 
 D = '/opt/voicevox'
 SR = 44100
-VOICES = {'mina': (8, '春日部つむぎ', 1.12, 0.0), 'hakase': (42, 'ちび式じい', 1.32, 0.0), 'takumi': (11, '玄野武宏', 1.12, 0.0)}
+VOICES = {'mina': (8, '春日部つむぎ', 1.12, 0.0), 'hakase': (42, 'ちび式じい', 1.32, 0.0), 'takumi': (11, '玄野武宏', 1.12, 0.0),
+          'narrator': (11, '玄野武宏', 1.18, 0.0)}  # narrator＝もしも型のナレーション
 CREDITS = []
 _syn = None
 

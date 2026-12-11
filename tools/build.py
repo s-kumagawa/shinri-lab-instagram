@@ -10,7 +10,7 @@
 import json, os, sys, datetime as dt, tempfile
 from PIL import Image
 sys.path.insert(0, os.path.dirname(__file__))
-import carousel, reel, quiz_reel, punch_reel, tips_reel, dialog_reel, story_reel, whatif_reel
+import carousel, reel, quiz_reel, punch_reel, tips_reel, dialog_reel, story_reel, whatif_reel, whatif3d_reel
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 JST = dt.timezone(dt.timedelta(hours=9))
@@ -59,6 +59,17 @@ def build(spec_path, date=None):
             man['caption'] = sp['caption']
         man['media'] = ['reel.mp4']; man['cover'] = 'reel_cover.jpg'; man['duration'] = dur
         os.replace(f'{out}/reel_preview.jpg', f'{out}/preview.jpg')
+    elif sp['type'] == 'whatif3d':
+        dur = whatif3d_reel.whatif3d_reel(sp['content'], f'{out}/reel.mp4', tempfile.mkdtemp())
+        man['type'] = 'reel'; man['format'] = 'whatif3d'
+        man['media'] = ['reel.mp4']; man['cover'] = 'reel_cover.jpg'; man['duration'] = dur
+        os.replace(f'{out}/reel_preview.jpg', f'{out}/preview.jpg')
+        cr = sp['content'].get('_credits')
+        if cr and 'VOICEVOX' not in sp['caption']:
+            line = '音声：' + '、'.join('VOICEVOX:' + n for n in cr)
+            cap = sp['caption']; k = cap.find('\n\n━')
+            sp['caption'] = cap[:k] + '\n' + line + cap[k:] if k >= 0 else cap + '\n\n' + line
+            man['caption'] = sp['caption']
     elif sp['type'] == 'whatif':
         dur = whatif_reel.whatif_reel(sp['content'], f'{out}/reel.mp4', tempfile.mkdtemp())
         man['type'] = 'reel'; man['format'] = 'whatif'

@@ -1,0 +1,239 @@
+"""「もしも」型 v3（type: "whatif3d"）：3Dの場面素材（tools/scene3d.py で描いた静止画）に、2Dの動きを重ねる。
+参考動画の分析（reports/benchmark-whatif-2026-12-11.md）に合わせた作り：
+- ずっと出ている計器：左上に「目覚ましの音 60dB」（数字が上がる）、右上に目的「ミナ：まだ寝てる（赤）→ 起きた！（緑）」
+- 1〜3秒ごとのカット、カメラの寄り・パン・ゆれ、衝撃の輪、破片、白い光、叫び声（音の文字）がだんだん大きくなる
+- 字幕は2段（上：出来事、下：小さく根拠）。ナレーション（VOICEVOX）
+- 最後に根拠の説明と「※実際に〜ことはありません」、コメントで答えたくなる問い
+
+content = {"title": "...", "hud": {"label": "目覚ましの音", "unit": "dB", "goal": "ミナ", "off": "まだ寝てる", "on": "起きた！"},
+  "narrator": "takumi",
+  "shots": [{"r": {"scene": "bedroom", "cam": "bed"}, "dur": 2.0, "zoom": [1.0, 1.1], "pan": [[0.5, 0.5], [0.5, 0.45]],
+             "shake": 0, "ring": [0.6, 0.45], "debris": "glass", "flash": false, "callout": "ジリリリ！",
+             "sub": "出来事", "small": "根拠", "say": "ナレーション", "who": "narrator", "value": 60, "step": "1回目", "goal": false}, ...],
+  "end": {"facts": ["...", "..."], "note": "※...", "ask": "何回目で起きる？\\nコメントで教えて"}}"""
+import os, sys, math, random, shutil, subprocess, zlib, json, hashlib
+import numpy as np
+from PIL import Image, ImageDraw, ImageFilter
+sys.path.insert(0, os.path.dirname(__file__))
+from design import font, HANDLE
+from quiz_reel import write_wav, back, ease
+
+W, H, FPS, SR = 1080, 1920, 30, 44100
+INK = (20, 20, 28); YEL = (255, 214, 64); RED = (255, 84, 84); GREEN = (80, 220, 120); WHITE = (255, 255, 255)
+CACHE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), '.cache3d')
+
+
+def plate(r):
+    """3Dの場面を描く（同じ指定ならキャッシュを使う）"""
+    os.makedirs(CACHE, exist_ok=True)
+    key = hashlib.md5(json.dumps(r, sort_keys=True).encode()).hexdigest()[:12]
+    path = f'{CACHE}/{key}.png'
+    if not os.path.exists(path):
+        import scene3d
+        scene3d.render(r, path)
+    return Image.open(path).convert('RGB').resize((W, H), Image.LANCZOS)
+
+
+_VIG = None
+
+
+def grade(im):
+    """周辺を少し暗く＋暖かい色に（映画っぽく）"""
+    global _VIG
+    if _VIG is None:
+        yy, xx = np.mgrid[0:H, 0:W]; d = np.sqrt(((xx - W / 2) / (W * 0.75)) ** 2 + ((yy - H / 2) / (H * 0.7)) ** 2)
+        _VIG = np.clip(1.0 - 0.55 * np.clip(d - 0.35, 0, 1) ** 1.5, 0, 1)[..., None]
+    a = np.asarray(im, dtype=np.float32)
+    a = a * _VIG; a[..., 0] *= 1.04; a[..., 2] *= 0.96
+    return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8))
+
+
+def camera(im, z, px, py, shake, t):
+    if shake > 0.5:
+        r = random.Random(int(t * 60)); px += r.uniform(-shake, shake) / W; py += r.uniform(-shake, shake) / H; z = max(z, 1 + shake / 350)
+    w, h = W / z, H / z; cx = min(max(px * W, w / 2), W - w / 2); cy = min(max(py * H, h / 2), H - h / 2)
+    if abs(z - 1) < 0.002: return im
+    return im.crop((int(cx - w / 2), int(cy - h / 2), int(cx + w / 2), int(cy + h / 2))).resize((W, H), Image.BILINEAR)
+
+
+def rings(d, x, y, lt, power):
+    if lt > 1.3: return
+    k = lt / 1.3
+    for i in range(3 + power // 2):
+        rr = (120 + 160 * power) * k + i * 70
+        d.ellipse((x - rr, y - rr * 0.85, x + rr, y + rr * 0.85), outline=(255, 255, 255, int(220 * (1 - k))), width=8 + power)
+
+
+def debris(d, lt, kind, seed, n=40):
+    rnd = random.Random(seed)
+    for _ in range(n):
+        x0, y0 = rnd.uniform(0, W), rnd.uniform(300, 1200); vx, vy = rnd.uniform(-700, 700), rnd.uniform(-1000, -100)
+        x = x0 + vx * lt; y = y0 + vy * lt + 1400 * lt * lt
+        if y > H: continue
+        a = rnd.uniform(0, 6.3) + lt * rnd.uniform(-9, 9); s = rnd.uniform(12, 30)
+        if kind == 'glass':
+            d.polygon([(x + math.cos(a + q) * s, y + math.sin(a + q) * s) for q in (0, 2.2, 4.1)], fill=(215, 238, 255, 220), outline=(255, 255, 255))
+        else:
+            d.polygon([(x + math.cos(a + q) * s, y + math.sin(a + q) * s * 0.7) for q in (0.6, 2.5, 3.7, 5.6)], fill=(250, 250, 245, 235))
+
+
+def hud(d, c, sh, lt, prev_val, title_k):
+    h = c['hud']
+    # 左上：計器
+    d.text((50, 70), h['label'], font=font(34), fill=WHITE, stroke_width=4, stroke_fill=INK)
+    v = sh.get('value'); pv = prev_val if prev_val is not None else v
+    if v is not None:
+        k = ease(min(1, lt / 0.4)); shown = int(round(pv + (v - pv) * k))
+        hot = v >= 160
+        d.text((48, 108), f'{shown}', font=font(96), fill=RED if hot else YEL, stroke_width=7, stroke_fill=INK)
+        tw = d.textlength(f'{shown}', font=font(96))
+        d.text((60 + tw, 166), h.get('unit', 'dB'), font=font(40), fill=WHITE, stroke_width=4, stroke_fill=INK)
+        if sh.get('step'): d.text((52, 232), sh['step'], font=font(34), fill=WHITE, stroke_width=4, stroke_fill=INK)
+    # 右上：目的
+    d.text((W - 50, 70), h['goal'], font=font(34), fill=WHITE, anchor='ra', stroke_width=4, stroke_fill=INK)
+    on = sh.get('goal', False)
+    d.text((W - 48, 112), h['on'] if on else h['off'], font=font(58), fill=GREEN if on else RED, anchor='ra', stroke_width=6, stroke_fill=INK)
+    # お題（最初は大きく）
+    if title_k > 0:
+        lines = c['title'].split('\n'); a = int(255 * title_k)
+        y0 = 420
+        d.rounded_rectangle((60, y0 - 30, W - 60, y0 + len(lines) * 96 + 10), radius=36, fill=(15, 15, 22, int(200 * title_k)))
+        for i, ln in enumerate(lines):
+            d.text((W / 2, y0 + 30 + i * 96), ln, font=font(74), fill=(YEL if i == len(lines) - 1 else WHITE) + (a,), anchor='mm')
+
+
+def subtitle(d, sh, lt):
+    if not sh.get('sub') or lt < 0.15: return
+    y = 1500
+    lines = sh['sub'].split('\n')
+    for i, ln in enumerate(lines):
+        d.text((W / 2, y + i * 78), ln, font=font(62), fill=WHITE, anchor='mm', stroke_width=8, stroke_fill=INK)
+    if sh.get('small') and lt > 0.4:
+        for i, ln in enumerate(sh['small'].split('\n')):
+            d.text((W / 2, y + len(lines) * 78 + 20 + i * 50), ln, font=font(38), fill=(235, 235, 240), anchor='mm', stroke_width=5, stroke_fill=INK)
+
+
+def callout(d, sh, lt, t):
+    txt = sh.get('callout')
+    if not txt or lt > sh['dur'] - 0.1: return
+    p = sh.get('power', 2); k = back(min(1, lt / 0.18))
+    r = random.Random(int(t * 30)); jx, jy = r.uniform(-1, 1) * p * 2, r.uniform(-1, 1) * p * 2
+    fs = int((70 + 14 * p) * k)
+    if fs < 8: return
+    x, y = sh.get('callout_at', (0.5, 0.36)); x *= W; y *= H
+    d.text((x + jx, y + jy), txt, font=font(fs), fill=YEL, anchor='mm', stroke_width=max(6, fs // 9), stroke_fill=INK)
+
+
+# ---------------- 音 ----------------
+def alarm_sound(level, dur, rnd):
+    n = int(SR * dur); t = np.arange(n) / SR
+    am = (np.sin(2 * np.pi * 16 * t) > 0).astype(float) * 0.8 + 0.2
+    s = (np.sign(np.sin(2 * np.pi * 1050 * t)) * 0.5 + np.sin(2 * np.pi * 2100 * t) * 0.3) * am
+    env = np.minimum(1, t / 0.02) * np.minimum(1, (dur - t) / 0.05)
+    g = min(0.9, 0.05 * (1.45 ** level)); drive = 1 + level * 0.9
+    out = np.tanh(s * env * drive) / np.tanh(drive) * g
+    if level >= 4: out += np.sin(2 * np.pi * 45 * t) * np.exp(-t * 2.5) * min(0.6, 0.08 * (level - 3))
+    if level >= 6: out += rnd.standard_normal(n) * np.exp(-t * 3) * min(0.4, 0.05 * (level - 5))
+    return out
+
+
+def click(rnd):
+    n = int(SR * 0.05); t = np.arange(n) / SR
+    return rnd.standard_normal(n) * np.exp(-t * 120) * 0.4
+
+
+def whoosh(rnd, dur=0.3):
+    n = int(SR * dur); t = np.arange(n) / SR; x = np.convolve(rnd.standard_normal(n), np.ones(25) / 25, mode='same')
+    return x / np.abs(x).max() * np.sin(np.pi * t / dur) ** 2 * 0.2
+
+
+# ---------------- 本体 ----------------
+def whatif3d_reel(c, out, tmp):
+    shutil.rmtree(tmp, ignore_errors=True); os.makedirs(tmp)
+    import tts
+    shots = c['shots']
+    # 声
+    clips = {}
+    for i, sh in enumerate(shots):
+        if sh.get('say'):
+            x = tts.synth(sh['say'], sh.get('who', c.get('narrator', 'takumi'))); clips[i] = x / max(1e-6, np.abs(x).max()) * 0.85
+    endc = c.get('end', {})
+    c['_credits'] = list(tts.CREDITS)
+    # 長さ
+    times, t0 = [], 0.0
+    for i, sh in enumerate(shots):
+        d_ = max(sh.get('dur', 1.8), 0.25 + len(clips.get(i, [])) / SR + 0.3)
+        sh['dur'] = d_; times.append((t0, d_)); t0 += d_
+    T_END = t0; END = 4.2; DUR = T_END + END
+    TITLE_T = c.get('title_secs') or (times[0][1] + 0.2)
+    plates = [plate(sh['r']) for sh in shots]
+    nfr = int(DUR * FPS)
+    for fi in range(nfr):
+        t = fi / FPS
+        if t < T_END:
+            i = max(k for k, (s0, _) in enumerate(times) if s0 <= t); s0, d_ = times[i]; lt = t - s0; sh = shots[i]
+            z0, z1 = sh.get('zoom', [1.0, 1.08]); (px0, py0), (px1, py1) = sh.get('pan', [[0.5, 0.5], [0.5, 0.5]])
+            k = ease(lt / d_)
+            hit = max(0.0, 1 - lt / 0.7)
+            im = camera(plates[i], z0 + (z1 - z0) * k + 0.05 * hit * hit * (1 if sh.get('shake') else 0), px0 + (px1 - px0) * k, py0 + (py1 - py0) * k,
+                        sh.get('shake', 0) * hit, t)
+            im = grade(im).convert('RGBA'); d = ImageDraw.Draw(im, 'RGBA')
+            if sh.get('ring'): rings(d, sh['ring'][0] * W, sh['ring'][1] * H, lt, sh.get('power', 2))
+            if sh.get('debris'): debris(d, lt, sh['debris'], i)
+            if sh.get('flash') and lt < 0.5: d.rectangle((0, 0, W, H), fill=(255, 255, 255, int(255 * (1 - lt / 0.5))))
+            callout(d, sh, lt, t)
+            prev_val = shots[i - 1].get('value') if i > 0 else None
+            title_k = 1.0 if t < TITLE_T - 0.3 else max(0.0, (TITLE_T - t) / 0.3)
+            hud(d, c, sh, lt, prev_val, title_k)
+            subtitle(d, sh, lt)
+        else:  # 最後：根拠の説明と問い
+            lt = t - T_END
+            im = Image.new('RGBA', (W, H), (12, 12, 18, 255)); d = ImageDraw.Draw(im, 'RGBA'); a = int(255 * min(1, lt / 0.4))
+            lines = c['title'].split('\n')
+            for j, ln in enumerate(lines):
+                d.text((W / 2, 400 + j * 90), ln, font=font(70), fill=(YEL if j == len(lines) - 1 else WHITE) + (a,), anchor='mm')
+            for j, ln in enumerate(endc.get('facts', [])):
+                d.text((W / 2, 400 + len(lines) * 90 + 60 + j * 62), ln, font=font(40), fill=(230, 230, 236, a), anchor='mm')
+            if endc.get('note'): d.text((W / 2, 400 + len(lines) * 90 + 80 + len(endc.get('facts', [])) * 62), endc['note'], font=font(30, False), fill=(170, 170, 180, a), anchor='mm')
+            if lt > 0.8:
+                k = back(min(1, (lt - 0.8) / 0.3))
+                for j, ln in enumerate(endc.get('ask', '').split('\n')):
+                    d.text((W / 2, 1150 + j * 100), ln, font=font(int(72 * (0.7 + 0.3 * k))), fill=YEL if j == 0 else WHITE, anchor='mm')
+                d.rounded_rectangle((W / 2 - 250, 1380, W / 2 + 250, 1460), radius=40, fill=YEL)
+                d.text((W / 2, 1420), HANDLE, font=font(46), fill=INK, anchor='mm')
+            foot = '出典：' + c.get('ref', '') + ('　音声：' + '／'.join('VOICEVOX:' + x for x in c['_credits']) if c['_credits'] else '')
+            d.text((W / 2, 1800), foot, font=font(24, False), fill=(170, 170, 180, a), anchor='mm')
+        im.convert('RGB').save(f'{tmp}/{fi:04d}.jpg', quality=93)
+    # 音
+    rnd = np.random.default_rng(zlib.crc32(out.encode()))
+    m = int(SR * (DUR + 0.5)); sfx = np.zeros(m); voice = np.zeros(m)
+    def add(buf, sig, at):
+        a = int(at * SR); b = min(m, a + len(sig))
+        if a < m and b > a: buf[a:b] += sig[:b - a]
+    for i, (s0, d_) in enumerate(times):
+        sh = shots[i]
+        if sh.get('alarm') is not None: add(sfx, alarm_sound(sh['alarm'], min(d_, sh.get('alarm_len', 1.4)), rnd), s0)
+        if sh.get('click'): add(sfx, click(rnd), s0 + sh['click'])
+        if i > 0 and shots[i - 1]['r'].get('scene') != sh['r'].get('scene'): add(sfx, whoosh(rnd), max(0, s0 - 0.08))
+        if i in clips: add(voice, clips[i], s0 + 0.25)
+    duck = np.ones(m)
+    for i in clips:
+        a = int((times[i][0] + 0.25) * SR); duck[max(0, a - 2000):min(m, a + len(clips[i]) + 3000)] = 0.45
+    duck = np.convolve(duck, np.ones(2205) / 2205, mode='same')
+    tt = np.arange(m) / SR
+    bed = (np.sin(2 * np.pi * 55 * tt) + 0.4 * np.sin(2 * np.pi * 82.5 * tt)) * 0.02 * (tt < T_END)
+    mix = (sfx + bed) * duck + voice
+    mix = np.tanh(mix * 1.1) / np.tanh(1.1)
+    wav = f'{tmp}/mix.wav'; write_wav(wav, mix / max(1.0, np.abs(mix).max() / 0.95))
+    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-framerate', str(FPS), '-i', f'{tmp}/%04d.jpg', '-i', wav, '-shortest',
+                    '-c:v', 'libx264', '-profile:v', 'high', '-pix_fmt', 'yuv420p', '-crf', '20', '-movflags', '+faststart',
+                    '-af', 'loudnorm=I=-14:TP=-1.0:LRA=14', '-ar', '44100', '-c:a', 'aac', '-b:a', '160k', out], check=True)
+    Image.open(f'{tmp}/{int(1.0 * FPS):04d}.jpg').save(out.replace('.mp4', '_cover.jpg'), quality=92)
+    picks = [s0 + min(1.0, d_ * 0.6) for s0, d_ in times] + [DUR - 0.5]
+    cols = 10; rows = (len(picks) + cols - 1) // cols
+    sheet = Image.new('RGB', (cols * 216, rows * 384))
+    for j, p in enumerate(picks):
+        sheet.paste(Image.open(f'{tmp}/{min(int(p * FPS), nfr - 1):04d}.jpg').resize((216, 384)), ((j % cols) * 216, (j // cols) * 384))
+    sheet.save(out.replace('.mp4', '_preview.jpg'), quality=85)
+    shutil.rmtree(tmp, ignore_errors=True)
+    return DUR
