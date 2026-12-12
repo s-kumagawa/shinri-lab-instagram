@@ -83,10 +83,11 @@ def hud(d, c, sh, lt, prev_val, title_k):
     d.text((50, 70), h['label'], font=font(34), fill=WHITE, stroke_width=4, stroke_fill=INK)
     v = sh.get('value'); pv = prev_val if prev_val is not None else v
     if v is not None:
-        k = ease(min(1, lt / 0.4)); shown = int(round(pv + (v - pv) * k))
-        hot = v >= 160
-        d.text((48, 108), f'{shown}', font=font(96), fill=RED if hot else YEL, stroke_width=7, stroke_fill=INK)
-        tw = d.textlength(f'{shown}', font=font(96))
+        k = ease(min(1, lt / 0.4)); val = pv + (v - pv) * k
+        shown = f'{val:.1f}' if (float(v) != int(v) and v < 100) else f'{int(round(val)):,}'
+        hot = v >= h.get('hot', 160)
+        d.text((48, 108), shown, font=font(96), fill=RED if hot else YEL, stroke_width=7, stroke_fill=INK)
+        tw = d.textlength(shown, font=font(96))
         d.text((60 + tw, 166), h.get('unit', 'dB'), font=font(40), fill=WHITE, stroke_width=4, stroke_fill=INK)
         if sh.get('step'): d.text((52, 232), sh['step'], font=font(34), fill=WHITE, stroke_width=4, stroke_fill=INK)
     # 右上：目的
@@ -134,6 +135,17 @@ def alarm_sound(level, dur, rnd):
     out = np.tanh(s * env * drive) / np.tanh(drive) * g
     if level >= 4: out += np.sin(2 * np.pi * 45 * t) * np.exp(-t * 2.5) * min(0.6, 0.08 * (level - 3))
     if level >= 6: out += rnd.standard_normal(n) * np.exp(-t * 3) * min(0.4, 0.05 * (level - 5))
+    return out
+
+
+def gust_sound(level, dur, rnd):
+    """くしゃみ・風の音（ノイズ。段階が上がるほど低く太く・大きく）"""
+    n = int(SR * dur); t = np.arange(n) / SR; x = rnd.standard_normal(n)
+    k = max(2, int(3 + level * 4)); y = np.convolve(x, np.ones(k) / k, mode='same')
+    env = np.minimum(1, t / 0.03) * np.exp(-t * (4.0 - min(3.0, level * 0.35)))
+    g = min(0.9, 0.12 * (1.35 ** level)); y = y / max(1e-6, np.abs(y).max()) * env
+    out = np.tanh(y * (1 + level)) / np.tanh(1 + level) * g
+    if level >= 4: out += np.sin(2 * np.pi * 40 * t) * np.exp(-t * 2.5) * min(0.5, 0.07 * (level - 3))
     return out
 
 
@@ -213,6 +225,7 @@ def whatif3d_reel(c, out, tmp):
     for i, (s0, d_) in enumerate(times):
         sh = shots[i]
         if sh.get('alarm') is not None: add(sfx, alarm_sound(sh['alarm'], min(d_, sh.get('alarm_len', 1.4)), rnd), s0)
+        if sh.get('gust') is not None: add(sfx, gust_sound(sh['gust'], min(d_, 1.6), rnd), s0 + sh.get('gust_at', 0.0))
         if sh.get('click'): add(sfx, click(rnd), s0 + sh['click'])
         if i > 0 and shots[i - 1]['r'].get('scene') != sh['r'].get('scene'): add(sfx, whoosh(rnd), max(0, s0 - 0.08))
         if i in clips: add(voice, clips[i], s0 + 0.25)
