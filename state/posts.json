@@ -2063,5 +2063,26 @@
    "reposts": 0
   },
   "follower_delta_d1": 0
+ },
+ {
+  "media_id": "18048751943835565",
+  "permalink": "https://www.instagram.com/reel/Dg2IX_cp3Dl/",
+  "timestamp": "2026-12-12T10:52:15+0000",
+  "type": "reel",
+  "slug": "2026-12-12_whatif3d-alarm",
+  "topic": "雑学",
+  "hook": "もしも、目覚ましの音がスヌーズのたびに100倍になったら？",
+  "test": null,
+  "series": "whatif",
+  "format": "whatif3d",
+  "vars": {
+   "concept": "whatif",
+   "format": "whatif3d_v1",
+   "voice": "voicevox",
+   "visual": "3d_plates"
+  },
+  "hypothesis": "E015",
+  "hypotheses": null,
+  "duration": 56.95551020408164
  }
 ]
