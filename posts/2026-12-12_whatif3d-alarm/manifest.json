@@ -1,0 +1,22 @@
+{
+ "type": "reel",
+ "series": "whatif",
+ "topic": "雑学",
+ "hook": "もしも、目覚ましの音がスヌーズのたびに100倍になったら？",
+ "test": null,
+ "vars": {
+  "concept": "whatif",
+  "format": "whatif3d_v1",
+  "voice": "voicevox",
+  "visual": "3d_plates"
+ },
+ "hypothesis": "E015",
+ "hypotheses": null,
+ "caption": "もしも、目覚ましの音がスヌーズを押すたびに100倍になったら…？\n\n音の強さが100倍になると、大きさは20dB上がります。\n60dB：ふつうの会話\n80dB：地下鉄の車内\n100dB：電車が通るガード下\n120dB：飛行機のエンジンの近く\n140dB：短い時間でも耳を傷めるレベル\n約160dB：鼓膜が破れるおそれ\n約194dB：空気の中で「音」として出せる限界。これをこえると衝撃波に\n（200dBから先は空想です）\n\nあなたは何回目で起きる？コメントで教えてください👇\n\n出典：全国環境研協議会「騒音の目安」／194dBは1気圧の空気で音の振れ幅が大気圧と等しくなる値\n音声：VOICEVOX:玄野武宏、VOICEVOX:春日部つむぎ\n\n━━━━━━━━━━\nしんりラボ｜根拠のある心理学\n→ @shinri.lab.jp\n━━━━━━━━━━\n\n#もしも #雑学 #目覚まし #二度寝 #デシベル",
+ "format": "whatif3d",
+ "media": [
+  "reel.mp4"
+ ],
+ "cover": "reel_cover.jpg",
+ "duration": 56.95551020408164
+}
