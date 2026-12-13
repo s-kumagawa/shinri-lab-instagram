@@ -213,8 +213,11 @@ def whatif3d_reel(c, out, tmp):
                     d.text((W / 2, 1150 + j * 100), ln, font=font(int(72 * (0.7 + 0.3 * k))), fill=YEL if j == 0 else WHITE, anchor='mm')
                 d.rounded_rectangle((W / 2 - 250, 1380, W / 2 + 250, 1460), radius=40, fill=YEL)
                 d.text((W / 2, 1420), HANDLE, font=font(46), fill=INK, anchor='mm')
-            foot = '出典：' + c.get('ref', '') + ('　音声：' + '／'.join('VOICEVOX:' + x for x in c['_credits']) if c['_credits'] else '')
-            d.text((W / 2, 1800), foot, font=font(24, False), fill=(170, 170, 180, a), anchor='mm')
+            feet = ['出典：' + c.get('ref', '')] + (['音声：' + '／'.join('VOICEVOX:' + x for x in c['_credits'])] if c['_credits'] else [])
+            for j, ln in enumerate(feet):  # 出典と音声のクレジットは別の行に（はみ出さないよう縮める）
+                fs = 26
+                while fs > 16 and d.textlength(ln, font=font(fs, False)) > W - 80: fs -= 1
+                d.text((W / 2, 1770 + j * 40), ln, font=font(fs, False), fill=(170, 170, 180, a), anchor='mm')
         im.convert('RGB').save(f'{tmp}/{fi:04d}.jpg', quality=93)
     # 音
     rnd = np.random.default_rng(zlib.crc32(out.encode()))

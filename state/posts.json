@@ -2133,5 +2133,26 @@
    "reposts": 0
   },
   "follower_delta_d1": 0
+ },
+ {
+  "media_id": "17992368668878127",
+  "permalink": "https://www.instagram.com/reel/Dg4tN6MhUdj/",
+  "timestamp": "2026-12-13T10:52:39+0000",
+  "type": "reel",
+  "slug": "2026-12-13_whatif3d-sneeze",
+  "topic": "雑学",
+  "hook": "もしも、くしゃみの風がするたびに2倍の速さになったら？",
+  "test": null,
+  "series": "whatif",
+  "format": "whatif3d",
+  "vars": {
+   "concept": "whatif",
+   "format": "whatif3d_v1",
+   "voice": "voicevox",
+   "visual": "3d_plates"
+  },
+  "hypothesis": "E015",
+  "hypotheses": null,
+  "duration": 62.49814058956916
  }
 ]
