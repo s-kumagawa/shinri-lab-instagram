@@ -1,0 +1,22 @@
+{
+ "type": "reel",
+ "series": "whatif",
+ "topic": "雑学",
+ "hook": "もしも、くしゃみの風がするたびに2倍の速さになったら？",
+ "test": null,
+ "vars": {
+  "concept": "whatif",
+  "format": "whatif3d_v1",
+  "voice": "voicevox",
+  "visual": "3d_plates"
+ },
+ "hypothesis": "E015",
+ "hypotheses": null,
+ "caption": "もしも、くしゃみの風が、するたびに2倍の速さになったら…？\n\nくしゃみの風の速さは、実際に測った研究で最大約4.5m/s（よく聞く「時速160km」は大げさ）。\n9m/s：木の葉や小枝が揺れる\n18m/s：傘がさせない\n36m/s：「猛烈な風」。外にいるのは極めて危険\n72m/s：日本の最大瞬間風速の記録（85.3m/s、1966年・宮古島）に近い\n288m/s：音の速さ（約340m/s）に近づく\n576m/s：音の速さをこえて衝撃波（ソニックブーム）\n9216m/s：宇宙へ飛び出す速さ（第一宇宙速度・約7.9km/s）をこえる\n（144m/sから先は空想です）\n\n何回目のくしゃみで止めたい？コメントで教えてください👇\n\n出典：Tang et al. (2013) PLoS ONE／気象庁「風の強さと吹き方」／気象庁 日本の最大瞬間風速の記録\n音声：VOICEVOX:玄野武宏、VOICEVOX:春日部つむぎ\n\n━━━━━━━━━━\nしんりラボ｜根拠のある心理学\n→ @shinri.lab.jp\n━━━━━━━━━━\n\n#もしも #雑学 #くしゃみ #花粉症 #風速",
+ "format": "whatif3d",
+ "media": [
+  "reel.mp4"
+ ],
+ "cover": "reel_cover.jpg",
+ "duration": 62.49814058956916
+}
