@@ -77,6 +77,12 @@ def debris(d, lt, kind, seed, n=40):
             d.polygon([(x + math.cos(a + q) * s, y + math.sin(a + q) * s * 0.7) for q in (0.6, 2.5, 3.7, 5.6)], fill=(250, 250, 245, 235))
 
 
+def fitf(d, text, size, maxw, bold=True):
+    """幅に収まるまで文字を小さくする"""
+    while size > 18 and d.textlength(text, font=font(size, bold)) > maxw: size -= 2
+    return size
+
+
 def hud(d, c, sh, lt, prev_val, title_k):
     h = c['hud']
     # 左上：計器
@@ -86,8 +92,9 @@ def hud(d, c, sh, lt, prev_val, title_k):
         k = ease(min(1, lt / 0.4)); val = pv + (v - pv) * k
         shown = f'{val:.1f}' if (float(v) != int(v) and v < 100) else f'{int(round(val)):,}'
         hot = v >= h.get('hot', 160)
-        d.text((48, 108), shown, font=font(96), fill=RED if hot else YEL, stroke_width=7, stroke_fill=INK)
-        tw = d.textlength(shown, font=font(96))
+        fs = fitf(d, shown, 96, 560)  # 右上の目的表示とぶつからない幅
+        d.text((48, 108 + (96 - fs)), shown, font=font(fs), fill=RED if hot else YEL, stroke_width=7, stroke_fill=INK)
+        tw = d.textlength(shown, font=font(fs))
         d.text((60 + tw, 166), h.get('unit', 'dB'), font=font(40), fill=WHITE, stroke_width=4, stroke_fill=INK)
         if sh.get('step'): d.text((52, 232), sh['step'], font=font(34), fill=WHITE, stroke_width=4, stroke_fill=INK)
     # 右上：目的
@@ -108,10 +115,10 @@ def subtitle(d, sh, lt):
     y = 1500
     lines = sh['sub'].split('\n')
     for i, ln in enumerate(lines):
-        d.text((W / 2, y + i * 78), ln, font=font(62), fill=WHITE, anchor='mm', stroke_width=8, stroke_fill=INK)
+        d.text((W / 2, y + i * 78), ln, font=font(fitf(d, ln, 62, W - 80)), fill=WHITE, anchor='mm', stroke_width=8, stroke_fill=INK)
     if sh.get('small') and lt > 0.4:
         for i, ln in enumerate(sh['small'].split('\n')):
-            d.text((W / 2, y + len(lines) * 78 + 20 + i * 50), ln, font=font(38), fill=(235, 235, 240), anchor='mm', stroke_width=5, stroke_fill=INK)
+            d.text((W / 2, y + len(lines) * 78 + 20 + i * 50), ln, font=font(fitf(d, ln, 38, W - 80)), fill=(235, 235, 240), anchor='mm', stroke_width=5, stroke_fill=INK)
 
 
 def callout(d, sh, lt, t):
@@ -205,7 +212,7 @@ def whatif3d_reel(c, out, tmp):
             for j, ln in enumerate(lines):
                 d.text((W / 2, 400 + j * 90), ln, font=font(70), fill=(YEL if j == len(lines) - 1 else WHITE) + (a,), anchor='mm')
             for j, ln in enumerate(endc.get('facts', [])):
-                d.text((W / 2, 400 + len(lines) * 90 + 60 + j * 62), ln, font=font(40), fill=(230, 230, 236, a), anchor='mm')
+                d.text((W / 2, 400 + len(lines) * 90 + 60 + j * 62), ln, font=font(fitf(d, ln, 40, W - 90)), fill=(230, 230, 236, a), anchor='mm')
             if endc.get('note'): d.text((W / 2, 400 + len(lines) * 90 + 80 + len(endc.get('facts', [])) * 62), endc['note'], font=font(30, False), fill=(170, 170, 180, a), anchor='mm')
             if lt > 0.8:
                 k = back(min(1, (lt - 0.8) / 0.3))
