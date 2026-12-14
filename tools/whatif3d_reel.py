@@ -95,7 +95,7 @@ def hud(d, c, sh, lt, prev_val, title_k):
         fs = fitf(d, shown, 96, 560)  # 右上の目的表示とぶつからない幅
         d.text((48, 108 + (96 - fs)), shown, font=font(fs), fill=RED if hot else YEL, stroke_width=7, stroke_fill=INK)
         tw = d.textlength(shown, font=font(fs))
-        d.text((60 + tw, 166), h.get('unit', 'dB'), font=font(40), fill=WHITE, stroke_width=4, stroke_fill=INK)
+        d.text((60 + tw, 166), sh.get('unit', h.get('unit', 'dB')), font=font(40), fill=WHITE, stroke_width=4, stroke_fill=INK)
         if sh.get('step'): d.text((52, 232), sh['step'], font=font(34), fill=WHITE, stroke_width=4, stroke_fill=INK)
     # 右上：目的
     d.text((W - 50, 70), h['goal'], font=font(34), fill=WHITE, anchor='ra', stroke_width=4, stroke_fill=INK)
@@ -201,7 +201,8 @@ def whatif3d_reel(c, out, tmp):
             if sh.get('debris'): debris(d, lt, sh['debris'], i)
             if sh.get('flash') and lt < 0.5: d.rectangle((0, 0, W, H), fill=(255, 255, 255, int(255 * (1 - lt / 0.5))))
             callout(d, sh, lt, t)
-            prev_val = shots[i - 1].get('value') if i > 0 else None
+            u = lambda x: x.get('unit', c['hud'].get('unit'))
+            prev_val = shots[i - 1].get('value') if i > 0 and u(shots[i - 1]) == u(sh) else None  # 単位が変わるときは数字を流さない
             title_k = 1.0 if t < TITLE_T - 0.3 else max(0.0, (TITLE_T - t) / 0.3)
             hud(d, c, sh, lt, prev_val, title_k)
             subtitle(d, sh, lt)

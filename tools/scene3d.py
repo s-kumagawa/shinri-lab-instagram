@@ -191,8 +191,9 @@ def house(b, v):
     house_row(b, -8.4, 0, 5, rnd, v.get('lit', 0.0))
     house_row(b, -10.5, 9, 6, rnd, v.get('lit', 0.0))
     for x in (-6, 2, 10): b.cyl((x, -2.3, 3), 0.12, 6, (0.5, 0.48, 0.45)); b.box((x, -2.3, 5.6), (0.9, 0.05, 0.05), (0.4, 0.4, 0.4))
-    for i, (x, col) in enumerate(v.get('people', [])):
-        person(b, (x, -3.0, 0), col, v.get('pose', 'stand'), rz=math.pi)
+    for i, pp in enumerate(v.get('people', [])):  # [x, 色] または [x, 色, ポーズ, 向き(度)]
+        x, col = pp[0], pp[1]
+        person(b, (x, -3.0, 0), col, pp[2] if len(pp) > 2 else v.get('pose', 'stand'), rz=math.radians(pp[3]) if len(pp) > 3 else math.pi)
     b.sun((1.0, 0.1, -0.6), 4.5, (1, 0.84, 0.66))
     cams = {'front': ((0.5, -13, 3.0), (0, 0, 2.2), 32), 'low': ((3, -9, 1.2), (0, 0, 3.0), 24), 'high': ((-8, -16, 12), (0, 2, 1), 30)}
     b.camera(*cams[v.get('cam', 'front')])
