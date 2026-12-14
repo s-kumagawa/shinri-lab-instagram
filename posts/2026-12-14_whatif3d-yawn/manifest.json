@@ -1,0 +1,22 @@
+{
+ "type": "reel",
+ "series": "whatif",
+ "topic": "心理学",
+ "hook": "もしも、あくびがうつる人数が毎回2倍になったら？",
+ "test": null,
+ "vars": {
+  "concept": "whatif",
+  "format": "whatif3d_v1",
+  "voice": "voicevox",
+  "visual": "3d_plates"
+ },
+ "hypothesis": "E015",
+ "hypotheses": null,
+ "caption": "もしも、あくびがうつる人数が、毎回2倍になったら…？\n\nあくびは本当にうつります。あくびの映像を見た人の約半数が、あくびをしたという研究があります（Provine 1986）。読んだり考えたりするだけでも出ることがあります。\n\n1人から2人、2人から4人…と毎回2倍にうつると、\n5回目：32人（1クラス分）\n10回目：1,024人\n16回目：65,536人（東京ドームの満員をこえる）\n24回目：約1,678万人（東京都の人口をこえる）\n27回目：約1億3,400万人（日本の人口をこえる）\n33回目：約86億人（世界の人口・約82億人をこえる）\n\nこの動画で、あくびが出た人はコメントで教えてください🥱\n\n出典：Provine (1986) Ethology／総務省統計局 人口推計／国連 World Population Prospects\n音声：VOICEVOX:玄野武宏、VOICEVOX:春日部つむぎ\n\n━━━━━━━━━━\nしんりラボ｜根拠のある心理学\n→ @shinri.lab.jp\n━━━━━━━━━━\n\n#もしも #雑学 #あくび #心理学 #心理学豆知識",
+ "format": "whatif3d",
+ "media": [
+  "reel.mp4"
+ ],
+ "cover": "reel_cover.jpg",
+ "duration": 60.69877551020408
+}
