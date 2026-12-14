@@ -2203,5 +2203,26 @@
    "reposts": 0
   },
   "follower_delta_d1": 0
+ },
+ {
+  "media_id": "17882119437650614",
+  "permalink": "https://www.instagram.com/reel/Dg7SBSugqLn/",
+  "timestamp": "2026-12-14T10:52:45+0000",
+  "type": "reel",
+  "slug": "2026-12-14_whatif3d-yawn",
+  "topic": "心理学",
+  "hook": "もしも、あくびがうつる人数が毎回2倍になったら？",
+  "test": null,
+  "series": "whatif",
+  "format": "whatif3d",
+  "vars": {
+   "concept": "whatif",
+   "format": "whatif3d_v1",
+   "voice": "voicevox",
+   "visual": "3d_plates"
+  },
+  "hypothesis": "E015",
+  "hypotheses": null,
+  "duration": 60.69877551020408
  }
 ]
