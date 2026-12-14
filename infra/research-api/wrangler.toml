@@ -1,0 +1,15 @@
+# しんりラボ ハーネス v3：調査 API（Cloudflare Workers Free + D1 Free）
+# デプロイ手順は README.md。トークン（MUSE_TOKEN / ADMIN_TOKEN）は `wrangler secret put` で入れる（このファイルに書かない）。
+name = "shinri-research-api"
+main = "src/index.ts"
+compatibility_date = "2025-11-01"
+workers_dev = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "shinri-harness"
+database_id = "REPLACE_WITH_D1_ID"   # `wrangler d1 create shinri-harness` の結果を入れる
+migrations_dir = "migrations"
+
+[triggers]
+crons = ["30 20 * * *", "0 23 * * *"]  # 05:30 JST 既定の調査指示を作る / 08:00 JST 照合と通知

@@ -1,0 +1,67 @@
+{
+ "status": "pass",
+ "checks": [
+  {
+   "check": "壊れていない（読める）",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "1080x1920・9:16",
+   "ok": true,
+   "detail": "1080x1920"
+  },
+  {
+   "check": "30fps",
+   "ok": true,
+   "detail": "30.00"
+  },
+  {
+   "check": "H.264",
+   "ok": true,
+   "detail": "h264"
+  },
+  {
+   "check": "AAC の音声がある",
+   "ok": true,
+   "detail": "aac"
+  },
+  {
+   "check": "長さ 3〜90秒",
+   "ok": true,
+   "detail": "62.5秒"
+  },
+  {
+   "check": "音量 -18〜-10 LUFS",
+   "ok": true,
+   "detail": "-12.6 LUFS"
+  },
+  {
+   "check": "無音が長すぎない（全体の30%未満）",
+   "ok": true,
+   "detail": "7%"
+  },
+  {
+   "check": "途中に黒い画面が無い",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "check": "過去の投稿と同じ動画ではない",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "キャプションに出典がある",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "声を使ったら VOICEVOX のクレジットがある",
+   "ok": true,
+   "detail": ""
+  }
+ ],
+ "hold": [],
+ "sha256": "d41ba257d6166ed53cfa190733b6fb356b8b3c1a128044374448c948c71ab463"
+}
