@@ -156,6 +156,18 @@ def gust_sound(level, dur, rnd):
     return out
 
 
+def ding_sound(level, rnd):
+    """通知音（ピロン♪）。段階が上がるほど大きく・歪む"""
+    n = int(SR * 0.7); t = np.arange(n) / SR
+    s = np.where(t < 0.12, np.sin(2 * np.pi * 1320 * t), np.sin(2 * np.pi * 1760 * t)) * np.exp(-((t % 0.12 if False else t) * 4))
+    s += 0.3 * np.sin(2 * np.pi * 3520 * t) * np.exp(-t * 6)
+    g = min(0.9, 0.06 * (1.45 ** level)); drive = 1 + level * 0.9
+    out = np.tanh(s * drive) / np.tanh(drive) * g
+    if level >= 4: out += np.sin(2 * np.pi * 45 * t) * np.exp(-t * 2.5) * min(0.6, 0.08 * (level - 3))
+    if level >= 6: out += rnd.standard_normal(n) * np.exp(-t * 3) * min(0.4, 0.05 * (level - 5))
+    return out
+
+
 def click(rnd):
     n = int(SR * 0.05); t = np.arange(n) / SR
     return rnd.standard_normal(n) * np.exp(-t * 120) * 0.4
@@ -236,6 +248,7 @@ def whatif3d_reel(c, out, tmp):
     for i, (s0, d_) in enumerate(times):
         sh = shots[i]
         if sh.get('alarm') is not None: add(sfx, alarm_sound(sh['alarm'], min(d_, sh.get('alarm_len', 1.4)), rnd), s0)
+        if sh.get('ding') is not None: add(sfx, ding_sound(sh['ding'], rnd), s0 + sh.get('ding_at', 0.0))
         if sh.get('gust') is not None: add(sfx, gust_sound(sh['gust'], min(d_, 1.6), rnd), s0 + sh.get('gust_at', 0.0))
         if sh.get('click'): add(sfx, click(rnd), s0 + sh['click'])
         if i > 0 and shots[i - 1]['r'].get('scene') != sh['r'].get('scene'): add(sfx, whoosh(rnd), max(0, s0 - 0.08))
