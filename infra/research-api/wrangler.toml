@@ -8,7 +8,7 @@ workers_dev = true
 [[d1_databases]]
 binding = "DB"
 database_name = "shinri-harness"
-database_id = "REPLACE_WITH_D1_ID"   # `wrangler d1 create shinri-harness` の結果を入れる
+database_id = "54b6a922-ea04-424d-9e4d-7a1ac5790403"
 migrations_dir = "migrations"
 
 [triggers]
