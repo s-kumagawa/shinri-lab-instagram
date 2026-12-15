@@ -1,0 +1,22 @@
+{
+ "type": "reel",
+ "series": "whatif",
+ "topic": "雑学",
+ "hook": "もしも、1歩ごとに歩幅が2倍になったら？",
+ "test": null,
+ "vars": {
+  "concept": "whatif",
+  "format": "whatif3d_v1",
+  "voice": "voicevox",
+  "visual": "3d_plates"
+ },
+ "hypothesis": "E015",
+ "hypotheses": null,
+ "caption": "もしも、1歩ごとに歩幅が2倍になったら…？\n\n大人の歩幅は約70cm（身長×0.45くらいが目安）。これを1歩ごとに2倍にすると、\n4歩目：5.6m（車1台分）\n8歩目：約90m（サッカーコートの縦 約105mに近い）\n11歩目：717m（東京スカイツリー 634mをこえる）\n15歩目：約11.5km（富士山の高さのおよそ3倍）\n20歩目：約367km（東京〜大阪 直線約400km）\n27歩目：約4.7万km（地球1周 約4万kmをこえる）\n30歩目：約37.6万km（地球から月まで 約38万km）\n\n何歩目で止まりたい？コメントで教えてください👇\n\n出典：国土地理院（地球の大きさ）／国立天文台（月までの距離）／東京スカイツリー公式（高さ634m）\n音声：VOICEVOX:玄野武宏、VOICEVOX:春日部つむぎ\n\n━━━━━━━━━━\nしんりラボ｜根拠のある心理学\n→ @shinri.lab.jp\n━━━━━━━━━━\n\n#もしも #雑学 #歩幅 #遅刻 #宇宙",
+ "format": "whatif3d",
+ "media": [
+  "reel.mp4"
+ ],
+ "cover": "reel_cover.jpg",
+ "duration": 49.46077097505669
+}
