@@ -1,14 +1,15 @@
 // ローカルの wrangler dev（http://127.0.0.1:8787）に対する動作確認。`npm run dev` を別に起動してから `npm test`。
 const B = process.env.API || 'http://127.0.0.1:8787';
-const M = { authorization: 'Bearer local-muse-token', 'content-type': 'application/json' };
-const A = { authorization: 'Bearer local-admin-token', 'content-type': 'application/json' };
+// 本番で試すとき：API=https://… MUSE_TOKEN=… ADMIN_TOKEN=… node test/smoke.mjs（トークンは環境変数で渡す）
+const M = { authorization: `Bearer ${process.env.MUSE_TOKEN || 'local-muse-token'}`, 'content-type': 'application/json' };
+const A = { authorization: `Bearer ${process.env.ADMIN_TOKEN || 'local-admin-token'}`, 'content-type': 'application/json' };
 let fail = 0;
 const ok = (c, m) => { console.log((c ? 'OK  ' : 'NG  ') + m); if (!c) fail++; };
 const j = async (p, o = {}) => { const r = await fetch(B + p, o); return [r.status, await r.json()]; };
 
 let [s, b] = await j('/health'); ok(s === 200 && b.ok, 'health');
 [s] = await j('/research/tasks'); ok(s === 401, 'トークンなしは401');
-[s] = await j('/admin/tasks', { method: 'POST', headers: M, body: '{}' }); ok(s === 403, 'Muse は管理APIを使えない');
+[s] = await j('/admin/tasks', { method: 'POST', headers: M, body: '{}' }); ok(s === 403, `Muse は管理APIを使えない（${s}）`);
 [s, b] = await j('/admin/tasks', { method: 'POST', headers: A, body: JSON.stringify({ id: 'rj_test', genre: 'もしも', query: 'もしも 100倍', max_new: 2 }) });
 ok(s === 200 && b.id === 'rj_test', '調査指示を登録');
 [s, b] = await j('/research/tasks', { headers: M }); ok(s === 200 && b.job?.id === 'rj_test' && b.job.max_new === 2, 'Muse が指示を受け取る');
