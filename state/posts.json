@@ -2273,5 +2273,26 @@
    "reposts": 0
   },
   "follower_delta_d1": 0
+ },
+ {
+  "media_id": "17901573300412309",
+  "permalink": "https://www.instagram.com/reel/Dg92sLFRaU5/",
+  "timestamp": "2026-12-15T10:51:38+0000",
+  "type": "reel",
+  "slug": "2026-12-15_whatif3d-stride",
+  "topic": "雑学",
+  "hook": "もしも、1歩ごとに歩幅が2倍になったら？",
+  "test": null,
+  "series": "whatif",
+  "format": "whatif3d",
+  "vars": {
+   "concept": "whatif",
+   "format": "whatif3d_v1",
+   "voice": "voicevox",
+   "visual": "3d_plates"
+  },
+  "hypothesis": "E015",
+  "hypotheses": null,
+  "duration": 49.46077097505669
  }
 ]
