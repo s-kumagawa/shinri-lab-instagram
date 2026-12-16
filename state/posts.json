@@ -2343,5 +2343,26 @@
    "reposts": 0
   },
   "follower_delta_d1": 0
+ },
+ {
+  "media_id": "18125431483982738",
+  "permalink": "https://www.instagram.com/reel/DhAb0cIQHVC/",
+  "timestamp": "2026-12-16T10:54:29+0000",
+  "type": "reel",
+  "slug": "2026-12-16_whatif3d-notify",
+  "topic": "雑学",
+  "hook": "もしも、スマホの通知音が鳴るたびに100倍になったら？",
+  "test": null,
+  "series": "whatif",
+  "format": "whatif3d",
+  "vars": {
+   "concept": "whatif",
+   "format": "whatif3d_v1",
+   "voice": "voicevox",
+   "visual": "3d_plates"
+  },
+  "hypothesis": "E015",
+  "hypotheses": null,
+  "duration": 52.860136054421766
  }
 ]
