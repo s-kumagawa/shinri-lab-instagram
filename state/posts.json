@@ -2175,7 +2175,8 @@
    "concept": "whatif",
    "format": "whatif3d_v1",
    "voice": "voicevox",
-   "visual": "3d_plates"
+   "visual": "3d_plates",
+   "ask": "open"
   },
   "hypothesis": "E015",
   "hypotheses": null,
@@ -2229,7 +2230,8 @@
    "concept": "whatif",
    "format": "whatif3d_v1",
    "voice": "voicevox",
-   "visual": "3d_plates"
+   "visual": "3d_plates",
+   "ask": "open"
   },
   "hypothesis": "E015",
   "hypotheses": null,
@@ -2283,7 +2285,8 @@
    "concept": "whatif",
    "format": "whatif3d_v1",
    "voice": "voicevox",
-   "visual": "3d_plates"
+   "visual": "3d_plates",
+   "ask": "open"
   },
   "hypothesis": "E015",
   "hypotheses": null,
@@ -2321,7 +2324,8 @@
    "concept": "whatif",
    "format": "whatif3d_v1",
    "voice": "voicevox",
-   "visual": "3d_plates"
+   "visual": "3d_plates",
+   "ask": "open"
   },
   "hypothesis": "E015",
   "hypotheses": null,
@@ -2359,7 +2363,8 @@
    "concept": "whatif",
    "format": "whatif3d_v1",
    "voice": "voicevox",
-   "visual": "3d_plates"
+   "visual": "3d_plates",
+   "ask": "open"
   },
   "hypothesis": "E015",
   "hypotheses": null,
