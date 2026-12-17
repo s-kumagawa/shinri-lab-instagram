@@ -1,4 +1,5 @@
-"""しんりラボ 共通デザイン部品"""
+"""もしもラボ（旧しんりラボ）共通デザイン部品"""
+import json, os
 from PIL import Image, ImageDraw, ImageFont
 
 FB = '/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc'
@@ -11,8 +12,9 @@ GRAY = (107, 114, 128)
 WHITE = (255, 255, 255)
 SOFT = (234, 226, 214)
 
-HANDLE = '@shinri.lab.jp'
-BRAND = 'しんりラボ'
+_CFG = json.load(open(os.path.join(os.path.dirname(__file__), '..', 'config.json')))
+HANDLE = _CFG.get('handle_in_images', '@shinri.lab.jp')  # ユーザーネーム変更時は config.json だけ直す
+BRAND = _CFG.get('brand', 'しんりラボ')
 
 def font(size, bold=True):
     return ImageFont.truetype(FB if bold else FR, size, index=0)
