@@ -255,6 +255,19 @@ def earth(b, v):
     b.camera((0, -38, 6), (0, 0, 2), 50)
 
 
+def phone(b, base, h, rz=0.0, tilt=0.0):
+    """立てたスマホ（高さ h、画面は -y 向き）。base＝底の中心。画面に吹き出し2つ。"""
+    x, y, z = base; w, d = h * 0.485, h * 0.06
+    rot = (tilt, 0, rz); cz = z + h / 2
+    def at(dx, dy, dz):  # 本体中心からのずれを回転させて置く（rz のみ考慮、tilt は小さい前提）
+        c, s_ = math.cos(rz), math.sin(rz)
+        return (x + dx * c - dy * s_, y + dx * s_ + dy * c, cz + dz)
+    b.box((x, y, cz), (w / 2, d / 2, h / 2), (0.12, 0.13, 0.17), rot=rot, bevel=h * 0.04, rough=0.3)
+    b.box(at(0, -d / 2 - h * 0.004, 0), (w * 0.44, h * 0.003, h * 0.46), (0.55, 0.75, 1.0), rot=rot, emit=1.6)
+    b.box(at(-w * 0.12, -d / 2 - h * 0.01, h * 0.22), (w * 0.26, h * 0.004, h * 0.05), (1, 1, 1), rot=rot, emit=2.0)
+    b.box(at(w * 0.12, -d / 2 - h * 0.01, h * 0.08), (w * 0.24, h * 0.004, h * 0.05), (0.55, 0.95, 0.6), rot=rot, emit=1.6)
+
+
 SCENES = {'bedroom': bedroom, 'house': house, 'city': city, 'nature': nature, 'earth': earth}
 _b = None
 
@@ -263,5 +276,7 @@ def render(spec, path):
     global _b
     _b = _b or B()
     SCENES[spec['scene']](_b, spec)
+    if spec.get('phone'):  # {"at": [x, y, z], "h": 高さ, "rz": 向き(度)}：大きくなっていくスマホ
+        ph = spec['phone']; phone(_b, tuple(ph['at']), float(ph['h']), math.radians(ph.get('rz', 0)))
     _b.render(path)
     return path
