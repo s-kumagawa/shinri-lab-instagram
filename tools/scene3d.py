@@ -262,10 +262,12 @@ def phone(b, base, h, rz=0.0, tilt=0.0):
     def at(dx, dy, dz):  # 本体中心からのずれを回転させて置く（rz のみ考慮、tilt は小さい前提）
         c, s_ = math.cos(rz), math.sin(rz)
         return (x + dx * c - dy * s_, y + dx * s_ + dy * c, cz + dz)
-    b.box((x, y, cz), (w / 2, d / 2, h / 2), (0.12, 0.13, 0.17), rot=rot, bevel=h * 0.04, rough=0.3)
-    b.box(at(0, -d / 2 - h * 0.004, 0), (w * 0.44, h * 0.003, h * 0.46), (0.55, 0.75, 1.0), rot=rot, emit=1.6)
-    b.box(at(-w * 0.12, -d / 2 - h * 0.01, h * 0.22), (w * 0.26, h * 0.004, h * 0.05), (1, 1, 1), rot=rot, emit=2.0)
-    b.box(at(w * 0.12, -d / 2 - h * 0.01, h * 0.08), (w * 0.24, h * 0.004, h * 0.05), (0.55, 0.95, 0.6), rot=rot, emit=1.6)
+    b.box((x, y, cz), (w / 2, d / 2, h / 2), (0.03, 0.03, 0.05), rot=rot, bevel=h * 0.04, rough=0.25)   # 黒い本体
+    b.box(at(0, -d / 2 - h * 0.004, 0), (w * 0.43, h * 0.003, h * 0.45), (0.1, 0.22, 0.6), rot=rot, emit=0.5)  # 画面（濃い青で白飛びさせない）
+    b.box(at(0, -d / 2 - h * 0.008, h * 0.42), (w * 0.12, h * 0.003, h * 0.012), (0.02, 0.02, 0.03), rot=rot)  # 上の切り欠き
+    b.box(at(-w * 0.1, -d / 2 - h * 0.01, h * 0.22), (w * 0.24, h * 0.004, h * 0.045), (0.95, 0.95, 0.95), rot=rot, emit=0.35)
+    b.box(at(w * 0.1, -d / 2 - h * 0.01, h * 0.06), (w * 0.22, h * 0.004, h * 0.045), (0.35, 0.85, 0.45), rot=rot, emit=0.35)
+    b.box(at(-w * 0.08, -d / 2 - h * 0.01, -h * 0.1), (w * 0.26, h * 0.004, h * 0.045), (0.95, 0.95, 0.95), rot=rot, emit=0.35)
 
 
 SCENES = {'bedroom': bedroom, 'house': house, 'city': city, 'nature': nature, 'earth': earth}
