@@ -2418,5 +2418,30 @@
    "reposts": 0
   },
   "follower_delta_d1": 0
+ },
+ {
+  "media_id": "17921704941542950",
+  "permalink": "https://www.instagram.com/reel/DhDAcWiOprG/",
+  "timestamp": "2026-12-17T10:53:18+0000",
+  "type": "reel",
+  "slug": "2026-12-17_whatif3d-water",
+  "topic": "雑学",
+  "hook": "もしも、ペットボトルの水が飲むたびに2倍に増えたら？",
+  "test": null,
+  "series": "whatif",
+  "format": "whatif3d",
+  "vars": {
+   "concept": "whatif",
+   "format": "whatif3d_v1",
+   "voice": "voicevox",
+   "visual": "3d_plates",
+   "ask": "choice"
+  },
+  "hypothesis": "E015",
+  "hypotheses": [
+   "E015",
+   "E016"
+  ],
+  "duration": 51.90342403628118
  }
 ]
