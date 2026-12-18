@@ -34,6 +34,30 @@ def plate(r):
     return Image.open(path).convert('RGB').resize((W, H), Image.LANCZOS)
 
 
+def plate_anim(r, dur):
+    """3Dのアニメカット（r に "anim" があるとき）。12fps の連番をキャッシュして、ファイルのリストを返す"""
+    key = hashlib.md5((json.dumps(r, sort_keys=True) + f'|{dur:.1f}').encode()).hexdigest()[:12]
+    d = f'{CACHE}/anim_{key}'
+    if not os.path.exists(f'{d}/done'):
+        import scene3d
+        files = scene3d.render_anim(r, round(dur, 1), d)
+        open(f'{d}/done', 'w').write(str(len(files)))
+    n = int(open(f'{d}/done').read())
+    return [f'{d}/f{i:03d}.png' for i in range(n)]
+
+
+_FR = {}
+
+
+def frame_of(pl, lt, d_):
+    """静止画ならそのまま、連番なら経過時間に合う1枚（同じ絵は使い回す）"""
+    if not isinstance(pl, list): return pl
+    p = pl[min(len(pl) - 1, int(lt / d_ * len(pl)))]
+    if p not in _FR:
+        _FR.clear(); _FR[p] = Image.open(p).convert('RGB').resize((W, H), Image.LANCZOS)
+    return _FR[p]
+
+
 _VIG = None
 
 
@@ -197,7 +221,7 @@ def whatif3d_reel(c, out, tmp):
         sh['dur'] = d_; times.append((t0, d_)); t0 += d_
     T_END = t0; END = 4.2; DUR = T_END + END
     TITLE_T = c.get('title_secs') or (times[0][1] + 0.2)
-    plates = [plate(sh['r']) for sh in shots]
+    plates = [plate_anim(sh['r'], times[i][1]) if sh['r'].get('anim') else plate(sh['r']) for i, sh in enumerate(shots)]
     nfr = int(DUR * FPS)
     for fi in range(nfr):
         t = fi / FPS
@@ -206,7 +230,7 @@ def whatif3d_reel(c, out, tmp):
             z0, z1 = sh.get('zoom', [1.0, 1.08]); (px0, py0), (px1, py1) = sh.get('pan', [[0.5, 0.5], [0.5, 0.5]])
             k = ease(lt / d_)
             hit = max(0.0, 1 - lt / 0.7)
-            im = camera(plates[i], z0 + (z1 - z0) * k + 0.05 * hit * hit * (1 if sh.get('shake') else 0), px0 + (px1 - px0) * k, py0 + (py1 - py0) * k,
+            im = camera(frame_of(plates[i], lt, d_), z0 + (z1 - z0) * k + 0.05 * hit * hit * (1 if sh.get('shake') else 0), px0 + (px1 - px0) * k, py0 + (py1 - py0) * k,
                         sh.get('shake', 0) * hit, t)
             im = grade(im).convert('RGBA'); d = ImageDraw.Draw(im, 'RGBA')
             if sh.get('ring'): rings(d, sh['ring'][0] * W, sh['ring'][1] * H, lt, sh.get('power', 2))

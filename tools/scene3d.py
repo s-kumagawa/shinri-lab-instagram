@@ -25,11 +25,19 @@ def _bpy():
 # ---------------- 基本 ----------------
 class B:
     def __init__(self):
-        self.bpy = _bpy(); self.mats = {}
+        self.bpy = _bpy(); self.mats = {}; self.parent = None; self.tags = {}
+
+    def group(self, name, loc=(0, 0, 0)):
+        """ここから end() までに作る物を、名前つきの親（空オブジェクト）にまとめる＝アニメで動かせる"""
+        self.bpy.ops.object.empty_add(location=loc); e = self.bpy.context.object; e.name = name
+        self.tags[name] = e; self.parent = e; return e
+
+    def end(self):
+        self.parent = None
 
     def reset(self, sky=(0.75, 0.83, 0.95), sky_strength=0.9):
         bpy = self.bpy
-        bpy.ops.wm.read_factory_settings(use_empty=True); self.mats = {}
+        bpy.ops.wm.read_factory_settings(use_empty=True); self.mats = {}; self.parent = None; self.tags = {}
         sc = bpy.context.scene
         sc.render.engine = 'CYCLES'; sc.cycles.device = 'CPU'; sc.cycles.samples = SAMPLES
         sc.cycles.use_denoising = True; sc.cycles.max_bounces = 4
@@ -51,7 +59,10 @@ class B:
         self.mats[key] = m; return m
 
     def _fin(self, o, col, emit=0.0, rough=0.75, smooth=False):
-        o.data.materials.append(self.mat(col, emit, rough))
+        if self.parent is not None:
+            self.bpy.context.view_layer.update()
+            o.parent = self.parent; o.matrix_parent_inverse = self.parent.matrix_world.inverted()
+        o.data.materials.append(col if not isinstance(col, tuple) and not isinstance(col, list) else self.mat(col, emit, rough))
         if smooth: self.bpy.ops.object.shade_smooth()
         return o
 
@@ -92,7 +103,7 @@ class B:
         bpy = self.bpy; bpy.ops.object.camera_add(location=loc); cam = bpy.context.object; cam.data.lens = lens
         bpy.ops.object.empty_add(location=target); t = bpy.context.object
         c = cam.constraints.new('TRACK_TO'); c.target = t; c.track_axis = 'TRACK_NEGATIVE_Z'; c.up_axis = 'UP_Y'
-        self.sc.camera = cam
+        self.sc.camera = cam; self.cam = cam; self.cam_t = t
 
     def render(self, path):
         self.sc.render.filepath = path
@@ -270,7 +281,153 @@ def phone(b, base, h, rz=0.0, tilt=0.0):
     b.box(at(-w * 0.08, -d / 2 - h * 0.01, -h * 0.1), (w * 0.26, h * 0.004, h * 0.045), (0.95, 0.95, 0.95), rot=rot, emit=0.35)
 
 
-SCENES = {'bedroom': bedroom, 'house': house, 'city': city, 'nature': nature, 'earth': earth}
+# ---------------- 材質（ガラス・木目） ----------------
+def glass_mat(b, col=(0.85, 0.95, 1.0)):
+    m = b.bpy.data.materials.new('glass'); m.use_nodes = True; p = m.node_tree.nodes['Principled BSDF']
+    p.inputs['Base Color'].default_value = (*col, 1); p.inputs['Roughness'].default_value = 0.02
+    p.inputs['Transmission Weight'].default_value = 1.0; p.inputs['IOR'].default_value = 1.33
+    return m
+
+
+def wood_mat(b, col=(0.62, 0.42, 0.26), bands=40):
+    m = b.bpy.data.materials.new('wood'); m.use_nodes = True; nt = m.node_tree; p = nt.nodes['Principled BSDF']
+    wv = nt.nodes.new('ShaderNodeTexWave'); wv.inputs['Scale'].default_value = bands; wv.inputs['Distortion'].default_value = 6
+    wv.inputs['Detail'].default_value = 3
+    ramp = nt.nodes.new('ShaderNodeValToRGB')
+    ramp.color_ramp.elements[0].color = (col[0] * 0.75, col[1] * 0.72, col[2] * 0.7, 1); ramp.color_ramp.elements[1].color = (*col, 1)
+    nt.links.new(wv.outputs['Fac'], ramp.inputs['Fac']); nt.links.new(ramp.outputs['Color'], p.inputs['Base Color'])
+    p.inputs['Roughness'].default_value = 0.45
+    return m
+
+
+# ---------------- 生き物 ----------------
+def ant(b, loc, rz=0.0, s=1.0, carry=False):
+    """ローポリのアリ（体長 約1.6*s）。+y が前。group で包めば動かせる。"""
+    x0, y0, z0 = loc; c, sn = math.cos(rz), math.sin(rz); col = (0.13, 0.07, 0.05)
+    def P(x, y, z):
+        x, y, z = x * s, y * s, z * s
+        return (x0 + x * c - y * sn, y0 + x * sn + y * c, z0 + z)
+    m = b.mat(col, rough=0.25)
+    b.ball(P(0, 0.62, 0.42), 0.2 * s, m, scale=(1, 1.1, 0.95))            # 頭
+    b.ball(P(0, 0.2, 0.4), 0.17 * s, m, scale=(0.9, 1.5, 0.9))            # 胸
+    b.ball(P(0, -0.45, 0.48), 0.33 * s, m, scale=(0.95, 1.35, 0.9))       # おなか
+    for sx in (-1, 1):
+        for fy in (0.32, 0.18, 0.04):
+            knee = P(sx * 0.38, fy + 0.05, 0.55); foot = P(sx * 0.62, fy + (fy - 0.18) * 1.6, 0.0)
+            b.limb(P(sx * 0.08, fy, 0.38), knee, 0.035 * s, col); b.limb(knee, foot, 0.03 * s, col)
+        b.limb(P(sx * 0.08, 0.76, 0.55), P(sx * 0.2, 0.95, 0.8), 0.025 * s, col); b.limb(P(sx * 0.2, 0.95, 0.8), P(sx * 0.32, 1.18, 0.62), 0.022 * s, col)
+    if carry:
+        b.ball(P(0, 1.05, 0.55), 0.32 * s, (0.86, 0.66, 0.38), scale=(1.1, 0.9, 0.8))   # くわえたクッキーのかけら
+
+
+# ---------------- 場面：キッチン（ふつうの大きさ） ----------------
+def kitchen(b, v):
+    b.reset(sky=(0.95, 0.9, 0.82), sky_strength=0.6)
+    b.box((0, 0, -0.02), (4, 4, 0.02), wood_mat(b, (0.7, 0.52, 0.34), 120))      # 床
+    b.box((0, 2.2, 1.5), (4, 0.03, 1.5), (0.93, 0.9, 0.84))                         # 壁
+    b.box((-1.6, 2.15, 1.6), (0.6, 0.02, 0.5), (1.0, 0.92, 0.75), emit=2.5)        # 窓
+    b.box((-0.6, 1.95, 0.45), (1.2, 0.25, 0.45), (0.85, 0.86, 0.88), bevel=0.02)  # 流し台
+    tw = wood_mat(b, (0.6, 0.4, 0.24), 30)
+    b.box((0.2, 0.5, 0.72), (0.7, 0.45, 0.025), tw, bevel=0.01)                     # テーブル
+    for lx in (-0.42, 0.82):
+        for ly in (0.12, 0.88): b.box((lx, ly, 0.36), (0.03, 0.03, 0.36), tw)
+    b.cyl((0.0, 0.6, 0.795), 0.045, 0.1, (0.97, 0.97, 0.98))                       # コップ
+    b.cyl((0.35, 0.45, 0.748), 0.1, 0.006, (0.98, 0.98, 1.0), verts=40)           # お皿
+    b.cyl((0.35, 0.45, 0.757), 0.03, 0.01, (0.82, 0.6, 0.34), verts=24)           # クッキー
+    sc = v.get('mina_s', 1.0)
+    b.group('mina', (1.25, 0.1, 0.0)); person(b, (1.25, 0.1, 0.0), MINT, v.get('pose', 'stand'), rz=math.radians(215), s=1.0); b.end()
+    b.tags['mina'].scale = (sc, sc, sc)
+    b.point((0.4, 0.2, 2.4), 150, (1, 0.93, 0.82), 0.8); b.sun((0.9, 0.2, 2.2), 2.0, (1, 0.88, 0.72))
+    cams = {'wide': ((3.4, -3.6, 1.7), (0.6, 0.3, 0.8), 30), 'feet': ((1.6, -0.45, 0.12), (1.25, 0.1, 0.05), 50)}
+    b.camera(*cams[v.get('cam', 'wide')])
+
+
+# ---------------- 場面：テーブルの上（アリの大きさから見た世界、1cm＝3.2） ----------------
+def tabletop(b, v):
+    night = v.get('night')
+    b.reset(sky=(0.3, 0.36, 0.6) if night else (0.95, 0.9, 0.82), sky_strength=0.3 if night else 0.55)
+    tw = wood_mat(b, (0.62, 0.42, 0.26), 70)
+    b.box((0, 20, -5), (80, 60, 5), tw)                                             # 天板（上面 z=0、手前のふち y=-40）
+    b.box((0, 20, -230), (400, 400, 2), wood_mat(b, (0.68, 0.5, 0.33), 200))       # 床（70cm 下）
+    b.box((0, 260, 0), (400, 2, 300), (0.93, 0.9, 0.84))                            # 奥の壁
+    ck = (0.84, 0.62, 0.36)
+    b.cyl((10, 16, 1.6), 9.6, 3.2, ck, verts=64)                                    # クッキー（直径6cm）
+    rnd = random.Random(3)
+    for _ in range(9):
+        a = rnd.uniform(0, 6.28); r = rnd.uniform(1, 7.5)
+        b.ball((10 + r * math.cos(a), 16 + r * math.sin(a), 3.2), rnd.uniform(0.7, 1.2), (0.28, 0.16, 0.1), scale=(1, 1, 0.5))
+    for _ in range(10):  # かけら
+        x, y = rnd.uniform(-7, 4), rnd.uniform(-2, 5)
+        if abs(x) < 1.6 and abs(y) < 1.6: x += 3.2  # 人物の足元はあける
+        b.box((x, y, 0.3), (rnd.uniform(0.2, 0.6),) * 2 + (0.3,), ck, rot=(0, 0, rnd.uniform(0, 3)), bevel=0.08)
+    b.cyl((-26, 52, 15), 13, 30, glass_mat(b, (0.92, 0.97, 1.0)), verts=64)           # コップ（直径8cm）
+    b.cyl((-26, 52, 8), 12.6, 15, (0.55, 0.78, 0.95), verts=64)                      # コップの水
+    if v.get('crumb_up'):
+        b.group('crumb', (0, 0, 2.3)); b.box((0, 0.05, 2.4), (0.9, 0.7, 0.55), ck, rot=(0.2, 0.1, 0.4), bevel=0.15); b.end()
+    if v.get('mina', 'stand'):
+        mx, my = v.get('mina_at', [0, 0])
+        b.group('mina', (mx, my, 0)); person(b, (mx, my, 0), MINT, v.get('mina', 'stand'), rz=math.radians(v.get('mina_rz', 200))); b.end()
+    if v.get('drop'):
+        dx, dy, dz = v['drop']
+        b.group('drop', (dx, dy, dz)); o = b.ball((dx, dy, dz), 1.1, glass_mat(b), scale=(1, 1, 0.82)); b.end()
+    if v.get('ant'):
+        ax, ay = v['ant'][:2]; arz = v['ant'][2] if len(v['ant']) > 2 else 90
+        b.group('ant', (ax, ay, 0)); ant(b, (ax, ay, 0), math.radians(arz), 1.0, carry=v.get('ant_carry', False)); b.end()
+    if night:
+        b.point((-20, -15, 30), 14000, (0.65, 0.75, 1.0), 6); b.sun((0.9, 0.3, 2.5), 0.4, (0.6, 0.7, 1.0))
+    else:
+        b.point((10, -20, 60), 9000, (1, 0.92, 0.8), 8); b.sun((0.85, 0.25, 2.4), 2.2, (1, 0.88, 0.72))
+    cams = {'low': ((3.5, -7.5, 1.6), (0, 2, 1.1), 28), 'hero': ((2.2, -4.2, 0.4), (0, 0, 1.4), 24),
+            'high': ((6, -14, 9), (2, 6, 0), 30), 'edge': ((2, -52, 6), (0, -38, -4), 30),
+            'side': ((14, -70, -10), (0, -41, -10), 32), 'ant': ((-4, -8, 1.4), (1, 1, 0.8), 26)}
+    b.camera(*cams[v.get('cam', 'low')])
+
+
+# ---------------- アニメーション（見せ場のカットを連番で描く） ----------------
+def _lerp(a, b_, k):
+    if isinstance(a, (list, tuple)): return [x + (y - x) * k for x, y in zip(a, b_)]
+    return a + (b_ - a) * k
+
+
+def _ease(k, kind):
+    if kind == 'in': return k * k
+    if kind == 'out': return 1 - (1 - k) ** 2
+    if kind == 'linear': return k
+    return k * k * (3 - 2 * k)
+
+
+def render_anim(spec, dur, outdir, fps=12, res=(540, 960), samples=8):
+    """spec['anim'] = {"ease": "inout", "cam": {"loc": [a, b], "target": [a, b], "lens": [a, b]},
+                        "objs": {"mina": {"loc": [a, b], "scale": [a, b], "rz": [a, b], "rx": [a, b], "hop": 高さ, "ease": "in"}}}
+    場面を1回だけ組み、オブジェクトとカメラを動かしながら連番 PNG を描く。戻り値はファイルのリスト。"""
+    global _b
+    _b = _b or B(); b = _b
+    SCENES[spec['scene']](b, spec)
+    if spec.get('phone'):
+        ph = spec['phone']; phone(b, tuple(ph['at']), float(ph['h']), math.radians(ph.get('rz', 0)))
+    sc = b.sc; sc.render.resolution_x, sc.render.resolution_y = res; sc.cycles.samples = samples
+    an = spec.get('anim', {}); ek = an.get('ease', 'inout'); n = max(2, int(round(dur * fps)))
+    os.makedirs(outdir, exist_ok=True); files = []
+    for f in range(n):
+        k0 = f / (n - 1); k = _ease(k0, ek)
+        cm = an.get('cam', {})
+        if 'loc' in cm: b.cam.location = _lerp(*cm['loc'], k)
+        if 'target' in cm: b.cam_t.location = _lerp(*cm['target'], k)
+        if 'lens' in cm: b.cam.data.lens = _lerp(*cm['lens'], k)
+        for name, o in an.get('objs', {}).items():
+            e = b.tags.get(name)
+            if e is None: continue
+            kk = _ease(k0, o.get('ease', ek))
+            if 'loc' in o: e.location = _lerp(*o['loc'], kk)
+            if 'scale' in o: sv = _lerp(*o['scale'], kk); e.scale = (sv, sv, sv)
+            if 'rz' in o: e.rotation_euler[2] = math.radians(_lerp(*o['rz'], kk))
+            if 'rx' in o: e.rotation_euler[0] = math.radians(_lerp(*o['rx'], kk))
+            if o.get('hop'): e.location[2] += abs(math.sin(k0 * math.pi * o.get('hops', 3))) * o['hop']
+        path = os.path.join(outdir, f'f{f:03d}.png'); b.render(path); files.append(path)
+    return files
+
+
+SCENES = {'kitchen': kitchen, 'tabletop': tabletop, 'bedroom': bedroom, 'house': house, 'city': city, 'nature': nature, 'earth': earth}
 _b = None
 
 
