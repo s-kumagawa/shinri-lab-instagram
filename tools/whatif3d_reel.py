@@ -26,7 +26,8 @@ CACHE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 def plate(r):
     """3Dの場面を描く（同じ指定ならキャッシュを使う）"""
     os.makedirs(CACHE, exist_ok=True)
-    key = hashlib.md5(json.dumps(r, sort_keys=True).encode()).hexdigest()[:12]
+    import scene3d
+    key = hashlib.md5((json.dumps(r, sort_keys=True) + (f'|v{scene3d.VERSION}' if scene3d.VERSION > 1 else '')).encode()).hexdigest()[:12]
     path = f'{CACHE}/{key}.png'
     if not os.path.exists(path):
         import scene3d
@@ -36,7 +37,8 @@ def plate(r):
 
 def plate_anim(r, dur):
     """3Dのアニメカット（r に "anim" があるとき）。12fps の連番をキャッシュして、ファイルのリストを返す"""
-    key = hashlib.md5((json.dumps(r, sort_keys=True) + f'|{dur:.1f}').encode()).hexdigest()[:12]
+    import scene3d
+    key = hashlib.md5((json.dumps(r, sort_keys=True) + f'|{dur:.1f}|v{scene3d.VERSION}').encode()).hexdigest()[:12]
     d = f'{CACHE}/anim_{key}'
     if not os.path.exists(f'{d}/done'):
         import scene3d

@@ -9,6 +9,7 @@ scene: bedroom / house / street / city / nature / earth
 import os, math, random, subprocess, sys
 
 RES = (720, 1280)
+VERSION = 2  # 見た目を変えたら上げる（キャッシュの作り直し）
 SAMPLES = 12
 MINT = (0.35, 0.75, 0.66); YELLOW = (0.95, 0.70, 0.17); BLUE = (0.36, 0.50, 0.84); GRAY = (0.70, 0.71, 0.76)
 
@@ -291,7 +292,7 @@ def glass_mat(b, col=(0.85, 0.95, 1.0)):
 
 def wood_mat(b, col=(0.62, 0.42, 0.26), bands=40):
     m = b.bpy.data.materials.new('wood'); m.use_nodes = True; nt = m.node_tree; p = nt.nodes['Principled BSDF']
-    wv = nt.nodes.new('ShaderNodeTexWave'); wv.inputs['Scale'].default_value = bands; wv.inputs['Distortion'].default_value = 6
+    wv = nt.nodes.new('ShaderNodeTexWave'); wv.inputs['Scale'].default_value = bands; wv.inputs['Distortion'].default_value = 1.2; wv.inputs['Detail Scale'].default_value = 0.6
     wv.inputs['Detail'].default_value = 3
     ramp = nt.nodes.new('ShaderNodeValToRGB')
     ramp.color_ramp.elements[0].color = (col[0] * 0.75, col[1] * 0.72, col[2] * 0.7, 1); ramp.color_ramp.elements[1].color = (*col, 1)
@@ -335,10 +336,10 @@ def kitchen(b, v):
     b.cyl((0.35, 0.45, 0.748), 0.1, 0.006, (0.98, 0.98, 1.0), verts=40)           # お皿
     b.cyl((0.35, 0.45, 0.757), 0.03, 0.01, (0.82, 0.6, 0.34), verts=24)           # クッキー
     sc = v.get('mina_s', 1.0)
-    b.group('mina', (1.25, 0.1, 0.0)); person(b, (1.25, 0.1, 0.0), MINT, v.get('pose', 'stand'), rz=math.radians(215), s=1.0); b.end()
+    b.group('mina', (1.25, 0.1, 0.0)); person(b, (1.25, 0.1, 0.0), MINT, v.get('pose', 'stand'), rz=math.radians(155), s=1.0); b.end()
     b.tags['mina'].scale = (sc, sc, sc)
     b.point((0.4, 0.2, 2.4), 150, (1, 0.93, 0.82), 0.8); b.sun((0.9, 0.2, 2.2), 2.0, (1, 0.88, 0.72))
-    cams = {'wide': ((3.4, -3.6, 1.7), (0.6, 0.3, 0.8), 30), 'feet': ((1.6, -0.45, 0.12), (1.25, 0.1, 0.05), 50)}
+    cams = {'wide': ((-0.9, -3.9, 1.6), (0.7, 0.3, 0.8), 30), 'feet': ((1.6, -0.45, 0.12), (1.25, 0.1, 0.05), 50)}
     b.camera(*cams[v.get('cam', 'wide')])
 
 
@@ -423,7 +424,9 @@ def render_anim(spec, dur, outdir, fps=12, res=(540, 960), samples=8):
             if 'rz' in o: e.rotation_euler[2] = math.radians(_lerp(*o['rz'], kk))
             if 'rx' in o: e.rotation_euler[0] = math.radians(_lerp(*o['rx'], kk))
             if o.get('hop'): e.location[2] += abs(math.sin(k0 * math.pi * o.get('hops', 3))) * o['hop']
-        path = os.path.join(outdir, f'f{f:03d}.png'); b.render(path); files.append(path)
+        path = os.path.join(outdir, f'f{f:03d}.png')
+        if not os.path.exists(path): b.render(path)  # 途中で止まっても、描けたコマから再開できる
+        files.append(path)
     return files
 
 
