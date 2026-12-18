@@ -367,6 +367,8 @@ def tabletop(b, v):
         b.group('crumb', (0, 0, 2.3)); b.box((0, 0.05, 2.4), (0.9, 0.7, 0.55), ck, rot=(0.2, 0.1, 0.4), bevel=0.15); b.end()
     if v.get('mina', 'stand'):
         mx, my = v.get('mina_at', [0, 0])
+        if v['mina'] == 'sit':  # クッキーのかけらに腰かける
+            b.box((mx, my - 0.15, 0.25), (0.45, 0.4, 0.25), ck, rot=(0, 0, 0.2), bevel=0.06)
         b.group('mina', (mx, my, 0)); person(b, (mx, my, 0), MINT, v.get('mina', 'stand'), rz=math.radians(v.get('mina_rz', 200))); b.end()
     if v.get('drop'):
         dx, dy, dz = v['drop']
@@ -409,6 +411,7 @@ def render_anim(spec, dur, outdir, fps=12, res=(540, 960), samples=8):
     sc = b.sc; sc.render.resolution_x, sc.render.resolution_y = res; sc.cycles.samples = samples
     an = spec.get('anim', {}); ek = an.get('ease', 'inout'); n = max(2, int(round(dur * fps)))
     os.makedirs(outdir, exist_ok=True); files = []
+    base = {name: tuple(e.location) for name, e in b.tags.items()}  # 動かす前の位置（hop の基準）
     for f in range(n):
         k0 = f / (n - 1); k = _ease(k0, ek)
         cm = an.get('cam', {})
@@ -419,7 +422,7 @@ def render_anim(spec, dur, outdir, fps=12, res=(540, 960), samples=8):
             e = b.tags.get(name)
             if e is None: continue
             kk = _ease(k0, o.get('ease', ek))
-            if 'loc' in o: e.location = _lerp(*o['loc'], kk)
+            e.location = _lerp(*o['loc'], kk) if 'loc' in o else base[name]
             if 'scale' in o: sv = _lerp(*o['scale'], kk); e.scale = (sv, sv, sv)
             if 'rz' in o: e.rotation_euler[2] = math.radians(_lerp(*o['rz'], kk))
             if 'rx' in o: e.rotation_euler[0] = math.radians(_lerp(*o['rx'], kk))

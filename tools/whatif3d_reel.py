@@ -256,7 +256,7 @@ def whatif3d_reel(c, out, tmp):
             if lt > 0.8:
                 k = back(min(1, (lt - 0.8) / 0.3))
                 for j, ln in enumerate(endc.get('ask', '').split('\n')):
-                    d.text((W / 2, 1150 + j * 100), ln, font=font(int(72 * (0.7 + 0.3 * k))), fill=YEL if j == 0 else WHITE, anchor='mm')
+                    d.text((W / 2, 1150 + j * 100), ln, font=font(int(fitf(d, ln, 72, W - 80) * (0.7 + 0.3 * k))), fill=YEL if j == 0 else WHITE, anchor='mm')
                 d.rounded_rectangle((W / 2 - 250, 1380, W / 2 + 250, 1460), radius=40, fill=YEL)
                 d.text((W / 2, 1420), HANDLE, font=font(46), fill=INK, anchor='mm')
             feet = ['出典：' + c.get('ref', '')] + (['音声：' + '／'.join('VOICEVOX:' + x for x in c['_credits'])] if c['_credits'] else [])
