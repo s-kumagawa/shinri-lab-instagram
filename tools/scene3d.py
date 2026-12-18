@@ -139,9 +139,10 @@ def person(b, loc, col, pose='stand', rz=0.0, s=1.0):
         b.limb(P(-0.09, 0, 0.8), P(-0.11, 0, 0.05), 0.075, col); b.limb(P(0.09, 0, 0.8), P(0.11, 0, 0.05), 0.075, col)
     arms = {'stand': ((-0.36, 0.05, 0.72), (0.36, 0.05, 0.72)), 'walk': ((-0.3, -0.2, 0.78), (0.3, 0.22, 0.78)),
             'cheer': ((-0.45, 0.05, 1.95), (0.45, 0.05, 1.95)), 'ears': ((-0.2, 0.05, 1.62), (0.2, 0.05, 1.62)),
-            'stretch': ((-0.3, 0.0, 2.05), (0.3, 0.0, 2.05))}[pose]
+            'stretch': ((-0.3, 0.0, 2.05), (0.3, 0.0, 2.05)), 'show': ((-0.36, 0.05, 0.72), (0.22, 0.48, 1.12))}[pose]
     for side, hand in zip((-1, 1), arms):
-        sh = P(side * 0.2, 0, 1.25); el = P(side * 0.3, 0.05, 1.0 if pose in ('stand', 'walk') else 1.45)
+        sh = P(side * 0.2, 0, 1.25); el = P(side * 0.3, 0.05, 1.0 if pose in ('stand', 'walk', 'show') else 1.45)
+        if pose == 'show' and side == 1: el = P(0.3, 0.22, 1.02)  # 右手を前に出して、手のひらの物を見せる
         b.limb(sh, el, 0.06, col); b.limb(el, P(*hand), 0.055, col)
 
 
@@ -433,7 +434,53 @@ def render_anim(spec, dur, outdir, fps=12, res=(540, 960), samples=8):
     return files
 
 
-SCENES = {'kitchen': kitchen, 'tabletop': tabletop, 'bedroom': bedroom, 'house': house, 'city': city, 'nature': nature, 'earth': earth}
+# ---------------- 場面：学校のグラウンド（実寸 m。ミニチュアの宇宙を置く） ----------------
+def _cam(b, v, cams, default):
+    c = v.get('cam', default)
+    if isinstance(c, list): b.camera(tuple(c[0]), tuple(c[1]), c[2] if len(c) > 2 else 35)  # [位置, 注視点, レンズ] を直接指定
+    else: b.camera(*cams[c])
+
+
+def field(b, v):
+    b.reset(sky=(0.32, 0.58, 1.0), sky_strength=0.55)
+    b.box((0, 0, -0.05), (3000, 3000, 0.05), (0.22, 0.42, 0.18))                                  # 芝生
+    o = b.cyl((0, 90, 0.01), 75, 0.02, (0.72, 0.45, 0.32), verts=96); o.scale[1] = 0.62       # トラック
+    o = b.cyl((0, 90, 0.02), 63, 0.02, (0.36, 0.56, 0.3), verts=96); o.scale[1] = 0.55
+    for i in range(5): b.box((-40 + i * 2.2, 43.5, 0.025), (0.05, 6, 0.01), (0.96, 0.96, 0.96))   # 白線
+    b.box((0, 210, 9), (60, 10, 9), (0.9, 0.88, 0.82))                                         # 校舎
+    for fx in range(-9, 10):
+        for fz in (4, 9, 14): b.box((fx * 6, 199.9, fz), (2, 0.1, 1.2), (0.45, 0.6, 0.8))
+    b.box((0, 199.8, 19.5), (5, 0.3, 2), (0.95, 0.95, 0.95)); b.cyl((0, 199.6, 19.5), 1.3, 0.2, (0.2, 0.2, 0.2), rot=(math.pi / 2, 0, 0))  # 時計
+    rnd = random.Random(7)
+    for _ in range(40):
+        x = rnd.choice([-1, 1]) * rnd.uniform(90, 160); y = rnd.uniform(-60, 230)
+        b.cyl((x, y, 2), 0.3, 4, (0.45, 0.32, 0.22), verts=8); b.ball((x, y, 6), rnd.uniform(2.5, 3.5), (0.25, 0.48, 0.25))
+    kinds = {'earth': (0.0075, (0.15, 0.4, 0.85), 0.9), 'moon': (0.002, (0.75, 0.75, 0.72), 0.6), 'sun': (0.82, (1.0, 0.55, 0.12), 3.5),
+             'jupiter': (0.082, (0.85, 0.7, 0.52), 0), 'neptune': (0.029, (0.3, 0.45, 0.95), 0)}
+    for it in v.get('objs', []):
+        k, x, y = it[0], it[1], it[2]; r, col, em = kinds[k]
+        z = it[3] if len(it) > 3 else (0.9 if r < 0.2 else r)
+        if r < 0.2:  # 小さい物は細い棒の台にのせる
+            b.cyl((x, y, (z - r) / 2), 0.004, z - r, (0.9, 0.9, 0.92), verts=8)
+        if v.get('flags'):  # 遠くからでも場所が分かる旗
+            b.cyl((x + 2, y, 5), 0.12, 10, (0.95, 0.95, 0.95), verts=8); b.box((x + 3.6, y, 9), (1.6, 0.05, 1.0), (0.95, 0.22, 0.18))
+        b.group(k, (x, y, z)); b.ball((x, y, z), r, col, emit=em); b.end()
+        if k == 'sun': b.point((x, y, z), 4000, (1, 0.7, 0.35), 1.0)
+    if v.get('mina'):
+        mx, my = v.get('mina_at', [0, 0]); rz = math.radians(v.get('mina_rz', 180))
+        b.group('mina', (mx, my, 0)); person(b, (mx, my, 0), MINT, v['mina'], rz=rz)
+        if v.get('hold'):  # 右手にビー玉の地球
+            R = lambda lx, ly: (mx + lx * math.cos(rz) - ly * math.sin(rz), my + lx * math.sin(rz) + ly * math.cos(rz))
+            hx, hy = R(0.22, 0.48); b.ball((hx, hy, 1.19), 0.0075, (0.15, 0.4, 0.85), emit=0.3)
+            cx, cy = R(0.1, 0.8); b.hand = ((cx, cy, 1.45), (hx, hy, 1.18))
+        b.end()
+    b.sun((0.9, 0.2, 2.3), 3.2, (1, 0.93, 0.8))
+    cams = {'wide': ((4, -9, 2.2), (0, 2, 1.0), 28), 'hand': (*getattr(b, 'hand', ((0.2, -0.5, 0.9), (0.36, 0.1, 0.79))), 50),
+            'sun': ((1.5, -6, 1.6), (0, 176, 1.2), 80), 'aerial': ((-30, -60, 45), (0, 70, 0), 30)}
+    _cam(b, v, cams, 'wide')
+
+
+SCENES = {'field': field, 'kitchen': kitchen, 'tabletop': tabletop, 'bedroom': bedroom, 'house': house, 'city': city, 'nature': nature, 'earth': earth}
 _b = None
 
 
