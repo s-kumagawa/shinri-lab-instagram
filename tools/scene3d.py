@@ -375,7 +375,7 @@ def tabletop(b, v):
         b.group('crumb', (0, 0, 2.3)); b.box((0, 0.05, 2.4), (0.9, 0.7, 0.55), ck, rot=(0.2, 0.1, 0.4), bevel=0.15); b.end()
     if v.get('mina', 'stand'):
         mx, my = v.get('mina_at', [0, 0])
-        if v['mina'] == 'sit':  # クッキーのかけらに腰かける
+        if v.get('mina', 'stand') == 'sit':  # クッキーのかけらに腰かける
             b.box((mx, my - 0.15, 0.25), (0.45, 0.4, 0.25), ck, rot=(0, 0, 0.2), bevel=0.06)
         b.group('mina', (mx, my, 0)); person(b, (mx, my, 0), MINT, v.get('mina', 'stand'), rz=math.radians(v.get('mina_rz', 200))); b.end()
     if v.get('drop'):
