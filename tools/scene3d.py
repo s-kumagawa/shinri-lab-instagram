@@ -9,7 +9,7 @@ scene: bedroom / house / street / city / nature / earth
 import os, math, random, subprocess, sys
 
 RES = (720, 1280)
-VERSION = 2  # 見た目を変えたら上げる（キャッシュの作り直し）
+VERSION = 3  # 見た目を変えたら上げる（キャッシュの作り直し）
 SAMPLES = 12
 MINT = (0.35, 0.75, 0.66); YELLOW = (0.95, 0.70, 0.17); BLUE = (0.36, 0.50, 0.84); GRAY = (0.70, 0.71, 0.76)
 
@@ -101,7 +101,7 @@ class B:
         self.bpy.ops.object.light_add(type='POINT', location=loc); l = self.bpy.context.object.data; l.energy = energy; l.color = col; l.shadow_soft_size = r
 
     def camera(self, loc, target, lens=35):
-        bpy = self.bpy; bpy.ops.object.camera_add(location=loc); cam = bpy.context.object; cam.data.lens = lens
+        bpy = self.bpy; bpy.ops.object.camera_add(location=loc); cam = bpy.context.object; cam.data.lens = lens; cam.data.clip_start = 0.002
         bpy.ops.object.empty_add(location=target); t = bpy.context.object
         c = cam.constraints.new('TRACK_TO'); c.target = t; c.track_axis = 'TRACK_NEGATIVE_Z'; c.up_axis = 'UP_Y'
         self.sc.camera = cam; self.cam = cam; self.cam_t = t
@@ -245,15 +245,22 @@ def nature(b, v):
     b.camera((0, -60, 12), (0, 120, 18), 40)
 
 
-def earth(b, v):
-    bpy = b.bpy; b.reset(sky=(0.0, 0.0, 0.01), sky_strength=1.0)
-    bpy.ops.mesh.primitive_uv_sphere_add(radius=10, segments=96, ring_count=48); e = bpy.context.object; bpy.ops.object.shade_smooth()
-    m = bpy.data.materials.new('earth'); m.use_nodes = True; nt = m.node_tree; p = nt.nodes['Principled BSDF']
+def earth_mat(b, marble=False):
+    """地球の模様（海と陸）。marble=True でビー玉のようなつや"""
+    m = b.bpy.data.materials.new('earth'); m.use_nodes = True; nt = m.node_tree; p = nt.nodes['Principled BSDF']
     nz = nt.nodes.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = 1.6; nz.inputs['Detail'].default_value = 8
     ramp = nt.nodes.new('ShaderNodeValToRGB'); ramp.color_ramp.elements[0].position = 0.52; ramp.color_ramp.elements[0].color = (0.05, 0.2, 0.55, 1)
     ramp.color_ramp.elements[1].position = 0.54; ramp.color_ramp.elements[1].color = (0.2, 0.45, 0.2, 1)
     nt.links.new(nz.outputs['Fac'], ramp.inputs['Fac']); nt.links.new(ramp.outputs['Color'], p.inputs['Base Color'])
-    p.inputs['Roughness'].default_value = 0.6; e.data.materials.append(m)
+    p.inputs['Roughness'].default_value = 0.08 if marble else 0.6
+    if marble: p.inputs['Coat Weight'].default_value = 1.0; nt.links.new(ramp.outputs['Color'], p.inputs['Emission Color']); p.inputs['Emission Strength'].default_value = 0.25
+    return m
+
+
+def earth(b, v):
+    bpy = b.bpy; b.reset(sky=(0.0, 0.0, 0.01), sky_strength=1.0)
+    bpy.ops.mesh.primitive_uv_sphere_add(radius=10, segments=96, ring_count=48); e = bpy.context.object; bpy.ops.object.shade_smooth()
+    e.data.materials.append(earth_mat(b))
     bpy.ops.mesh.primitive_uv_sphere_add(radius=10.35, segments=64, ring_count=32); a = bpy.context.object; bpy.ops.object.shade_smooth()
     am = bpy.data.materials.new('atm'); am.use_nodes = True; an = am.node_tree; an.nodes.remove(an.nodes['Principled BSDF'])
     em = an.nodes.new('ShaderNodeEmission'); em.inputs['Color'].default_value = (0.35, 0.6, 1, 1); em.inputs['Strength'].default_value = 0.6
@@ -439,6 +446,8 @@ def _cam(b, v, cams, default):
     c = v.get('cam', default)
     if isinstance(c, list): b.camera(tuple(c[0]), tuple(c[1]), c[2] if len(c) > 2 else 35)  # [位置, 注視点, レンズ] を直接指定
     else: b.camera(*cams[c])
+    if v.get('dof'):  # 接写：注視点にピントを合わせて背景をぼかす（値は F 値）
+        d = b.cam.data.dof; d.use_dof = True; d.focus_object = b.cam_t; d.aperture_fstop = float(v['dof'])
 
 
 def field(b, v):
@@ -464,7 +473,7 @@ def field(b, v):
             b.cyl((x, y, (z - r) / 2), 0.004, z - r, (0.9, 0.9, 0.92), verts=8)
         if v.get('flags'):  # 遠くからでも場所が分かる旗
             b.cyl((x + 2, y, 5), 0.12, 10, (0.95, 0.95, 0.95), verts=8); b.box((x + 3.6, y, 9), (1.6, 0.05, 1.0), (0.95, 0.22, 0.18))
-        b.group(k, (x, y, z)); b.ball((x, y, z), r, col, emit=em); b.end()
+        b.group(k, (x, y, z)); b.ball((x, y, z), r, earth_mat(b, marble=True) if k == 'earth' else col, emit=em); b.end()
         if k == 'sun': b.point((x, y, z), 4000, (1, 0.7, 0.35), 1.0)
     if v.get('mina'):
         mx, my = v.get('mina_at', [0, 0]); rz = math.radians(v.get('mina_rz', 180))
