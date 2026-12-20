@@ -2556,5 +2556,31 @@
    "reels_skip_rate": 42,
    "reposts": 0
   }
+ },
+ {
+  "media_id": "18149959933602139",
+  "permalink": "https://www.instagram.com/reel/DhKufS_wGbD/",
+  "timestamp": "2026-12-20T10:49:51+0000",
+  "type": "reel",
+  "slug": "2026-12-20_whatif3d-antsize",
+  "topic": "雑学",
+  "hook": "もしも、人間がアリの大きさになったら？",
+  "test": null,
+  "series": "whatif",
+  "format": "whatif3d",
+  "vars": {
+   "concept": "whatif",
+   "format": "whatif3d_anim",
+   "voice": "voicevox",
+   "visual": "3d_anim",
+   "ask": "choice",
+   "theme": "体・生き物",
+   "structure": "なってみたら"
+  },
+  "hypothesis": "E016",
+  "hypotheses": [
+   "E016"
+  ],
+  "duration": 49.698095238095235
  }
 ]
