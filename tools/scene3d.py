@@ -117,7 +117,7 @@ class B:
         self.bpy.ops.object.light_add(type='POINT', location=loc); l = self.bpy.context.object.data; l.energy = energy; l.color = col; l.shadow_soft_size = r
 
     def camera(self, loc, target, lens=35):
-        bpy = self.bpy; bpy.ops.object.camera_add(location=loc); cam = bpy.context.object; cam.data.lens = lens; cam.data.clip_start = 0.002
+        bpy = self.bpy; bpy.ops.object.camera_add(location=loc); cam = bpy.context.object; cam.data.lens = lens; cam.data.clip_start = 0.002; cam.data.clip_end = max(400.0, 3 * math.dist(loc, target))  # 遠すぎる描画距離は輪郭線のメモリを食う
         bpy.ops.object.empty_add(location=target); t = bpy.context.object
         c = cam.constraints.new('TRACK_TO'); c.target = t; c.track_axis = 'TRACK_NEGATIVE_Z'; c.up_axis = 'UP_Y'
         self.sc.camera = cam; self.cam = cam; self.cam_t = t
@@ -526,6 +526,8 @@ def field(b, v):
         z = it[3] if len(it) > 3 else (0.9 if r < 0.2 else r)
         if r < 0.2:  # 小さい物は細い棒の台にのせる
             b.cyl((x, y, (z - r) / 2), 0.004, z - r, (0.9, 0.9, 0.92), verts=8)
+        if v.get('cam') == 'map':  # 上空から見ても分かる、大きな色の円（地図のピン）
+            b.cyl((x, y, 0.3), 70, 0.6, {'earth': (0.2, 0.5, 1.0), 'sun': (1.0, 0.6, 0.15), 'jupiter': (0.85, 0.65, 0.45), 'neptune': (0.3, 0.45, 0.95), 'moon': (0.8, 0.8, 0.8)}[k], verts=24)
         if v.get('flags'):  # 遠くからでも場所が分かる旗
             b.cyl((x + 2, y, 5), 0.12, 10, (0.95, 0.95, 0.95), verts=8); b.box((x + 3.6, y, 9), (1.6, 0.05, 1.0), (0.95, 0.22, 0.18))
         b.group(k, (x, y, z)); b.ball((x, y, z), r, earth_mat(b, marble=True) if k == 'earth' else col, emit=em, subdiv=3 if k == 'earth' else 2); b.end()
@@ -650,8 +652,8 @@ def flower(b, loc, col=(0.98, 0.55, 0.7), h=0.45):
     b.cyl((x, y, z + h / 2), 0.015, h, (0.3, 0.55, 0.25), verts=5)
     b.ball((x + 0.05, y, z + h * 0.45), 0.05, (0.3, 0.6, 0.28), scale=(1.6, 0.6, 0.2), subdiv=1)
     for k in range(5):
-        a = k * 1.2566; b.ball((x + 0.06 * math.cos(a), y + 0.06 * math.sin(a), z + h), 0.05, col, scale=(1.3, 1.3, 0.35), subdiv=1)
-    b.ball((x, y, z + h + 0.015), 0.035, (1.0, 0.82, 0.2), subdiv=1)
+        a = k * 1.2566; b.ball((x + 0.09 * math.cos(a), y + 0.09 * math.sin(a), z + h), 0.075, col, scale=(1.3, 1.3, 0.35), subdiv=1)
+    b.ball((x, y, z + h + 0.02), 0.05, (1.0, 0.82, 0.2), subdiv=1)
 
 
 def tree(b, loc, h=3.0, fruit=None, blossom=False, seed=0):
@@ -671,11 +673,11 @@ def tree(b, loc, h=3.0, fruit=None, blossom=False, seed=0):
 # ---------------- 場面：農場（花・果樹・イチゴ・麦・巣箱・ハチ） ----------------
 def farm(b, v):
     b.reset(sky=(0.4, 0.65, 1.0), sky_strength=0.45)
-    b.box((0, 0, -0.05), (200, 200, 0.05), (0.3, 0.52, 0.24))
+    b.box((0, 0, -0.05), (3000, 3000, 0.05), (0.3, 0.52, 0.24))
     rnd = random.Random(11); bloom = v.get('bloom', True)
     lp = STYLE['name'] != 'smooth'
-    for i in range(70 if not lp else 45):  # 花畑（x<0 の手前）
-        x, y = rnd.uniform(-9, -1), rnd.uniform(-3, 4); h = rnd.uniform(0.3, 0.6)
+    for i in range(70 if not lp else 40):  # 花畑（x<0 の手前）
+        x, y = rnd.uniform(-9, -1), rnd.uniform(-3, 4); h = rnd.uniform(0.3, 0.6) * (1.0 if not lp else 1.4)
         col = rnd.choice([(0.98, 0.55, 0.7), (1.0, 0.85, 0.25), (0.98, 0.98, 0.98), (0.75, 0.55, 0.95)])
         if lp: flower(b, (x, y, 0), col if bloom else (0.5, 0.45, 0.3), h * 1.2); continue
         b.cyl((x, y, h / 2), 0.02, h, (0.3, 0.55, 0.25))
@@ -696,7 +698,11 @@ def farm(b, v):
                 if lp: strawberry(b, (x + 0.12, y - 0.16, 0.1), 0.06)
                 else: b.cone((x + 0.1, y - 0.12, 0.08), 0.07, 0, 0.14, (0.95, 0.15, 0.2), verts=6, rot=(math.pi, 0, 0))
     for k in range(120):  # 麦畑（奥）
-        x, y = rnd.uniform(-14, 14), rnd.uniform(12, 20); b.cone((x, y, 0.45), 0.18, 0, 0.9, (0.92, 0.78, 0.35), verts=5)
+        x, y = rnd.uniform(-14, 14), rnd.uniform(12, 20)
+        if lp:  # 麦：細い茎＋穂
+            h = rnd.uniform(0.8, 1.0); b.cyl((x, y, h / 2), 0.015, h, (0.85, 0.75, 0.4), verts=4)
+            b.ball((x, y, h + 0.1), 0.05, (0.95, 0.8, 0.35), scale=(1, 1, 3.2), subdiv=1)
+        else: b.cone((x, y, 0.45), 0.18, 0, 0.9, (0.92, 0.78, 0.35), verts=5)
     b.box((-3, 6, 0.35), (0.4, 0.35, 0.35), (0.97, 0.97, 0.94)); b.box((-3, 6, 0.75), (0.45, 0.4, 0.05), (0.9, 0.85, 0.7))  # 巣箱
     b.box((-22, 26, 2.5), (3, 2.5, 2.5), (0.82, 0.25, 0.2)); b.cone((-22, 26, 6), 4.2, 0, 2, (0.4, 0.3, 0.28), verts=4, rot=(0, 0, math.pi / 4))  # 納屋
     if v.get('bees'):
@@ -710,7 +716,7 @@ def farm(b, v):
     if v.get('mina'):
         mx, my = v.get('mina_at', [-1, -4]); b.group('mina', (mx, my, 0)); person(b, (mx, my, 0), MINT, v['mina'], rz=math.radians(v.get('mina_rz', 160))); b.end()
     b.sun((0.9, 0.2, 2.2), 3.0, (1, 0.94, 0.82))
-    cams = {'flowers': ((-4.2, -2.6, 0.9), (-5.0, 0.5, 0.8), 30), 'orchard': ((1, -3, 1.6), (5, 4, 2.0), 28),
+    cams = {'flowers': ((-5.8, -1.6, 0.75), (-5.0, 0.8, 0.6), 28), 'orchard': ((1, -3, 1.6), (5, 4, 2.0), 28),
             'wide': ((-12, -14, 9), (0, 3, 0.5), 30), 'berries': ((3.2, -5.6, 0.9), (4, -2.4, 0.1), 32), 'wheat': ((0, 6, 1.4), (0, 16, 0.8), 30),
             'hive': ((-1.6, 4.0, 0.9), (-3, 6, 0.55), 30)}
     _cam(b, v, cams, 'wide')
@@ -762,7 +768,7 @@ def breakfast(b, v):
             b.ball((fx, fy, 0.05), 0.05, col)
     b.cyl((-0.6, 0.3, 0.06), 0.05, 0.12, (0.95, 0.95, 0.97))  # コップ
     b.point((0.3, -0.5, 1.2), 60, (1, 0.94, 0.82), 0.5); b.sun((0.9, 0.3, 2.0), 2.0)
-    cams = {'table': ((0.1, -0.9, 0.55), (0, 0.15, 0.03), 30), 'close': ((0.35, -0.35, 0.22), (0.25, 0.05, 0.04), 35)}
+    cams = {'table': ((0.1, -0.9, 0.55), (0, 0.15, 0.03), 30), 'close': ((0.12, -0.62, 0.36), (0.08, 0.1, 0.04), 35)}
     _cam(b, v, cams, 'table')
 
 
