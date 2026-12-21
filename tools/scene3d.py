@@ -508,7 +508,7 @@ def field(b, v):
             b.cyl((x, y, (z - r) / 2), 0.004, z - r, (0.9, 0.9, 0.92), verts=8)
         if v.get('flags'):  # 遠くからでも場所が分かる旗
             b.cyl((x + 2, y, 5), 0.12, 10, (0.95, 0.95, 0.95), verts=8); b.box((x + 3.6, y, 9), (1.6, 0.05, 1.0), (0.95, 0.22, 0.18))
-        b.group(k, (x, y, z)); b.ball((x, y, z), r, earth_mat(b, marble=True) if k == 'earth' else col, emit=em, subdiv=3 if k == 'earth' else None); b.end()
+        b.group(k, (x, y, z)); b.ball((x, y, z), r, earth_mat(b, marble=True) if k == 'earth' else col, emit=em, subdiv=3 if k == 'earth' else 2); b.end()
         if k == 'sun': b.point((x, y, z), 4000, (1, 0.7, 0.35), 1.0)
     if v.get('mina'):
         mx, my = v.get('mina_at', [0, 0]); rz = math.radians(v.get('mina_rz', 180))
