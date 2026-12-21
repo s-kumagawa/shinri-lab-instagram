@@ -110,11 +110,12 @@ def fitf(d, text, size, maxw, bold=True):
 
 
 def hud(d, c, sh, lt, prev_val, title_k):
-    h = c['hud']
+    h = c.get('hud') or {}
+    show = h.get('show', True) and h.get('label')  # 2026-12-21 オーナー：左上・右上の文字はいらない → "hud": {"show": false}
     # 左上：計器
-    d.text((50, 70), h['label'], font=font(34), fill=WHITE, stroke_width=4, stroke_fill=INK)
+    if show: d.text((50, 70), h['label'], font=font(34), fill=WHITE, stroke_width=4, stroke_fill=INK)
     v = sh.get('value'); pv = prev_val if prev_val is not None else v
-    if v is not None:
+    if show and v is not None:
         k = ease(min(1, lt / 0.4)); val = pv + (v - pv) * k
         shown = f'{val:.1f}' if (float(v) != int(v) and v < 100) else f'{int(round(val)):,}'
         hot = v >= h.get('hot', 160)
@@ -124,9 +125,10 @@ def hud(d, c, sh, lt, prev_val, title_k):
         d.text((60 + tw, 166), sh.get('unit', h.get('unit', 'dB')), font=font(40), fill=WHITE, stroke_width=4, stroke_fill=INK)
         if sh.get('step'): d.text((52, 232), sh['step'], font=font(34), fill=WHITE, stroke_width=4, stroke_fill=INK)
     # 右上：目的
-    d.text((W - 50, 70), h['goal'], font=font(34), fill=WHITE, anchor='ra', stroke_width=4, stroke_fill=INK)
-    on = sh.get('goal', False)
-    d.text((W - 48, 112), h['on'] if on else h['off'], font=font(58), fill=GREEN if on else RED, anchor='ra', stroke_width=6, stroke_fill=INK)
+    if show and h.get('goal'):
+        d.text((W - 50, 70), h['goal'], font=font(34), fill=WHITE, anchor='ra', stroke_width=4, stroke_fill=INK)
+        on = sh.get('goal', False)
+        d.text((W - 48, 112), h['on'] if on else h['off'], font=font(58), fill=GREEN if on else RED, anchor='ra', stroke_width=6, stroke_fill=INK)
     # お題（最初は大きく）
     if title_k > 0:
         lines = c['title'].split('\n'); a = int(255 * title_k)
@@ -239,7 +241,7 @@ def whatif3d_reel(c, out, tmp):
             if sh.get('debris'): debris(d, lt, sh['debris'], i)
             if sh.get('flash') and lt < 0.5: d.rectangle((0, 0, W, H), fill=(255, 255, 255, int(255 * (1 - lt / 0.5))))
             callout(d, sh, lt, t)
-            u = lambda x: x.get('unit', c['hud'].get('unit'))
+            u = lambda x: x.get('unit', (c.get('hud') or {}).get('unit'))
             prev_val = shots[i - 1].get('value') if i > 0 and u(shots[i - 1]) == u(sh) else None  # 単位が変わるときは数字を流さない
             title_k = 1.0 if t < TITLE_T - 0.3 else max(0.0, (TITLE_T - t) / 0.3)
             hud(d, c, sh, lt, prev_val, title_k)

@@ -9,6 +9,7 @@ scene: bedroom / house / street / city / nature / earth
 import os, math, random, subprocess, sys
 
 RES = (720, 1280)
+STYLE = {'name': 'smooth'}  # spec['style']：smooth（従来）/ lowpoly（ローポリ）/ lowline（ローポリ＋輪郭線）
 VERSION = 3  # 見た目を変えたら上げる（キャッシュの作り直し）
 SAMPLES = 12
 MINT = (0.35, 0.75, 0.66); YELLOW = (0.95, 0.70, 0.17); BLUE = (0.36, 0.50, 0.84); GRAY = (0.70, 0.71, 0.76)
@@ -45,11 +46,23 @@ class B:
         sc.render.resolution_x, sc.render.resolution_y = RES
         sc.view_settings.view_transform = 'Standard'; sc.view_settings.look = 'None'  # 色を鮮やかに（アニメ調）
         sc.view_settings.exposure = 0.0
+        if STYLE['name'] != 'smooth':  # ローポリ：面がはっきり出る分、サンプル少なめでもきれい＝軽い
+            sc.cycles.samples = 6; sc.cycles.max_bounces = 2; sc.render.resolution_x, sc.render.resolution_y = (540, 960)
+        if STYLE['name'] == 'lowline':  # 輪郭線（Freestyle）
+            sc.render.use_freestyle = True; sc.render.line_thickness_mode = 'ABSOLUTE'; sc.render.line_thickness = 1.4
+            fs = bpy.context.view_layer.freestyle_settings
+            ls = fs.linesets[0] if len(fs.linesets) else fs.linesets.new('l'); ls.select_by_visibility = True
+            if ls.linestyle is None: ls.linestyle = bpy.data.linestyles.new('ls')
+            ls.select_silhouette = True; ls.select_border = True; ls.select_crease = False
+            ls.linestyle.color = (0.12, 0.1, 0.16)
         w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True
         bg = w.node_tree.nodes['Background']; bg.inputs[0].default_value = (*sky, 1); bg.inputs[1].default_value = sky_strength
         self.sc = sc
 
     def mat(self, col, emit=0.0, rough=0.75, metal=0.0):
+        if STYLE['name'] != 'smooth':  # ローポリ：少し鮮やかに、つやを消す
+            import colorsys
+            h_, s_, v_ = colorsys.rgb_to_hsv(*col); col = colorsys.hsv_to_rgb(h_, min(1, s_ * 1.25), min(1, v_ * 1.05)); rough = max(rough, 0.85)
         key = (tuple(round(c, 3) for c in col), emit, rough, metal)
         if key in self.mats: return self.mats[key]
         m = self.bpy.data.materials.new('m'); m.use_nodes = True
@@ -64,21 +77,24 @@ class B:
             self.bpy.context.view_layer.update()
             o.parent = self.parent; o.matrix_parent_inverse = self.parent.matrix_world.inverted()
         o.data.materials.append(col if not isinstance(col, tuple) and not isinstance(col, list) else self.mat(col, emit, rough))
-        if smooth: self.bpy.ops.object.shade_smooth()
+        if smooth and STYLE['name'] == 'smooth': self.bpy.ops.object.shade_smooth()
         return o
 
     def box(self, loc, size, col, rot=(0, 0, 0), emit=0.0, rough=0.75, bevel=0.0):
         bpy = self.bpy; bpy.ops.mesh.primitive_cube_add(location=loc, rotation=rot); o = bpy.context.object; o.scale = size
         if bevel:
-            md = o.modifiers.new('b', 'BEVEL'); md.width = bevel; md.segments = 3
+            md = o.modifiers.new('b', 'BEVEL'); md.width = bevel; md.segments = 3 if STYLE['name'] == 'smooth' else 1
         return self._fin(o, col, emit, rough)
 
     def cyl(self, loc, r, depth, col, rot=(0, 0, 0), verts=24, emit=0.0):
+        if STYLE['name'] != 'smooth': verts = min(verts, 7)
         bpy = self.bpy; bpy.ops.mesh.primitive_cylinder_add(radius=r, depth=depth, location=loc, rotation=rot, vertices=verts)
         return self._fin(bpy.context.object, col, emit, smooth=verts > 12)
 
     def ball(self, loc, r, col, emit=0.0, scale=(1, 1, 1)):
-        bpy = self.bpy; bpy.ops.mesh.primitive_uv_sphere_add(radius=r, location=loc, segments=32, ring_count=16)
+        bpy = self.bpy
+        if STYLE['name'] != 'smooth': bpy.ops.mesh.primitive_ico_sphere_add(radius=r, location=loc, subdivisions=1 if r < 0.4 else 2)
+        else: bpy.ops.mesh.primitive_uv_sphere_add(radius=r, location=loc, segments=32, ring_count=16)
         o = bpy.context.object; o.scale = scale; return self._fin(o, col, emit, smooth=True)
 
     def cone(self, loc, r1, r2, depth, col, verts=4, rot=(0, 0, 0)):
@@ -412,11 +428,11 @@ def render_anim(spec, dur, outdir, fps=12, res=(540, 960), samples=8):
                         "objs": {"mina": {"loc": [a, b], "scale": [a, b], "rz": [a, b], "rx": [a, b], "hop": 高さ, "ease": "in"}}}
     場面を1回だけ組み、オブジェクトとカメラを動かしながら連番 PNG を描く。戻り値はファイルのリスト。"""
     global _b
-    _b = _b or B(); b = _b
+    _b = _b or B(); b = _b; STYLE['name'] = spec.get('style', 'smooth')
     SCENES[spec['scene']](b, spec)
     if spec.get('phone'):
         ph = spec['phone']; phone(b, tuple(ph['at']), float(ph['h']), math.radians(ph.get('rz', 0)))
-    sc = b.sc; sc.render.resolution_x, sc.render.resolution_y = res; sc.cycles.samples = samples
+    sc = b.sc; sc.render.resolution_x, sc.render.resolution_y = res; sc.cycles.samples = samples if STYLE['name'] == 'smooth' else min(samples, 6)
     an = spec.get('anim', {}); ek = an.get('ease', 'inout'); n = max(2, int(round(dur * fps)))
     os.makedirs(outdir, exist_ok=True); files = []
     base = {name: tuple(e.location) for name, e in b.tags.items()}  # 動かす前の位置（hop の基準）
@@ -489,13 +505,33 @@ def field(b, v):
     _cam(b, v, cams, 'wide')
 
 
-SCENES = {'field': field, 'kitchen': kitchen, 'tabletop': tabletop, 'bedroom': bedroom, 'house': house, 'city': city, 'nature': nature, 'earth': earth}
+# ---------------- 場面：浮かぶ島（ジオラマ風。ローポリ見本） ----------------
+def island(b, v):
+    b.reset(sky=(0.62, 0.78, 1.0), sky_strength=0.7)
+    b.cyl((0, 0, -0.6), 6.5, 1.2, (0.42, 0.72, 0.3), verts=9)                          # 芝の島
+    b.cone((0, 0, -3.2), 6.2, 1.2, 4.0, (0.55, 0.38, 0.26), verts=9, rot=(math.pi, 0, 0))  # 土の部分（下にとがる）
+    for x, y, h in ((-3.6, 2.2, 2.6), (-4.4, -0.8, 2.0), (3.8, 2.8, 3.0), (4.6, 0.2, 2.2)):
+        b.cyl((x, y, h * 0.25), 0.18, h * 0.5, (0.5, 0.33, 0.22)); b.cone((x, y, h * 0.75), h * 0.38, 0, h * 0.8, (0.28, 0.6, 0.32), verts=6)
+    b.box((1.6, 3.4, 0.9), (1.2, 1.0, 0.9), (0.98, 0.9, 0.78), bevel=0.06)             # 小さな家
+    b.cone((1.6, 3.4, 2.35), 1.75, 0, 1.0, (0.92, 0.42, 0.35), verts=4, rot=(0, 0, math.pi / 4))
+    b.box((1.6, 2.39, 0.5), (0.25, 0.02, 0.45), (0.5, 0.35, 0.25))
+    for x, y in ((-1.8, -2.8), (2.8, -2.2), (-2.5, 3.8)): b.ball((x, y, 0.15), 0.35, (0.72, 0.72, 0.7), scale=(1.2, 1, 0.6))  # 石
+    b.cyl((0.0, 0.2, 0.45), 0.04, 0.9, (0.95, 0.95, 0.95)); b.ball((0.0, 0.2, 0.98), 0.09, earth_mat(b, marble=True))   # 台の上のビー玉の地球（見本なので大きめ）
+    person(b, (-1.0, -0.4, 0), MINT, v.get('mina', 'show'), rz=math.radians(v.get('mina_rz', 150)))
+    for x, y, z in ((-5, 4, 6), (4.5, 5, 7.5), (0, 8, 9)):  # 雲
+        for dx, r in ((0, 1.0), (1.0, 0.75), (-0.9, 0.7)): b.ball((x + dx, y, z), r, (1, 1, 1), scale=(1, 0.8, 0.7))
+    b.sun((0.85, 0.2, 2.1), 3.2, (1, 0.92, 0.8))
+    cams = {'iso': ((14, -14, 11), (0, 0.5, 0.4), 32), 'low': ((3.0, -6.0, 1.6), (-0.4, 0.5, 1.0), 26)}
+    _cam(b, v, cams, 'iso')
+
+
+SCENES = {'island': island, 'field': field, 'kitchen': kitchen, 'tabletop': tabletop, 'bedroom': bedroom, 'house': house, 'city': city, 'nature': nature, 'earth': earth}
 _b = None
 
 
 def render(spec, path):
     global _b
-    _b = _b or B()
+    _b = _b or B(); STYLE['name'] = spec.get('style', 'smooth')
     SCENES[spec['scene']](_b, spec)
     if spec.get('phone'):  # {"at": [x, y, z], "h": 高さ, "rz": 向き(度)}：大きくなっていくスマホ
         ph = spec['phone']; phone(_b, tuple(ph['at']), float(ph['h']), math.radians(ph.get('rz', 0)))
