@@ -225,6 +225,8 @@ def whatif3d_reel(c, out, tmp):
         sh['dur'] = d_; times.append((t0, d_)); t0 += d_
     T_END = t0; END = 4.2; DUR = T_END + END
     TITLE_T = c.get('title_secs') or (times[0][1] + 0.2)
+    for sh in shots:  # 動画全体のテイスト（例 "lowline"）を各場面に
+        if c.get('style'): sh['r'].setdefault('style', c['style'])
     plates = [plate_anim(sh['r'], times[i][1]) if sh['r'].get('anim') else plate(sh['r']) for i, sh in enumerate(shots)]
     nfr = int(DUR * FPS)
     for fi in range(nfr):
