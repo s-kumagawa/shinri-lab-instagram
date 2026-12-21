@@ -10,7 +10,7 @@ import os, math, random, subprocess, sys
 
 RES = (720, 1280)
 STYLE = {'name': 'smooth'}  # spec['style']：smooth（従来）/ lowpoly（ローポリ）/ lowline（ローポリ＋輪郭線）
-VERSION = 4  # 見た目を変えたら上げる（キャッシュの作り直し）
+VERSION = 5  # 見た目を変えたら上げる（キャッシュの作り直し）
 SAMPLES = 12
 MINT = (0.35, 0.75, 0.66); YELLOW = (0.95, 0.70, 0.17); BLUE = (0.36, 0.50, 0.84); GRAY = (0.70, 0.71, 0.76)
 
@@ -129,7 +129,10 @@ class B:
 
 # ---------------- 人物（ピクトグラム型を3Dに） ----------------
 def person(b, loc, col, pose='stand', rz=0.0, s=1.0):
-    """足元 loc、高さ約1.7*s。pose: stand / lie / sit / cheer / ears / stretch / walk"""
+    """足元 loc、高さ約1.7*s。pose: stand / lie / sit / cheer / ears / stretch / walk / show
+    ローポリのときは、人に見える human()（服・髪・顔なし）で描く（2026-12-21 オーナー）"""
+    if STYLE['name'] != 'smooth' and pose != 'lie':
+        return human(b, loc, rz, {'ears': 'stand'}.get(pose, pose), top=col, s=s, look='dressed')
     x0, y0, z0 = loc; c, sn = math.cos(rz), math.sin(rz)
     def P(x, y, z):  # 人物の座標（前が +y）→ 世界
         x, y, z = x * s, y * s, z * s
@@ -434,7 +437,7 @@ def render_anim(spec, dur, outdir, fps=12, res=(540, 960), samples=8):
     sc = b.sc
     if STYLE['name'] == 'smooth': sc.render.resolution_x, sc.render.resolution_y = res; sc.cycles.samples = samples  # ローポリは reset() の設定（1080x1920）のまま
     an = spec.get('anim', {}); ek = an.get('ease', 'inout'); n = max(2, int(round(dur * fps)))
-    os.makedirs(outdir, exist_ok=True); files = []
+    os.makedirs(outdir, exist_ok=True); files = []; track = []
     base = {name: tuple(e.location) for name, e in b.tags.items()}  # 動かす前の位置（hop の基準）
     cm = dict(an.get('cam', {}))
     if an.get('auto') and not any(k in cm for k in ('loc', 'orbit')):  # 指定がないカットも必ず動かす：ゆっくり回り込みながら寄る
@@ -474,7 +477,23 @@ def render_anim(spec, dur, outdir, fps=12, res=(540, 960), samples=8):
         path = os.path.join(outdir, f'f{f:03d}.png')
         if not os.path.exists(path): b.render(path)  # 途中で止まっても、描けたコマから再開できる
         files.append(path)
+        track.append(_screen(b, spec))
+    import json as _j
+    open(os.path.join(outdir, 'track.json'), 'w').write(_j.dumps(track))  # 物の画面上の位置（ラベル・効果を物に合わせる）
     return files
+
+
+def _screen(b, spec):
+    """名前つきの物（group）と spec['points'] の、画面上の位置（0〜1、左上が原点）"""
+    from bpy_extras.object_utils import world_to_camera_view
+    from mathutils import Vector
+    b.bpy.context.view_layer.update(); out = {}
+    pts = {n: tuple(e.matrix_world.translation) for n, e in b.tags.items()}
+    pts.update({n: tuple(p) for n, p in spec.get('points', {}).items()})
+    for n, p in pts.items():
+        co = world_to_camera_view(b.sc, b.cam, Vector(p))
+        if co.z > 0: out[n] = [round(co.x, 4), round(1 - co.y, 4)]
+    return out
 
 
 # ---------------- 場面：学校のグラウンド（実寸 m。ミニチュアの宇宙を置く） ----------------
@@ -488,7 +507,7 @@ def _cam(b, v, cams, default):
 
 def field(b, v):
     b.reset(sky=(0.32, 0.58, 1.0), sky_strength=0.55)
-    b.box((0, 0, -0.05), (3000, 3000, 0.05), (0.22, 0.42, 0.18))                                  # 芝生
+    b.box((0, 2500, -0.05), (6000, 6000, 0.05), (0.22, 0.42, 0.18))                                  # 芝生
     o = b.cyl((0, 90, 0.01), 75, 0.02, (0.72, 0.45, 0.32), verts=96); o.scale[1] = 0.62       # トラック
     o = b.cyl((0, 90, 0.02), 63, 0.02, (0.36, 0.56, 0.3), verts=96); o.scale[1] = 0.55
     for i in range(5): b.box((-40 + i * 2.2, 43.5, 0.025), (0.05, 6, 0.01), (0.96, 0.96, 0.96))   # 白線
@@ -513,15 +532,18 @@ def field(b, v):
         if k == 'sun': b.point((x, y, z), 4000, (1, 0.7, 0.35), 1.0)
     if v.get('mina'):
         mx, my = v.get('mina_at', [0, 0]); rz = math.radians(v.get('mina_rz', 180))
-        b.group('mina', (mx, my, 0)); person(b, (mx, my, 0), MINT, v['mina'], rz=rz)
-        if v.get('hold'):  # 右手にビー玉の地球
+        b.group('mina', (mx, my, 0)); palm = person(b, (mx, my, 0), MINT, v['mina'], rz=rz)
+        if v.get('hold') and palm:  # ローポリ：human の手のひらにのせる（名前 'marble' で位置を追える）
+            b.end(); b.group('marble', (palm[0], palm[1], palm[2] - 0.03)); b.ball((palm[0], palm[1], palm[2] - 0.03), 0.0075, earth_mat(b, marble=True), subdiv=3)
+            b.hand = ((palm[0] + 0.25 * math.cos(rz + 1.2), palm[1] + 0.25 * math.sin(rz + 1.2), palm[2] + 0.12), palm)
+        elif v.get('hold'):  # 右手にビー玉の地球
             R = lambda lx, ly: (mx + lx * math.cos(rz) - ly * math.sin(rz), my + lx * math.sin(rz) + ly * math.cos(rz))
             hx, hy = R(0.22, 0.48); b.ball((hx, hy, 1.19), 0.0075, (0.15, 0.4, 0.85), emit=0.3)
             cx, cy = R(0.1, 0.8); b.hand = ((cx, cy, 1.45), (hx, hy, 1.18))
         b.end()
     b.sun((0.9, 0.2, 2.3), 3.2, (1, 0.93, 0.8))
     cams = {'wide': ((4, -9, 2.2), (0, 2, 1.0), 28), 'hand': (*getattr(b, 'hand', ((0.2, -0.5, 0.9), (0.36, 0.1, 0.79))), 50),
-            'sun': ((1.5, -6, 1.6), (0, 176, 1.2), 80), 'aerial': ((-30, -60, 45), (0, 70, 0), 30)}
+            'sun': ((1.5, -6, 1.6), (0, 176, 1.2), 80), 'aerial': ((-30, -60, 45), (0, 70, 0), 30), 'map': ((1800, 2700, 4300), (0, 2700, 0), 24)}
     _cam(b, v, cams, 'wide')
 
 
@@ -545,16 +567,122 @@ def island(b, v):
     _cam(b, v, cams, 'iso')
 
 
+# ---------------- 見て分かるローポリの模型（2026-12-21 オーナー：人やリンゴに見えない → 作り直し） ----------------
+SKIN = (0.96, 0.8, 0.66); HAIR = (0.18, 0.14, 0.12)
+
+
+def human(b, loc, rz=0.0, pose='stand', top=MINT, bottom=(0.22, 0.27, 0.4), s=1.0, look='plain'):
+    """人に見える人物（顔なし）。肩・首・ひじ・ひざ・手・くつがある。look='plain'＝1色＋くつ、'dressed'＝はだ・かみ・服。
+    pose: stand / walk / cheer / show / point / sit / stretch"""
+    x0, y0, z0 = loc; c, sn = math.cos(rz), math.sin(rz)
+    def P(x, y, z):
+        x, y, z = x * s, y * s, z * s
+        return (x0 + x * c - y * sn, y0 + x * sn + y * c, z0 + z)
+    plain = look == 'plain'
+    skin = top if plain else SKIN; pants = tuple(v * 0.8 for v in top) if plain else bottom; shoe = (0.2, 0.2, 0.24)
+    sit = pose == 'sit'; hip_z = 0.5 if sit else 0.92
+    # 胴（肩が広く、腰で細い）
+    b.cone(P(0, 0, hip_z + 0.3), 0.15 * s, 0.21 * s, 0.6 * s, top, verts=8)
+    b.ball(P(-0.2, 0, hip_z + 0.55), 0.085 * s, top, subdiv=2); b.ball(P(0.2, 0, hip_z + 0.55), 0.085 * s, top, subdiv=2)   # 肩
+    b.cyl(P(0, 0, hip_z + 0.66), 0.055 * s, 0.1 * s, skin, verts=8)                                                          # 首
+    b.ball(P(0, 0.0, hip_z + 0.83), 0.135 * s, skin, scale=(0.92, 1.0, 1.12), subdiv=2)                                       # 頭
+    if not plain:
+        b.ball(P(0, -0.025, hip_z + 0.88), 0.142 * s, HAIR, scale=(0.95, 1.02, 0.95), subdiv=2)                               # かみ（後ろと上）
+    b.ball(P(0, 0, hip_z), 0.15 * s, pants, scale=(1.15, 0.85, 0.6), subdiv=2)                                                # 腰
+    # 脚
+    for side in (-1, 1):
+        hip = P(side * 0.09, 0, hip_z - 0.02)
+        if sit: knee, ank = P(side * 0.1, 0.42, hip_z), P(side * 0.1, 0.45, 0.08)
+        elif pose == 'walk': knee, ank = P(side * 0.09, 0.14 * side, 0.48), P(side * 0.09, 0.2 * side - 0.04, 0.08)
+        else: knee, ank = P(side * 0.095, 0.02, 0.48), P(side * 0.1, 0, 0.08)
+        b.limb(hip, knee, 0.068 * s, pants); b.limb(knee, ank, 0.058 * s, pants)
+        fx, fy, fz = ank; b.box(P(side * 0.1, (0.45 if sit else (0.2 * side - 0.04 if pose == 'walk' else 0)) + 0.06, 0.04), (0.06 * s, 0.12 * s, 0.04 * s), shoe, rot=(0, 0, rz), bevel=0.02 * s)
+    # 腕（肩→ひじ→手）
+    arms = {'stand': ((-0.27, 0.02, hip_z + 0.27), (-0.29, 0.04, hip_z + 0.0)), 'walk': ((-0.25, -0.12, hip_z + 0.28), (-0.24, -0.2, hip_z + 0.03)),
+            'cheer': ((-0.34, 0.0, hip_z + 0.78), (-0.4, 0.02, hip_z + 1.08)), 'show': ((-0.27, 0.02, hip_z + 0.27), (-0.29, 0.04, hip_z + 0.0)),
+            'point': ((-0.27, 0.02, hip_z + 0.27), (-0.29, 0.04, hip_z + 0.0)), 'sit': ((-0.25, 0.12, hip_z + 0.3), (-0.22, 0.32, hip_z + 0.12)),
+            'stretch': ((-0.3, 0.05, hip_z + 0.8), (-0.32, 0.1, hip_z + 1.1))}[pose]
+    for side in (-1, 1):
+        el, hd = arms
+        el = (el[0] * -side if side == 1 else el[0], el[1], el[2]); hd = (hd[0] * -side if side == 1 else hd[0], hd[1], hd[2])
+        if side == 1 and pose == 'walk': el, hd = (0.25, 0.12, hip_z + 0.28), (0.24, 0.2, hip_z + 0.03)
+        if side == 1 and pose == 'show': el, hd = (0.26, 0.18, hip_z + 0.3), (0.2, 0.42, hip_z + 0.42)
+        if side == 1 and pose == 'point': el, hd = (0.3, 0.25, hip_z + 0.5), (0.34, 0.6, hip_z + 0.62)
+        sh_ = P(side * 0.22, 0, hip_z + 0.55)
+        b.limb(sh_, P(*el), 0.055 * s, top); b.limb(P(*el), P(*hd), 0.048 * s, skin)
+        b.ball(P(hd[0], hd[1], hd[2] - 0.02), 0.058 * s, skin, subdiv=2)                                                        # 手
+    return P(0.2, 0.42, hip_z + 0.47)   # show の手のひらの位置
+
+
+def apple(b, loc, r=0.12, col=(0.86, 0.1, 0.12)):
+    x, y, z = loc
+    b.ball((x, y, z), r, col, scale=(1, 1, 0.88), subdiv=2)
+    b.ball((x, y, z + r * 0.78), r * 0.32, tuple(v * 0.7 for v in col), scale=(1, 1, 0.35), subdiv=1)     # 上のくぼみ
+    b.cyl((x, y, z + r * 0.95), r * 0.06, r * 0.45, (0.4, 0.26, 0.14), rot=(0.25, 0, 0), verts=5)        # 軸
+    b.ball((x + r * 0.22, y, z + r * 1.05), r * 0.25, (0.3, 0.62, 0.25), scale=(1.6, 0.7, 0.2), subdiv=1)  # 葉
+
+
+def strawberry(b, loc, r=0.07):
+    x, y, z = loc
+    b.cone((x, y, z), r, r * 0.25, r * 1.6, (0.92, 0.12, 0.2), verts=8, rot=(math.pi, 0, 0))
+    b.ball((x, y, z + r * 0.75), r * 0.98, (0.92, 0.12, 0.2), scale=(1, 1, 0.45), subdiv=2)
+    for k in range(5):
+        a = k * 1.2566; b.ball((x + r * 0.55 * math.cos(a), y + r * 0.55 * math.sin(a), z + r * 0.95), r * 0.35, (0.25, 0.6, 0.25), scale=(1.4, 0.5, 0.25), subdiv=1)
+    for k in range(6):
+        a = k * 1.05; b.ball((x + r * 0.62 * math.cos(a), y + r * 0.62 * math.sin(a), z + r * 0.1), r * 0.08, (1, 0.9, 0.4), subdiv=1)
+
+
+def bee(b, loc, s=1.0, rz=0.0):
+    x, y, z = loc; c, sn = math.cos(rz), math.sin(rz)
+    def P(dx, dy, dz): return (x + (dx * c - dy * sn) * s, y + (dx * sn + dy * c) * s, z + dz * s)
+    b.ball(P(0, -0.05, 0), 0.1 * s, (1.0, 0.78, 0.08), scale=(0.85, 1.3, 0.85), subdiv=2)                       # おなか
+    for dy in (-0.02, -0.11):
+        b.cyl(P(0, dy, 0), 0.088 * s, 0.03 * s, (0.1, 0.08, 0.06), rot=(math.pi / 2, 0, rz), verts=10)           # しま
+    b.ball(P(0, 0.1, 0.01), 0.06 * s, (0.15, 0.12, 0.08), subdiv=2)                                              # 頭
+    wm = b.mat((0.92, 0.96, 1.0), emit=0.3)
+    for side in (-1, 1):
+        b.ball(P(side * 0.09, 0.0, 0.08), 0.07 * s, wm, scale=(1.4, 0.7, 0.15), subdiv=1)                        # はね
+        b.limb(P(side * 0.02, 0.15, 0.04), P(side * 0.05, 0.22, 0.09), 0.006 * s, (0.1, 0.08, 0.06))              # 触角
+
+
+def flower(b, loc, col=(0.98, 0.55, 0.7), h=0.45):
+    x, y, z = loc
+    b.cyl((x, y, z + h / 2), 0.015, h, (0.3, 0.55, 0.25), verts=5)
+    b.ball((x + 0.05, y, z + h * 0.45), 0.05, (0.3, 0.6, 0.28), scale=(1.6, 0.6, 0.2), subdiv=1)
+    for k in range(5):
+        a = k * 1.2566; b.ball((x + 0.06 * math.cos(a), y + 0.06 * math.sin(a), z + h), 0.05, col, scale=(1.3, 1.3, 0.35), subdiv=1)
+    b.ball((x, y, z + h + 0.015), 0.035, (1.0, 0.82, 0.2), subdiv=1)
+
+
+def tree(b, loc, h=3.0, fruit=None, blossom=False, seed=0):
+    """広葉樹（幹＋枝＋3つの葉のかたまり）。fruit=色 で実をつける、blossom=True で白い花"""
+    x, y, z = loc; rnd = random.Random(seed)
+    b.cone((x, y, z + h * 0.3), h * 0.07, h * 0.045, h * 0.6, (0.45, 0.3, 0.19), verts=7)
+    for dx, dy, dz, r in ((0, 0, 0.72, 0.34), (-0.22, 0.1, 0.62, 0.26), (0.22, -0.05, 0.64, 0.27), (0.05, 0.18, 0.82, 0.24)):
+        b.ball((x + dx * h, y + dy * h, z + dz * h), r * h, (0.27 + rnd.uniform(-0.04, 0.04), 0.56 + rnd.uniform(-0.05, 0.05), 0.27), subdiv=2)
+    if fruit or blossom:
+        for k in range(16):
+            a = rnd.uniform(0, 6.28); e = rnd.uniform(-0.5, 0.9); R = 0.36 * h
+            px, py, pz = x + R * math.cos(a) * math.cos(e), y + R * math.sin(a) * math.cos(e) - 0.05 * h, z + 0.7 * h + R * 0.8 * math.sin(e)
+            if fruit: apple(b, (px, py, pz), r=0.055 * h, col=fruit)
+            else: b.ball((px, py, pz), 0.035 * h, (1, 0.95, 0.96), subdiv=1)
+
+
 # ---------------- 場面：農場（花・果樹・イチゴ・麦・巣箱・ハチ） ----------------
 def farm(b, v):
     b.reset(sky=(0.4, 0.65, 1.0), sky_strength=0.45)
     b.box((0, 0, -0.05), (200, 200, 0.05), (0.3, 0.52, 0.24))
     rnd = random.Random(11); bloom = v.get('bloom', True)
-    for i in range(70):  # 花畑（x<0 の手前）
+    lp = STYLE['name'] != 'smooth'
+    for i in range(70 if not lp else 45):  # 花畑（x<0 の手前）
         x, y = rnd.uniform(-9, -1), rnd.uniform(-3, 4); h = rnd.uniform(0.3, 0.6)
+        col = rnd.choice([(0.98, 0.55, 0.7), (1.0, 0.85, 0.25), (0.98, 0.98, 0.98), (0.75, 0.55, 0.95)])
+        if lp: flower(b, (x, y, 0), col if bloom else (0.5, 0.45, 0.3), h * 1.2); continue
         b.cyl((x, y, h / 2), 0.02, h, (0.3, 0.55, 0.25))
-        if bloom: b.ball((x, y, h), 0.09, rnd.choice([(0.98, 0.55, 0.7), (1.0, 0.85, 0.25), (0.98, 0.98, 0.98), (0.75, 0.55, 0.95)]))
-    for tx, ty in ((2.5, 3), (5.5, 3.5), (8.5, 2.5), (3.5, 7), (7, 7.5)):  # リンゴの木
+        if bloom: b.ball((x, y, h), 0.09, col)
+    for i, (tx, ty) in enumerate(((2.5, 3), (5.5, 3.5), (8.5, 2.5), (3.5, 7), (7, 7.5)) if lp else ()):
+        tree(b, (tx, ty, 0), 3.2, fruit=(0.86, 0.1, 0.12) if v.get('apples') else None, blossom=bloom and not v.get('apples'), seed=i)
+    for tx, ty in (((2.5, 3), (5.5, 3.5), (8.5, 2.5), (3.5, 7), (7, 7.5)) if not lp else ()):  # リンゴの木
         b.cyl((tx, ty, 0.9), 0.15, 1.8, (0.48, 0.32, 0.2)); b.ball((tx, ty, 2.3), 1.1, (0.3, 0.6, 0.3), scale=(1, 1, 0.85))
         for k in range(14):
             a = k * 0.45 + 3.6; ax, ay, az = tx + 1.0 * math.cos(a), ty + 0.9 * math.sin(a), 1.9 + 0.5 * math.sin(k * 1.7)
@@ -564,7 +692,9 @@ def farm(b, v):
         for k in range(10):
             x, y = 1.5 + k * 0.7, -1.5 - r_ * 0.9
             b.ball((x, y, 0.12), 0.18, (0.25, 0.55, 0.28), scale=(1, 1, 0.6))
-            if v.get('berries'): b.cone((x + 0.1, y - 0.12, 0.08), 0.07, 0, 0.14, (0.95, 0.15, 0.2), verts=6, rot=(math.pi, 0, 0))
+            if v.get('berries'):
+                if lp: strawberry(b, (x + 0.12, y - 0.16, 0.1), 0.06)
+                else: b.cone((x + 0.1, y - 0.12, 0.08), 0.07, 0, 0.14, (0.95, 0.15, 0.2), verts=6, rot=(math.pi, 0, 0))
     for k in range(120):  # 麦畑（奥）
         x, y = rnd.uniform(-14, 14), rnd.uniform(12, 20); b.cone((x, y, 0.45), 0.18, 0, 0.9, (0.92, 0.78, 0.35), verts=5)
     b.box((-3, 6, 0.35), (0.4, 0.35, 0.35), (0.97, 0.97, 0.94)); b.box((-3, 6, 0.75), (0.45, 0.4, 0.05), (0.9, 0.85, 0.7))  # 巣箱
@@ -573,6 +703,7 @@ def farm(b, v):
         b.group('bees', (-5, 0.5, 0.9))
         for k in range(v['bees'] if isinstance(v['bees'], int) else 7):
             bx, by, bz = -5 + 2.2 * math.cos(k * 0.9), 0.5 + 1.6 * math.sin(k * 1.3), 0.8 + 0.3 * math.sin(k)
+            if lp: bee(b, (bx, by, bz), 1.1, k * 0.9 + 1.6); continue
             b.ball((bx, by, bz), 0.12, (1.0, 0.8, 0.1), scale=(1.4, 1, 1)); b.box((bx - 0.05, by, bz), (0.02, 0.125, 0.125), (0.1, 0.08, 0.05))
             b.box((bx, by + 0.09, bz + 0.12), (0.08, 0.03, 0.07), (0.95, 0.97, 1.0), rot=(0.4, 0, 0)); b.box((bx, by - 0.09, bz + 0.12), (0.08, 0.03, 0.07), (0.95, 0.97, 1.0), rot=(-0.4, 0, 0))
         b.end()
@@ -596,7 +727,10 @@ def market(b, v):
         b.box((x, 1.0, 0.45), (0.68, 0.5, 0.45), (0.55, 0.4, 0.28)); b.box((x, 1.0, 0.92), (0.65, 0.47, 0.03), (0.85, 0.75, 0.55))
         for k in range(22):
             if rnd.random() > fruit: continue
-            b.ball((x + rnd.uniform(-0.5, 0.5), 1.0 + rnd.uniform(-0.35, 0.35), 1.04 + rnd.uniform(0, 0.14)), 0.12, cols[ci])
+            px, py, pz = x + rnd.uniform(-0.5, 0.5), 1.0 + rnd.uniform(-0.35, 0.35), 1.06 + rnd.uniform(0, 0.12)
+            if STYLE['name'] != 'smooth' and ci in (0, 4): apple(b, (px, py, pz), 0.1, cols[ci])
+            elif STYLE['name'] != 'smooth' and ci == 3: b.ball((px, py, pz), 0.13, (0.35, 0.65, 0.3), scale=(1, 1, 0.85), subdiv=2)   # キャベツ
+            else: b.ball((px, py, pz), 0.11, cols[ci], subdiv=2)
         b.box((x, 0.48, 1.1), (0.25, 0.01, 0.1), (1, 1, 0.98))  # 値札
     for sx in (-3, 3):  # 米とパンの棚（奥）
         b.box((sx, 5.4, 1.2), (2.2, 0.4, 1.2), (0.75, 0.75, 0.78))

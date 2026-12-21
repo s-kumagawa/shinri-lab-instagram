@@ -51,6 +51,73 @@ def plate_anim(r, dur):
 _FR = {}
 
 
+def track_of(pl, lt, d_):
+    """そのコマでの物の画面上の位置 {名前: (x, y)}（px）"""
+    if not isinstance(pl, list) or not pl: return {}
+    d = os.path.dirname(pl[0]); tf = f'{d}/track.json'
+    if tf not in _FR.get('_tracks', {}):
+        _FR.setdefault('_tracks', {})[tf] = json.load(open(tf)) if os.path.exists(tf) else []
+    tr = _FR['_tracks'][tf]
+    if not tr: return {}
+    i = min(len(tr) - 1, int(lt / d_ * len(tr)))
+    return {k: (v[0] * W, v[1] * H) for k, v in tr[i].items()}
+
+
+def at_xy(at, pos):
+    if isinstance(at, (list, tuple)): return (at[0] * W, at[1] * H)
+    return pos.get(at)
+
+
+def labels(d, sh, lt, pos):
+    """物の横に名前（引き出し線つき）。話している物を画面で指す（2026-12-21 オーナー：場面と話がつながっていない）"""
+    for j, lb in enumerate(sh.get('labels', [])):
+        p = at_xy(lb['at'], pos); t0 = lb.get('t', 0.3 + 0.25 * j)
+        if p is None or lt < t0: continue
+        k = back(min(1, (lt - t0) / 0.3)); x, y = p
+        dx, dy = {'r': (1, -0.6), 'l': (-1, -0.6), 'u': (0.25, -1), 'd': (0.25, 1)}[lb.get('side', 'r')]; L = lb.get('dist', 170)
+        tx, ty = x + dx * L * k, y + dy * L * k
+        d.ellipse((x - 11, y - 11, x + 11, y + 11), fill=YEL, outline=INK, width=4)
+        d.line((x, y, tx, ty), fill=INK, width=9); d.line((x, y, tx, ty), fill=YEL, width=4)
+        f = font(int(fitf(d, lb['text'], 46, 520) * (0.6 + 0.4 * k))); tw = d.textlength(lb['text'], font=f)
+        bx0 = tx - (tw + 36 if dx < 0 else 0) if lb.get('side', 'r') in ('r', 'l') else tx - tw / 2 - 18
+        bx0 = max(16, min(W - tw - 52, bx0))
+        d.rounded_rectangle((bx0, ty - 36, bx0 + tw + 36, ty + 36), radius=18, fill=WHITE, outline=INK, width=5)
+        d.text((bx0 + 18, ty), lb['text'], font=f, fill=INK, anchor='lm')
+
+
+def fx(d, sh, lt, pos, t):
+    """話に合わせた効果：pollen（花粉）/ cross（バツ）/ wind（風）/ sparkle（きらり）/ circle（点線の円）/ arrow（下向き矢印）"""
+    rnd = random.Random(7)
+    for e in sh.get('fx', []):
+        p = at_xy(e.get('at', [0.5, 0.5]), pos); t0 = e.get('t', 0.2)
+        if p is None or lt < t0: continue
+        x, y = p; k = min(1, (lt - t0) / 0.35); ty_ = e['type']
+        if ty_ == 'pollen':
+            for i in range(26):
+                a = rnd.uniform(0, 6.28) + lt * rnd.uniform(0.5, 1.5); r = rnd.uniform(20, e.get('r', 160)); yy = y + r * math.sin(a) * 0.6 - (lt * 30 % 60)
+                d.ellipse((x + r * math.cos(a) - 7, yy - 7, x + r * math.cos(a) + 7, yy + 7), fill=(255, 220, 60), outline=(200, 150, 20))
+        elif ty_ == 'cross':
+            r = e.get('r', 90) * back(k); w_ = 22
+            for sx in (-1, 1):
+                d.line((x - r, y - r * sx, x + r, y + r * sx), fill=INK, width=w_ + 10); d.line((x - r, y - r * sx, x + r, y + r * sx), fill=RED, width=w_)
+        elif ty_ == 'wind':
+            for i in range(9):
+                yy = 300 + i * 150 + 30 * math.sin(i); xx = (lt * 900 + i * 260) % (W + 600) - 300; L = 260
+                d.line((xx, yy, xx + L, yy), fill=(255, 255, 255, 190), width=7); d.arc((xx + L - 40, yy - 50, xx + L + 40, yy), 90, 300, fill=(255, 255, 255, 190), width=7)
+        elif ty_ == 'sparkle':
+            for i in range(6):
+                a = i * 1.047 + lt * 2; r = e.get('r', 110) * k; sx, sy = x + r * math.cos(a), y + r * math.sin(a); z = 16 + 8 * math.sin(lt * 9 + i)
+                d.polygon([(sx, sy - z), (sx + z / 3, sy), (sx, sy + z), (sx - z / 3, sy)], fill=YEL); d.polygon([(sx - z, sy), (sx, sy + z / 3), (sx + z, sy), (sx, sy - z / 3)], fill=YEL)
+        elif ty_ == 'circle':
+            r = e.get('r', 300); n = 40
+            for i in range(int(n * k)):
+                if i % 2: continue
+                a0, a1 = i / n * 360, (i + 1) / n * 360; d.arc((x - r, y - r * e.get('flat', 1.0), x + r, y + r * e.get('flat', 1.0)), a0, a1, fill=YEL, width=9)
+        elif ty_ == 'arrow':
+            yy = y - 140 - 20 * math.sin(lt * 6)
+            d.polygon([(x, yy + 90), (x - 40, yy + 30), (x - 15, yy + 30), (x - 15, yy - 30), (x + 15, yy - 30), (x + 15, yy + 30), (x + 40, yy + 30)], fill=YEL, outline=INK, width=5)
+
+
 def frame_of(pl, lt, d_):
     """静止画ならそのまま、連番なら経過時間に合う1枚（同じ絵は使い回す）"""
     if not isinstance(pl, list): return pl
@@ -243,6 +310,8 @@ def whatif3d_reel(c, out, tmp):
             if sh.get('ring'): rings(d, sh['ring'][0] * W, sh['ring'][1] * H, lt, sh.get('power', 2))
             if sh.get('debris'): debris(d, lt, sh['debris'], i)
             if sh.get('flash') and lt < 0.5: d.rectangle((0, 0, W, H), fill=(255, 255, 255, int(255 * (1 - lt / 0.5))))
+            pos = track_of(plates[i], lt, d_)
+            fx(d, sh, lt, pos, t); labels(d, sh, lt, pos)
             callout(d, sh, lt, t)
             u = lambda x: x.get('unit', (c.get('hud') or {}).get('unit'))
             prev_val = shots[i - 1].get('value') if i > 0 and u(shots[i - 1]) == u(sh) else None  # 単位が変わるときは数字を流さない
