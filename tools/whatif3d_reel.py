@@ -113,6 +113,20 @@ def fx(d, sh, lt, pos, t):
             for i in range(int(n * k)):
                 if i % 2: continue
                 a0, a1 = i / n * 360, (i + 1) / n * 360; d.arc((x - r, y - r * e.get('flat', 1.0), x + r, y + r * e.get('flat', 1.0)), a0, a1, fill=YEL, width=9)
+        elif ty_ == 'route':  # 道のり：点を順に点線でつなぎ、色の丸を置く（地図の上で「ここからここまで」）
+            pts = [at_xy(n, pos) for n in e['pts']]; cols = e.get('cols', [YEL] * len(pts))
+            if any(q is None for q in pts): continue
+            prog = min(len(pts) - 1, (lt - t0) / e.get('per', 0.5))
+            for i in range(len(pts) - 1):
+                f_ = max(0, min(1, prog - i))
+                if f_ <= 0: break
+                (x0, y0), (x1, y1) = pts[i], pts[i + 1]; L = math.hypot(x1 - x0, y1 - y0) or 1; n = int(L / 28)
+                for j in range(0, int(n * f_), 2):
+                    u0, u1 = j / n, min((j + 1) / n, f_)
+                    d.line((x0 + (x1 - x0) * u0, y0 + (y1 - y0) * u0, x0 + (x1 - x0) * u1, y0 + (y1 - y0) * u1), fill=YEL, width=10)
+            for i, (q, c) in enumerate(zip(pts, cols)):
+                if prog < i - 0.05: break
+                r = 26; d.ellipse((q[0] - r, q[1] - r, q[0] + r, q[1] + r), fill=tuple(c), outline=INK, width=6)
         elif ty_ == 'arrow':
             yy = y - 140 - 20 * math.sin(lt * 6)
             d.polygon([(x, yy + 90), (x - 40, yy + 30), (x - 15, yy + 30), (x - 15, yy - 30), (x + 15, yy - 30), (x + 15, yy + 30), (x + 40, yy + 30)], fill=YEL, outline=INK, width=5)

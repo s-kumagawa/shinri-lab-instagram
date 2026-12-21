@@ -10,7 +10,7 @@ import os, math, random, subprocess, sys
 
 RES = (720, 1280)
 STYLE = {'name': 'smooth'}  # spec['style']：smooth（従来）/ lowpoly（ローポリ）/ lowline（ローポリ＋輪郭線）
-VERSION = 5  # 見た目を変えたら上げる（キャッシュの作り直し）
+VERSION = 6  # 見た目を変えたら上げる（キャッシュの作り直し）
 SAMPLES = 12
 MINT = (0.35, 0.75, 0.66); YELLOW = (0.95, 0.70, 0.17); BLUE = (0.36, 0.50, 0.84); GRAY = (0.70, 0.71, 0.76)
 
@@ -276,6 +276,18 @@ def earth_mat(b, marble=False):
     return m
 
 
+def band_mat(b, cols, scale=6.0):
+    """横じまの惑星（木星など）"""
+    m = b.bpy.data.materials.new('band'); m.use_nodes = True; nt = m.node_tree; p = nt.nodes['Principled BSDF']
+    w = nt.nodes.new('ShaderNodeTexWave'); w.wave_type = 'BANDS'; w.bands_direction = 'Z'; w.inputs['Scale'].default_value = scale
+    w.inputs['Distortion'].default_value = 2.0; w.inputs['Detail'].default_value = 2
+    ramp = nt.nodes.new('ShaderNodeValToRGB'); el = ramp.color_ramp.elements
+    el[0].position = 0.35; el[0].color = (*cols[0], 1); el[1].position = 0.65; el[1].color = (*cols[1], 1)
+    nt.links.new(w.outputs['Fac'], ramp.inputs['Fac']); nt.links.new(ramp.outputs['Color'], p.inputs['Base Color'])
+    p.inputs['Roughness'].default_value = 0.85
+    return m
+
+
 def earth(b, v):
     bpy = b.bpy; b.reset(sky=(0.0, 0.0, 0.01), sky_strength=1.0)
     b.group('planet', (0, 0, 0)); e = b.ball((0, 0, 0), 10, earth_mat(b), subdiv=4); b.end()
@@ -527,16 +539,17 @@ def field(b, v):
         if r < 0.2:  # 小さい物は細い棒の台にのせる
             b.cyl((x, y, (z - r) / 2), 0.004, z - r, (0.9, 0.9, 0.92), verts=8)
         if v.get('cam') == 'map':  # 上空から見ても分かる、大きな色の円（地図のピン）
-            b.cyl((x, y, 0.3), 70, 0.6, {'earth': (0.2, 0.5, 1.0), 'sun': (1.0, 0.6, 0.15), 'jupiter': (0.85, 0.65, 0.45), 'neptune': (0.3, 0.45, 0.95), 'moon': (0.8, 0.8, 0.8)}[k], verts=24)
+            b.cyl((x, y, 0.3), 110 if k != 'earth' else 60, 0.6, {'earth': (0.2, 0.5, 1.0), 'sun': (1.0, 0.6, 0.15), 'jupiter': (0.85, 0.65, 0.45), 'neptune': (0.3, 0.45, 0.95), 'moon': (0.8, 0.8, 0.8)}[k], verts=24)
         if v.get('flags'):  # 遠くからでも場所が分かる旗
             b.cyl((x + 2, y, 5), 0.12, 10, (0.95, 0.95, 0.95), verts=8); b.box((x + 3.6, y, 9), (1.6, 0.05, 1.0), (0.95, 0.22, 0.18))
-        b.group(k, (x, y, z)); b.ball((x, y, z), r, earth_mat(b, marble=True) if k == 'earth' else col, emit=em, subdiv=3 if k == 'earth' else 2); b.end()
+        mat_ = earth_mat(b, marble=True) if k == 'earth' else band_mat(b, ((0.62, 0.45, 0.32), (0.93, 0.86, 0.72)), 3.0) if k == 'jupiter' else col
+        b.group(k, (x, y, z)); b.ball((x, y, z), r, mat_, emit=em, subdiv=3); b.end()
         if k == 'sun': b.point((x, y, z), 4000, (1, 0.7, 0.35), 1.0)
     if v.get('mina'):
         mx, my = v.get('mina_at', [0, 0]); rz = math.radians(v.get('mina_rz', 180))
         b.group('mina', (mx, my, 0)); palm = person(b, (mx, my, 0), MINT, v['mina'], rz=rz)
         if v.get('hold') and palm:  # ローポリ：human の手のひらにのせる（名前 'marble' で位置を追える）
-            b.end(); b.group('marble', (palm[0], palm[1], palm[2] - 0.03)); b.ball((palm[0], palm[1], palm[2] - 0.03), 0.0075, earth_mat(b, marble=True), subdiv=3)
+            b.end(); b.group('marble', (palm[0], palm[1], palm[2] - 0.002)); b.ball((palm[0], palm[1], palm[2] - 0.002), 0.0075, earth_mat(b, marble=True), subdiv=3)
             b.hand = ((palm[0] + 0.25 * math.cos(rz + 1.2), palm[1] + 0.25 * math.sin(rz + 1.2), palm[2] + 0.12), palm)
         elif v.get('hold'):  # 右手にビー玉の地球
             R = lambda lx, ly: (mx + lx * math.cos(rz) - ly * math.sin(rz), my + lx * math.sin(rz) + ly * math.cos(rz))
@@ -545,7 +558,7 @@ def field(b, v):
         b.end()
     b.sun((0.9, 0.2, 2.3), 3.2, (1, 0.93, 0.8))
     cams = {'wide': ((4, -9, 2.2), (0, 2, 1.0), 28), 'hand': (*getattr(b, 'hand', ((0.2, -0.5, 0.9), (0.36, 0.1, 0.79))), 50),
-            'sun': ((1.5, -6, 1.6), (0, 176, 1.2), 80), 'aerial': ((-30, -60, 45), (0, 70, 0), 30), 'map': ((1800, 2700, 4300), (0, 2700, 0), 24)}
+            'sun': ((1.5, -6, 1.6), (0, 176, 1.2), 80), 'aerial': ((-30, -60, 45), (0, 70, 0), 30), 'map': ((0, -1200, 1500), (0, 2600, 0), 26)}
     _cam(b, v, cams, 'wide')
 
 
@@ -650,10 +663,10 @@ def bee(b, loc, s=1.0, rz=0.0):
 def flower(b, loc, col=(0.98, 0.55, 0.7), h=0.45):
     x, y, z = loc
     b.cyl((x, y, z + h / 2), 0.015, h, (0.3, 0.55, 0.25), verts=5)
-    b.ball((x + 0.05, y, z + h * 0.45), 0.05, (0.3, 0.6, 0.28), scale=(1.6, 0.6, 0.2), subdiv=1)
+    b.ball((x + 0.04, y, z + h * 0.45), 0.04, (0.3, 0.6, 0.28), scale=(1.6, 0.6, 0.2), subdiv=1)
     for k in range(5):
-        a = k * 1.2566; b.ball((x + 0.09 * math.cos(a), y + 0.09 * math.sin(a), z + h), 0.075, col, scale=(1.3, 1.3, 0.35), subdiv=1)
-    b.ball((x, y, z + h + 0.02), 0.05, (1.0, 0.82, 0.2), subdiv=1)
+        a = k * 1.2566; b.ball((x + 0.06 * math.cos(a), y + 0.06 * math.sin(a), z + h), 0.05, col, scale=(1.3, 1.3, 0.35), subdiv=1)
+    b.ball((x, y, z + h + 0.015), 0.033, (1.0, 0.82, 0.2), subdiv=1)
 
 
 def tree(b, loc, h=3.0, fruit=None, blossom=False, seed=0):
@@ -676,10 +689,10 @@ def farm(b, v):
     b.box((0, 0, -0.05), (3000, 3000, 0.05), (0.3, 0.52, 0.24))
     rnd = random.Random(11); bloom = v.get('bloom', True)
     lp = STYLE['name'] != 'smooth'
-    for i in range(70 if not lp else 40):  # 花畑（x<0 の手前）
-        x, y = rnd.uniform(-9, -1), rnd.uniform(-3, 4); h = rnd.uniform(0.3, 0.6) * (1.0 if not lp else 1.4)
+    for i in range(70 if not lp else 130):  # 花畑（x<0 の手前）
+        x, y = rnd.uniform(-9, -1), rnd.uniform(-3, 4); h = rnd.uniform(0.3, 0.6) * (1.0 if not lp else 0.75)
         col = rnd.choice([(0.98, 0.55, 0.7), (1.0, 0.85, 0.25), (0.98, 0.98, 0.98), (0.75, 0.55, 0.95)])
-        if lp: flower(b, (x, y, 0), col if bloom else (0.5, 0.45, 0.3), h * 1.2); continue
+        if lp: flower(b, (x, y, 0), col if bloom else (0.5, 0.45, 0.3), h); continue
         b.cyl((x, y, h / 2), 0.02, h, (0.3, 0.55, 0.25))
         if bloom: b.ball((x, y, h), 0.09, col)
     for i, (tx, ty) in enumerate(((2.5, 3), (5.5, 3.5), (8.5, 2.5), (3.5, 7), (7, 7.5)) if lp else ()):
@@ -716,7 +729,7 @@ def farm(b, v):
     if v.get('mina'):
         mx, my = v.get('mina_at', [-1, -4]); b.group('mina', (mx, my, 0)); person(b, (mx, my, 0), MINT, v['mina'], rz=math.radians(v.get('mina_rz', 160))); b.end()
     b.sun((0.9, 0.2, 2.2), 3.0, (1, 0.94, 0.82))
-    cams = {'flowers': ((-5.8, -1.6, 0.75), (-5.0, 0.8, 0.6), 28), 'orchard': ((1, -3, 1.6), (5, 4, 2.0), 28),
+    cams = {'flowers': ((-5.8, -1.8, 1.15), (-5.0, 0.8, 0.35), 28), 'orchard': ((1, -3, 1.6), (5, 4, 2.0), 28),
             'wide': ((-12, -14, 9), (0, 3, 0.5), 30), 'berries': ((3.2, -5.6, 0.9), (4, -2.4, 0.1), 32), 'wheat': ((0, 6, 1.4), (0, 16, 0.8), 30),
             'hive': ((-1.6, 4.0, 0.9), (-3, 6, 0.55), 30)}
     _cam(b, v, cams, 'wide')
@@ -738,37 +751,49 @@ def market(b, v):
             elif STYLE['name'] != 'smooth' and ci == 3: b.ball((px, py, pz), 0.13, (0.35, 0.65, 0.3), scale=(1, 1, 0.85), subdiv=2)   # キャベツ
             else: b.ball((px, py, pz), 0.11, cols[ci], subdiv=2)
         b.box((x, 0.48, 1.1), (0.25, 0.01, 0.1), (1, 1, 0.98))  # 値札
-    for sx in (-3, 3):  # 米とパンの棚（奥）
-        b.box((sx, 5.4, 1.2), (2.2, 0.4, 1.2), (0.75, 0.75, 0.78))
-        for sh_ in (0.5, 1.2, 1.9):
-            for k in range(8):
-                xx = sx - 1.9 + k * 0.54
-                if sx < 0: b.box((xx, 5.1, sh_ + 0.22), (0.2, 0.12, 0.22), (0.95, 0.93, 0.85))   # 米袋
-                else: b.box((xx, 5.1, sh_ + 0.15), (0.22, 0.12, 0.15), (0.85, 0.6, 0.3), bevel=0.04)  # パン
-    b.box((-3, 5.0, 2.65), (1.0, 0.02, 0.18), (0.2, 0.45, 0.85)); b.box((3, 5.0, 2.65), (1.0, 0.02, 0.18), (0.9, 0.45, 0.2))  # 売り場の札
+    for sx in (-2.3, 2.3):  # 米とパンの棚（奥）：背板・側板・棚板
+        b.box((sx, 5.8, 1.2), (1.6, 0.04, 1.2), (0.75, 0.75, 0.78))
+        for ex in (-1.6, 1.6): b.box((sx + ex, 5.45, 1.2), (0.04, 0.4, 1.2), (0.7, 0.7, 0.74))
+        for sh_ in (0.4, 1.1, 1.8):
+            b.box((sx, 5.45, sh_), (1.6, 0.4, 0.025), (0.82, 0.82, 0.85))
+            for k in range(6):
+                xx = sx - 1.3 + k * 0.52
+                if sx < 0:   # 米袋（白い袋に赤い帯）
+                    b.box((xx, 5.35, sh_ + 0.22), (0.19, 0.11, 0.2), (0.96, 0.95, 0.9), bevel=0.04)
+                    b.box((xx, 5.235, sh_ + 0.24), (0.15, 0.01, 0.07), (0.85, 0.15, 0.15))
+                else:        # パン（山形の食パン）
+                    b.box((xx, 5.35, sh_ + 0.1), (0.2, 0.11, 0.08), (0.93, 0.78, 0.5), bevel=0.03)
+                    b.ball((xx, 5.35, sh_ + 0.18), 0.12, (0.78, 0.5, 0.22), scale=(1.6, 0.9, 0.6), subdiv=2)
+    b.box((-2.3, 5.0, 2.65), (1.0, 0.02, 0.18), (0.2, 0.45, 0.85)); b.box((2.3, 5.0, 2.65), (1.0, 0.02, 0.18), (0.9, 0.45, 0.2))  # 売り場の札
     if v.get('mina'):
         mx, my = v.get('mina_at', [0.3, -1.2]); b.group('mina', (mx, my, 0)); person(b, (mx, my, 0), MINT, v['mina'], rz=math.radians(v.get('mina_rz', 160))); b.end()
     for lx in (-3, 0, 3): b.box((lx, 2.5, 3.9), (1.2, 0.15, 0.03), (1, 1, 0.95), emit=2.0)
     b.point((0, 1, 3.5), 350, (1, 0.97, 0.92), 2.0); b.sun((0.8, 0.2, 2.0), 0.8)
-    cams = {'aisle': ((0.5, -4.5, 1.8), (0, 2.5, 1.0), 28), 'fruit': ((-1, -1.2, 1.7), (-1.5, 1.0, 1.0), 30), 'staple': ((0, 1.6, 1.5), (0, 5.2, 1.3), 30)}
+    cams = {'aisle': ((0.5, -4.5, 1.8), (0, 2.5, 1.0), 28), 'fruit': ((-1, -1.2, 1.7), (-1.5, 1.0, 1.0), 30), 'staple': ((0, 0.2, 1.9), (0, 5.3, 1.15), 22)}
     _cam(b, v, cams, 'aisle')
 
 
 # ---------------- 場面：朝ごはん ----------------
 def breakfast(b, v):
     b.reset(sky=(0.98, 0.94, 0.86), sky_strength=0.6)
-    b.box((0, 0, -0.02), (3, 3, 0.02), wood_mat(b, (0.7, 0.5, 0.33), 40))
-    b.cyl((-0.25, 0.05, 0.035), 0.12, 0.07, (0.2, 0.28, 0.5)); b.ball((-0.25, 0.05, 0.075), 0.1, (1, 1, 0.98), scale=(1, 1, 0.45))  # ごはん（茶わん）
-    b.box((0.2, 0.0, 0.015), (0.11, 0.11, 0.012), (0.95, 0.85, 0.65), bevel=0.01)                                                    # 食パン
+    b.box((0, 0, -0.02), (3, 3, 0.02), wood_mat(b, (0.7, 0.5, 0.33), 12))
+    b.cone((-0.25, 0.05, 0.045), 0.05, 0.11, 0.09, (0.2, 0.28, 0.5), verts=16)                                   # 茶わん（上が広い）
+    b.ball((-0.25, 0.05, 0.088), 0.1, (1, 1, 0.97), scale=(1, 1, 0.42), subdiv=3)                              # ごはん（山盛り）
+    b.cyl((0.2, 0.0, 0.004), 0.16, 0.008, (0.97, 0.97, 0.97), verts=16)                                          # 皿
+    b.box((0.2, 0.0, 0.02), (0.1, 0.1, 0.012), (0.98, 0.9, 0.72), bevel=0.012)                                  # 食パン（白い中身）
+    b.ball((0.2, 0.1, 0.02), 0.1, (0.75, 0.48, 0.22), scale=(1.05, 0.45, 0.14), subdiv=2)                       # 山形の耳
     if v.get('jam', True):
-        b.cyl((0.45, 0.2, 0.07), 0.06, 0.14, (0.8, 0.1, 0.18)); b.cyl((0.45, 0.2, 0.15), 0.065, 0.025, (0.95, 0.95, 0.95))       # イチゴジャム
-        b.box((0.2, 0.0, 0.03), (0.09, 0.09, 0.004), (0.85, 0.1, 0.2))
+        b.box((0.2, -0.005, 0.034), (0.085, 0.085, 0.004), (0.85, 0.08, 0.18))                                  # パンにジャム
+        b.cyl((0.45, 0.2, 0.06), 0.055, 0.12, (0.8, 0.06, 0.16)); b.cyl((0.45, 0.2, 0.13), 0.06, 0.025, (0.95, 0.78, 0.2))   # ジャムのびん＋ふた
+        b.box((0.45, 0.143, 0.06), (0.04, 0.004, 0.03), (1, 1, 0.96)); strawberry(b, (0.45, 0.138, 0.06), 0.018)  # ラベル（イチゴの絵）
+    else:
+        b.cyl((0.45, 0.2, 0.06), 0.055, 0.12, glass_mat(b)); b.cyl((0.45, 0.2, 0.13), 0.06, 0.025, (0.75, 0.75, 0.75))  # からっぽのびん
     if v.get('fruit', True):
-        for k, (fx, fy, col) in enumerate(((0.0, 0.35, (0.9, 0.15, 0.15)), (-0.12, 0.4, (0.95, 0.2, 0.3)), (0.1, 0.42, (0.98, 0.6, 0.1)))):
-            b.ball((fx, fy, 0.05), 0.05, col)
-    b.cyl((-0.6, 0.3, 0.06), 0.05, 0.12, (0.95, 0.95, 0.97))  # コップ
+        b.cyl((0.0, 0.38, 0.005), 0.11, 0.01, (0.97, 0.97, 0.97), verts=16)
+        for fx, fy in ((-0.04, 0.36), (0.04, 0.38), (0.0, 0.43)): strawberry(b, (fx, fy, 0.04), 0.035)
+    b.cyl((-0.6, 0.3, 0.06), 0.05, 0.12, glass_mat(b))  # コップ
     b.point((0.3, -0.5, 1.2), 60, (1, 0.94, 0.82), 0.5); b.sun((0.9, 0.3, 2.0), 2.0)
-    cams = {'table': ((0.1, -0.9, 0.55), (0, 0.15, 0.03), 30), 'close': ((0.12, -0.62, 0.36), (0.08, 0.1, 0.04), 35)}
+    cams = {'table': ((0.1, -0.9, 0.55), (0, 0.15, 0.03), 30), 'close': ((0.08, -0.85, 0.5), (0.1, 0.12, 0.03), 24)}
     _cam(b, v, cams, 'table')
 
 
