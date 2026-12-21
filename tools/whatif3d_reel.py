@@ -227,6 +227,7 @@ def whatif3d_reel(c, out, tmp):
     TITLE_T = c.get('title_secs') or (times[0][1] + 0.2)
     for sh in shots:  # 動画全体のテイスト（例 "lowline"）を各場面に
         if c.get('style'): sh['r'].setdefault('style', c['style'])
+        if c.get('style') and not sh['r'].get('anim'): sh['r']['anim'] = {'auto': 14}  # ローポリ（軽い）なら全カットを動かす（オーナー 12/21）
     plates = [plate_anim(sh['r'], times[i][1]) if sh['r'].get('anim') else plate(sh['r']) for i, sh in enumerate(shots)]
     nfr = int(DUR * FPS)
     for fi in range(nfr):

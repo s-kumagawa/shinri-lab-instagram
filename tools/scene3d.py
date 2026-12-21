@@ -275,8 +275,7 @@ def earth_mat(b, marble=False):
 
 def earth(b, v):
     bpy = b.bpy; b.reset(sky=(0.0, 0.0, 0.01), sky_strength=1.0)
-    bpy.ops.mesh.primitive_uv_sphere_add(radius=10, segments=96, ring_count=48); e = bpy.context.object; bpy.ops.object.shade_smooth()
-    e.data.materials.append(earth_mat(b))
+    b.group('planet', (0, 0, 0)); e = b.ball((0, 0, 0), 10, earth_mat(b), subdiv=4); b.end()
     bpy.ops.mesh.primitive_uv_sphere_add(radius=10.35, segments=64, ring_count=32); a = bpy.context.object; bpy.ops.object.shade_smooth()
     am = bpy.data.materials.new('atm'); am.use_nodes = True; an = am.node_tree; an.nodes.remove(an.nodes['Principled BSDF'])
     em = an.nodes.new('ShaderNodeEmission'); em.inputs['Color'].default_value = (0.35, 0.6, 1, 1); em.inputs['Strength'].default_value = 0.6
@@ -436,13 +435,27 @@ def render_anim(spec, dur, outdir, fps=12, res=(540, 960), samples=8):
     an = spec.get('anim', {}); ek = an.get('ease', 'inout'); n = max(2, int(round(dur * fps)))
     os.makedirs(outdir, exist_ok=True); files = []
     base = {name: tuple(e.location) for name, e in b.tags.items()}  # 動かす前の位置（hop の基準）
+    cm = dict(an.get('cam', {}))
+    if an.get('auto') and not any(k in cm for k in ('loc', 'orbit')):  # 指定がないカットも必ず動かす：ゆっくり回り込みながら寄る
+        a = float(an['auto']); cm['orbit'] = {'deg': [-a / 2, a / 2], 'dist': [1.0, 0.9]}
+    objs = dict(an.get('objs', {}))
+    if 'planet' in b.tags and 'planet' not in objs: objs['planet'] = {'spin': 25, 'ease': 'linear'}   # 地球は回し続ける
+    if 'mina' in b.tags and 'mina' not in objs: objs['mina'] = {'sway': 6}                           # 人物は少しきょろきょろ
+    L0 = tuple(b.cam.location); T0 = tuple(b.cam_t.location); hand = an.get('handheld', 0.004)
     for f in range(n):
         k0 = f / (n - 1); k = _ease(k0, ek)
-        cm = an.get('cam', {})
-        if 'loc' in cm: b.cam.location = _lerp(*cm['loc'], k)
         if 'target' in cm: b.cam_t.location = _lerp(*cm['target'], k)
+        if 'orbit' in cm:  # 注視点のまわりを回る（deg：角度、dist：距離の倍率、rise：高さの変化）
+            ob = cm['orbit']; T = tuple(b.cam_t.location); a = math.radians(_lerp(*ob.get('deg', [0, 0]), k))
+            dx, dy, dz = L0[0] - T0[0], L0[1] - T0[1], L0[2] - T0[2]; m = _lerp(*ob.get('dist', [1, 1]), k)
+            rx, ry = dx * math.cos(a) - dy * math.sin(a), dx * math.sin(a) + dy * math.cos(a)
+            b.cam.location = (T[0] + rx * m, T[1] + ry * m, T[2] + dz * m + _lerp(*ob.get('rise', [0, 0]), k))
+        elif 'loc' in cm: b.cam.location = _lerp(*cm['loc'], k)
         if 'lens' in cm: b.cam.data.lens = _lerp(*cm['lens'], k)
-        for name, o in an.get('objs', {}).items():
+        if hand:  # 手持ちカメラのような小さなゆれ
+            d = math.dist(tuple(b.cam.location), tuple(b.cam_t.location)) * hand; t = f / fps
+            b.cam.location = (b.cam.location[0] + d * math.sin(t * 2.1), b.cam.location[1], b.cam.location[2] + d * math.sin(t * 1.7 + 1))
+        for name, o in objs.items():
             e = b.tags.get(name)
             if e is None: continue
             kk = _ease(k0, o.get('ease', ek))
@@ -450,6 +463,12 @@ def render_anim(spec, dur, outdir, fps=12, res=(540, 960), samples=8):
             if 'scale' in o: sv = _lerp(*o['scale'], kk); e.scale = (sv, sv, sv)
             if 'rz' in o: e.rotation_euler[2] = math.radians(_lerp(*o['rz'], kk))
             if 'rx' in o: e.rotation_euler[0] = math.radians(_lerp(*o['rx'], kk))
+            if 'spin' in o: e.rotation_euler[2] = math.radians(o['spin'] * kk)
+            if 'circle' in o:  # 中心のまわりを回る（月が地球のまわりを回る など）
+                cx, cy = o['circle']['center']; a = math.radians(_lerp(*o['circle']['deg'], kk)); bx, by, bz = base[name]
+                rx, ry = bx - cx, by - cy; e.location = (cx + rx * math.cos(a) - ry * math.sin(a), cy + rx * math.sin(a) + ry * math.cos(a), e.location[2])
+            if 'sway' in o: e.rotation_euler[2] = math.radians(o['sway'] * math.sin(k0 * math.pi * 2))
+            if o.get('bob'): e.location[2] += math.sin(k0 * math.pi * 2 * o.get('bobs', 2)) * o['bob']
             if o.get('hop'): e.location[2] += abs(math.sin(k0 * math.pi * o.get('hops', 3))) * o['hop']
         path = os.path.join(outdir, f'f{f:03d}.png')
         if not os.path.exists(path): b.render(path)  # 途中で止まっても、描けたコマから再開できる
