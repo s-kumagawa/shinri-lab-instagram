@@ -10,7 +10,7 @@ import os, math, random, subprocess, sys
 
 RES = (720, 1280)
 STYLE = {'name': 'smooth'}  # spec['style']：smooth（従来）/ lowpoly（ローポリ）/ lowline（ローポリ＋輪郭線）
-VERSION = 3  # 見た目を変えたら上げる（キャッシュの作り直し）
+VERSION = 4  # 見た目を変えたら上げる（キャッシュの作り直し）
 SAMPLES = 12
 MINT = (0.35, 0.75, 0.66); YELLOW = (0.95, 0.70, 0.17); BLUE = (0.36, 0.50, 0.84); GRAY = (0.70, 0.71, 0.76)
 
@@ -47,9 +47,9 @@ class B:
         sc.view_settings.view_transform = 'Standard'; sc.view_settings.look = 'None'  # 色を鮮やかに（アニメ調）
         sc.view_settings.exposure = 0.0
         if STYLE['name'] != 'smooth':  # ローポリ：面がはっきり出る分、サンプル少なめでもきれい＝軽い
-            sc.cycles.samples = 6; sc.cycles.max_bounces = 2; sc.render.resolution_x, sc.render.resolution_y = (540, 960)
+            sc.cycles.samples = 4; sc.cycles.max_bounces = 2; sc.render.resolution_x, sc.render.resolution_y = (1080, 1920)  # 投稿サイズのまま描く（12/21 オーナー：解像度が低く見える）
         if STYLE['name'] == 'lowline':  # 輪郭線（Freestyle）
-            sc.render.use_freestyle = True; sc.render.line_thickness_mode = 'ABSOLUTE'; sc.render.line_thickness = 1.4
+            sc.render.use_freestyle = True; sc.render.line_thickness_mode = 'ABSOLUTE'; sc.render.line_thickness = 2.2
             fs = bpy.context.view_layer.freestyle_settings
             ls = fs.linesets[0] if len(fs.linesets) else fs.linesets.new('l'); ls.select_by_visibility = True
             if ls.linestyle is None: ls.linestyle = bpy.data.linestyles.new('ls')
@@ -431,7 +431,8 @@ def render_anim(spec, dur, outdir, fps=12, res=(540, 960), samples=8):
     SCENES[spec['scene']](b, spec)
     if spec.get('phone'):
         ph = spec['phone']; phone(b, tuple(ph['at']), float(ph['h']), math.radians(ph.get('rz', 0)))
-    sc = b.sc; sc.render.resolution_x, sc.render.resolution_y = res; sc.cycles.samples = samples if STYLE['name'] == 'smooth' else min(samples, 6)
+    sc = b.sc
+    if STYLE['name'] == 'smooth': sc.render.resolution_x, sc.render.resolution_y = res; sc.cycles.samples = samples  # ローポリは reset() の設定（1080x1920）のまま
     an = spec.get('anim', {}); ek = an.get('ease', 'inout'); n = max(2, int(round(dur * fps)))
     os.makedirs(outdir, exist_ok=True); files = []
     base = {name: tuple(e.location) for name, e in b.tags.items()}  # 動かす前の位置（hop の基準）
