@@ -2387,6 +2387,22 @@
    "ig_reels_avg_watch_time": 12415,
    "reels_skip_rate": 43.7,
    "reposts": 0
+  },
+  "d7": {
+   "auto": true,
+   "age_h": 168,
+   "measured_at": "2026-12-21T19:46",
+   "reach": 139,
+   "views": 152,
+   "likes": 0,
+   "comments": 0,
+   "saved": 0,
+   "shares": 0,
+   "follows": null,
+   "profile_visits": null,
+   "ig_reels_avg_watch_time": 12159,
+   "reels_skip_rate": 44.5,
+   "reposts": 0
   }
  },
  {
@@ -2581,6 +2597,23 @@
   "hypotheses": [
    "E016"
   ],
-  "duration": 49.698095238095235
+  "duration": 49.698095238095235,
+  "d1": {
+   "auto": true,
+   "age_h": 24,
+   "measured_at": "2026-12-21T19:46",
+   "reach": 1194,
+   "views": 1340,
+   "likes": 5,
+   "comments": 0,
+   "saved": 0,
+   "shares": 0,
+   "follows": null,
+   "profile_visits": null,
+   "ig_reels_avg_watch_time": 22320,
+   "reels_skip_rate": 36,
+   "reposts": 0
+  },
+  "follower_delta_d1": 0
  }
 ]
