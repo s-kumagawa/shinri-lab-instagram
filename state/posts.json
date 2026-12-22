@@ -2458,6 +2458,22 @@
    "ig_reels_avg_watch_time": 14338,
    "reels_skip_rate": 44.1,
    "reposts": 0
+  },
+  "d7": {
+   "auto": true,
+   "age_h": 168,
+   "measured_at": "2026-12-22T19:45",
+   "reach": 165,
+   "views": 184,
+   "likes": 0,
+   "comments": 0,
+   "saved": 0,
+   "shares": 0,
+   "follows": null,
+   "profile_visits": null,
+   "ig_reels_avg_watch_time": 14325,
+   "reels_skip_rate": 44.2,
+   "reposts": 0
   }
  },
  {
