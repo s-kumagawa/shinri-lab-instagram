@@ -548,6 +548,7 @@ def field(b, v):
     if v.get('mina'):
         mx, my = v.get('mina_at', [0, 0]); rz = math.radians(v.get('mina_rz', 180))
         b.group('mina', (mx, my, 0)); palm = person(b, (mx, my, 0), MINT, v['mina'], rz=rz)
+        if v['mina'] == 'sit': b.box((mx, my - 0.02, 0.22), (0.32, 0.26, 0.22), (0.62, 0.6, 0.58), bevel=0.05)   # すわる石
         if v.get('hold') and palm:  # ローポリ：human の手のひらにのせる（名前 'marble' で位置を追える）
             b.end(); b.group('marble', (palm[0], palm[1], palm[2] - 0.002)); b.ball((palm[0], palm[1], palm[2] - 0.002), 0.0075, earth_mat(b, marble=True), subdiv=3)
             b.hand = ((palm[0] + 0.25 * math.cos(rz + 1.2), palm[1] + 0.25 * math.sin(rz + 1.2), palm[2] + 0.12), palm)

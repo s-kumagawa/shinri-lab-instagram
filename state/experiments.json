@@ -237,5 +237,19 @@
   "min_n": 3,
   "threshold": 0.2,
   "note": "もしも型 v3 の中で比べる。control は 12/12〜12/16 の5本（自由回答）。いいね率も併記"
+ },
+ {
+  "id": "E017",
+  "status": "running",
+  "started": "2026-12-23",
+  "kind": "structure",
+  "hypothesis": "事実を並べる台本から、主人公が目的に向かって進み・つまずき・予想を裏切られて答えにたどり着く物語の台本（docs/story_scheme.md）に変えると、続きが気になって平均視聴時間が延び、いいね率も上がる",
+  "variable": "structure",
+  "control": "facts_list",
+  "treatment": "story",
+  "metric": "avg_watch_s",
+  "min_n": 3,
+  "threshold": 0.15,
+  "note": "2026-12-22 オーナー指摘「淡々と事実を羅列しているだけ」。control は 3D 動画の 051v（アリ：平均22.3秒・3秒スキップ36%）と、それ以前のもしも型。3秒スキップ率・いいね率・シェア率も併記"
  }
 ]
