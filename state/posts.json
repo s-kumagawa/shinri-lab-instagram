@@ -2663,5 +2663,32 @@
    "reels_skip_rate": 36.1,
    "reposts": 0
   }
+ },
+ {
+  "media_id": "18056251544623099",
+  "permalink": "https://www.instagram.com/reel/DhSdDzfhAun/",
+  "timestamp": "2026-12-23T10:51:38+0000",
+  "type": "reel",
+  "slug": "2026-12-23_whatif3d-marble",
+  "topic": "雑学",
+  "hook": "地球がビー玉なら、となりの星まで歩いて行ける？",
+  "test": null,
+  "series": "whatif",
+  "format": "whatif3d",
+  "vars": {
+   "concept": "whatif",
+   "format": "whatif3d_anim",
+   "voice": "voicevox",
+   "visual": "3d_anim_lowline",
+   "ask": "choice",
+   "theme": "宇宙・地球",
+   "structure": "物語（目的→前進→つまずき→予想→裏切り→答え）"
+  },
+  "hypothesis": "E016",
+  "hypotheses": [
+   "E016",
+   "E017"
+  ],
+  "duration": 56.103424036281176
  }
 ]
