@@ -291,7 +291,7 @@ def band_mat(b, cols, scale=6.0):
 def earth(b, v):
     bpy = b.bpy; b.reset(sky=(0.0, 0.0, 0.01), sky_strength=1.0)
     b.group('planet', (0, 0, 0)); e = b.ball((0, 0, 0), 10, earth_mat(b), subdiv=4); b.end()
-    bpy.ops.mesh.primitive_uv_sphere_add(radius=10.35, segments=64, ring_count=32); a = bpy.context.object; bpy.ops.object.shade_smooth()
+    bpy.ops.mesh.primitive_uv_sphere_add(radius=10.157 if v.get('spike') is not None else 10.35, segments=128 if v.get('spike') is not None else 64, ring_count=64 if v.get('spike') is not None else 32); a = bpy.context.object; bpy.ops.object.shade_smooth()  # spike：大気の光る縁＝高さ100km（宇宙の入り口）
     am = bpy.data.materials.new('atm'); am.use_nodes = True; an = am.node_tree; an.nodes.remove(an.nodes['Principled BSDF'])
     em = an.nodes.new('ShaderNodeEmission'); em.inputs['Color'].default_value = (0.35, 0.6, 1, 1); em.inputs['Strength'].default_value = 0.6
     tr = an.nodes.new('ShaderNodeBsdfTransparent'); mix = an.nodes.new('ShaderNodeMixShader'); lw = an.nodes.new('ShaderNodeLayerWeight'); lw.inputs['Blend'].default_value = 0.25
@@ -302,6 +302,11 @@ def earth(b, v):
         th, ph = rnd.uniform(0, 6.28), rnd.uniform(-1.2, 1.2); r = 200
         b.ball((r * math.cos(th) * math.cos(ph), 60 + r * math.sin(ph) * 0.3 + 120, r * math.sin(th) * math.cos(ph) * 0.6), 0.5, (1, 1, 1), emit=8)
     b.sun((0.6, -0.5, 0.9), 4.0)
+    if v.get('spike') is not None:  # 北極から上へのびる1円玉の柱（地球の半径10＝6,371km。太さは強調）
+        km = float(v['spike']); h = km / 637.1
+        b.group('spike', (0, 0, 9.98)); b.cyl((0, 0, 9.98 + (h + 0.02) / 2), 0.02, h + 0.02, (1.0, 0.86, 0.35), verts=8, emit=2.0); b.end()
+        b.camera(*{'limb': ((0, -1.0, 10.1), (0, 0, 10.02), 30), 'far': ((0, -4.2, 10.75), (0, 0, 10.0), 30)}[v.get('cam', 'limb')])
+        return
     b.camera((0, -38, 6), (0, 0, 2), 50)
 
 
@@ -477,6 +482,7 @@ def render_anim(spec, dur, outdir, fps=12, res=(540, 960), samples=8):
             kk = _ease(k0, o.get('ease', ek))
             e.location = _lerp(*o['loc'], kk) if 'loc' in o else base[name]
             if 'scale' in o: sv = _lerp(*o['scale'], kk); e.scale = (sv, sv, sv)
+            if 'sz' in o: e.scale[2] = _lerp(*o['sz'], kk)   # 縦だけのびる（積み上がる柱）
             if 'rz' in o: e.rotation_euler[2] = math.radians(_lerp(*o['rz'], kk))
             if 'rx' in o: e.rotation_euler[0] = math.radians(_lerp(*o['rx'], kk))
             if 'spin' in o: e.rotation_euler[2] = math.radians(o['spin'] * kk)
@@ -557,6 +563,7 @@ def field(b, v):
             hx, hy = R(0.22, 0.48); b.ball((hx, hy, 1.19), 0.0075, (0.15, 0.4, 0.85), emit=0.3)
             cx, cy = R(0.1, 0.8); b.hand = ((cx, cy, 1.45), (hx, hy, 1.18))
         b.end()
+    if v.get('stack'): coin_stack(b, v['stack'])
     b.sun((0.9, 0.2, 2.3), 3.2, (1, 0.93, 0.8))
     cams = {'wide': ((4, -9, 2.2), (0, 2, 1.0), 28), 'hand': (*getattr(b, 'hand', ((0.2, -0.5, 0.9), (0.36, 0.1, 0.79))), 50),
             'sun': ((1.5, -6, 1.6), (0, 176, 1.2), 80), 'aerial': ((-30, -60, 45), (0, 70, 0), 30), 'map': ((0, -2500, 3000), (0, 1200, 0), 35)}
@@ -798,7 +805,93 @@ def breakfast(b, v):
     _cam(b, v, cams, 'table')
 
 
-SCENES = {'farm': farm, 'market': market, 'breakfast': breakfast, 'island': island, 'field': field, 'kitchen': kitchen, 'tabletop': tabletop, 'bedroom': bedroom, 'house': house, 'city': city, 'nature': nature, 'earth': earth}
+# ---------------- 1円玉（2026-12-24 企画：1円玉を積み上げたら宇宙まで届く？） ----------------
+COIN = (0.8, 0.82, 0.86)
+
+
+def coin(b, loc, r=1.0, t=0.15, rot=(0, 0, 0)):
+    """1円玉1枚（直径2cm・厚さ約1.5mm、単位 cm）。輪郭線が出るよう16角形"""
+    bpy = b.bpy; bpy.ops.mesh.primitive_cylinder_add(radius=r, depth=t, location=loc, rotation=rot, vertices=16)
+    o = bpy.context.object; b._fin(o, b.mat(COIN, 0.15, 0.5)); return o
+
+
+def coin_stack(b, st):
+    """st = [x, y, 高さ, 太さ(半径)]：根元を原点にした名前 'stack' の柱。anim の sz で下からのびる"""
+    x, y, h, r = st[:4]
+    b.group('stack', (x, y, 0)); b.cyl((x, y, h / 2), r, h, COIN, verts=8, emit=0.35)
+    b.cyl((x, y, h + r * 0.06), r * 1.25, r * 0.12, (0.95, 0.85, 0.35), verts=8, emit=0.6); b.end()   # てっぺんの目印
+
+
+def bar(b, a, c, r, col, emit=0.8):
+    """a から c への細い棒（高さの目印の線）"""
+    ax, ay, az = a; cx, cy, cz = c; dx, dy, dz = cx - ax, cy - ay, cz - az; L = math.sqrt(dx * dx + dy * dy + dz * dz)
+    o = b.cyl(((ax + cx) / 2, (ay + cy) / 2, (az + cz) / 2), r, L, col, verts=8, emit=emit)
+    o.rotation_euler = (math.acos(max(-1, min(1, dz / L))), 0, math.atan2(dy, dx) + math.pi / 2)
+    return o
+
+
+def desk(b, v):
+    """机の上（単位 cm）：ぶたの貯金箱と、積み上げた1円玉"""
+    b.reset(sky=(0.95, 0.9, 0.82), sky_strength=0.55)
+    b.box((0, 20, -5), (80, 60, 5), wood_mat(b, (0.62, 0.42, 0.26), 70))       # 天板（上面 z=0）
+    b.box((0, 20, -230), (400, 400, 2), wood_mat(b, (0.68, 0.5, 0.33), 200))
+    b.box((0, 160, 0), (400, 2, 300), (0.93, 0.9, 0.84))                        # 奥の壁
+    n = int(v.get('n', 40)); t = 0.15
+    b.group('stack', (0, 0, 0))
+    rnd = random.Random(5)
+    for i in range(n): coin(b, (rnd.uniform(-0.04, 0.04), rnd.uniform(-0.04, 0.04), t / 2 + i * t), rot=(0, 0, rnd.uniform(0, 1)))
+    b.end()
+    if v.get('drop'):  # いまから積む1枚（名前 'coin'）
+        b.group('coin', (0, 0, n * t + 4)); coin(b, (0, 0, n * t + 4), rot=(0.25, 0.1, 0)); b.end()
+    for x, y, a in ((-5, -3, 0.3), (4, -4, 1.0), (6, 2, 2.0), (-7, 3, 0.7), (3, -7, 2.5), (-3, -8, 1.4)):  # 散らばった1円玉
+        coin(b, (x, y, t / 2), rot=(0, 0, a))
+    pk = (0.98, 0.62, 0.7); px, py = v.get('pig', [-14, 12])                    # ぶたの貯金箱
+    b.ball((px, py, 7), 6.5, pk, scale=(1.3, 1, 1), subdiv=2)
+    b.cyl((px + 8.2, py, 7), 2.2, 1.6, (0.95, 0.5, 0.6), rot=(0, math.pi / 2, 0), verts=12)
+    for dy in (-0.8, 0.8): b.ball((px + 9.05, py + dy, 7.1), 0.4, (0.4, 0.2, 0.25))
+    for dy in (-2.6, 2.6):
+        b.cone((px + 5, py + dy, 12.2), 1.6, 0, 2.6, pk, verts=4); b.ball((px + 7, py + dy, 9.2), 0.5, (0.12, 0.1, 0.12))
+        for dx in (-4, 4): b.cyl((px + dx, py + dy, 1.0), 1.0, 2.0, pk, verts=8)
+    b.box((px - 1, py, 13.4), (2.0, 0.35, 0.3), (0.3, 0.15, 0.2))              # お金を入れる口
+    b.point((10, -20, 60), 9000, (1, 0.92, 0.8), 8); b.sun((0.85, 0.25, 2.4), 2.2, (1, 0.88, 0.72))
+    cams = {'macro': ((5, -14, 4), (0, 0, 3), 35), 'up': ((3, -9, 1.5), (0, 0, 6), 24), 'top': ((2, -6, 14), (0, 0, 6), 30)}
+    _cam(b, v, cams, 'macro')
+
+
+def skyline(b, v):
+    """街と東京スカイツリー（634m）と富士山（3,776m）。単位 m。1円玉の柱は太さを強調して描く"""
+    b.reset(sky=(0.42, 0.64, 1.0), sky_strength=0.7)
+    b.box((0, 20000, -1), (80000, 80000, 1), (0.36, 0.55, 0.3))                  # 地面
+    rnd = random.Random(11)
+    for _ in range(260):                                                       # 街のビル
+        x, y = rnd.uniform(-1500, 1500), rnd.uniform(-900, 2200)
+        if abs(x) < 120 and abs(y) < 120: continue
+        if abs(x + 350) < 60 and abs(y - 150) < 60: continue
+        h = rnd.choice([12, 20, 30, 45, 60, 90]); w = rnd.uniform(14, 30)
+        b.box((x, y, h / 2), (w / 2, w / 2, h / 2), rnd.choice([(0.85, 0.86, 0.9), (0.78, 0.8, 0.86), (0.92, 0.88, 0.8), (0.7, 0.76, 0.84)]))
+    st = (0.86, 0.92, 1.0)                                                      # スカイツリー（白っぽい青）
+    b.group('skytree', (0, 0, 0))
+    b.cone((0, 0, 175), 40, 9, 350, st, verts=3)                               # 足元は三角形
+    b.cyl((0, 0, 400), 9, 100, st, verts=8)
+    b.cyl((0, 0, 350), 20, 16, (0.72, 0.8, 0.9), verts=12)                      # 第1展望台（350m）
+    b.cyl((0, 0, 450), 14, 8, (0.72, 0.8, 0.9), verts=12)                       # 第2展望台（450m）
+    b.cone((0, 0, 542), 7, 2.5, 184, st, verts=8)                               # 上の細い部分〜634m
+    b.end(); b.group('skytree_top', (0, 0, 634)); b.end()
+    fy = 26000; fu = (0.22, 0.3, 0.52)                                         # 富士山
+    b.group('fuji', (0, fy, 3776))   # 高さ 3,776m は実寸。縦長の画面に入るよう横はばは約半分に縮める
+    for r1, r2, z1, z2, col in ((5400, 2350, 0, 1300, fu), (2350, 950, 1300, 2700, fu), (950, 200, 2700, 3776, fu), (745, 205, 3050, 3776, (0.96, 0.97, 1.0))):
+        if col != fu: r1 *= 1.03
+        b.cone((0, fy, (z1 + z2) / 2), r1, r2, z2 - z1, col, verts=16)
+    b.end()
+    if v.get('stack'): coin_stack(b, v['stack'])
+    if v.get('level'):  # 富士山のてっぺんの高さに横線
+        sx, sy = v['stack'][:2]; bar(b, (sx, sy, 3776), (0, fy, 3776), 25, (1.0, 0.85, 0.2))
+    b.sun((0.9, 0.2, 2.3), 3.2, (1, 0.93, 0.8))
+    cams = {'tree': ((-900, -1500, 120), (-170, 0, 620), 26), 'fuji': ((-2600, 9000, 300), (-2600, 26000, 2600), 42)}
+    _cam(b, v, cams, 'tree')
+
+
+SCENES = {'desk': desk, 'skyline': skyline, 'farm': farm, 'market': market, 'breakfast': breakfast, 'island': island, 'field': field, 'kitchen': kitchen, 'tabletop': tabletop, 'bedroom': bedroom, 'house': house, 'city': city, 'nature': nature, 'earth': earth}
 _b = None
 
 
