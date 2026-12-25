@@ -7,9 +7,10 @@ scene: bedroom / house / street / city / nature / earth
 
 入っていなければ `pip install bpy` を自動で行う（約300MB、30秒ほど）。"""
 import os, math, random, subprocess, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 RES = (720, 1280)
-STYLE = {'name': 'smooth', 'hq': False}  # hq：spec['hq']=True で高画質（光・空・地面のむら・線の強弱）。既存の動画は変わらない／ spec['style']：smooth（従来）/ lowpoly（ローポリ）/ lowline（ローポリ＋輪郭線）
+STYLE = {'name': 'smooth', 'hq': False, 'detail': False}  # hq：spec['hq']=True で高画質（光・空・地面のむら・線の強弱）。既存の動画は変わらない／ spec['style']：smooth（従来）/ lowpoly（ローポリ）/ lowline（ローポリ＋輪郭線）
 VERSION = 6  # 見た目を変えたら上げる（キャッシュの作り直し）
 SAMPLES = 12
 MINT = (0.35, 0.75, 0.66); YELLOW = (0.95, 0.70, 0.17); BLUE = (0.36, 0.50, 0.84); GRAY = (0.70, 0.71, 0.76)
@@ -49,7 +50,7 @@ class B:
         if STYLE['name'] != 'smooth':  # ローポリ：面がはっきり出る分、サンプル少なめでもきれい＝軽い
             sc.cycles.samples = 4; sc.cycles.max_bounces = 2; sc.render.resolution_x, sc.render.resolution_y = (1080, 1920)  # 投稿サイズのまま描く（12/21 オーナー：解像度が低く見える）
         if STYLE['name'] == 'lowline':  # 輪郭線（Freestyle）
-            sc.render.use_freestyle = True; sc.render.line_thickness_mode = 'ABSOLUTE'; sc.render.line_thickness = 2.2
+            sc.render.use_freestyle = True; sc.render.line_thickness_mode = 'ABSOLUTE'; sc.render.line_thickness = 1.4 if STYLE.get('detail') else 2.2
             fs = bpy.context.view_layer.freestyle_settings
             ls = fs.linesets[0] if len(fs.linesets) else fs.linesets.new('l'); ls.select_by_visibility = True
             if ls.linestyle is None: ls.linestyle = bpy.data.linestyles.new('ls')
@@ -80,9 +81,9 @@ class B:
             lp = N.new('ShaderNodeLightPath'); mx = N.new('ShaderNodeMixShader')
             L.new(lp.outputs['Is Camera Ray'], mx.inputs[0]); L.new(bg.outputs[0], mx.inputs[1]); L.new(b2.outputs[0], mx.inputs[2]); L.new(mx.outputs[0], out.inputs[0])
 
-    def vary(self, col, scale, amt=0.18):
+    def vary(self, col, scale, amt=0.18, force=False):
         """高画質：地面などの大きな面に、色のむら（芝生のはげ・まだら）をつける。hq でなければ普通の色"""
-        if not STYLE.get('hq'): return col
+        if not (STYLE.get('hq') or force): return col
         m = self.mat(tuple(col)).copy(); nt = m.node_tree; N = nt.nodes; L = nt.links; p = N['Principled BSDF']
         g = N.new('ShaderNodeNewGeometry'); nz = N.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = scale; nz.inputs['Detail'].default_value = 3
         L.new(g.outputs['Position'], nz.inputs['Vector']); cr = N.new('ShaderNodeValToRGB'); L.new(nz.outputs['Fac'], cr.inputs[0])
@@ -110,22 +111,24 @@ class B:
             o.parent = self.parent; o.matrix_parent_inverse = self.parent.matrix_world.inverted()
         o.data.materials.append(col if not isinstance(col, tuple) and not isinstance(col, list) else self.mat(col, emit, rough))
         if smooth and STYLE['name'] == 'smooth': self.bpy.ops.object.shade_smooth()
+        elif smooth and STYLE.get('detail'): self.bpy.ops.object.shade_smooth_by_angle(angle=0.7)   # 細部モード：丸い物はなめらか
         return o
 
     def box(self, loc, size, col, rot=(0, 0, 0), emit=0.0, rough=0.75, bevel=0.0):
         bpy = self.bpy; bpy.ops.mesh.primitive_cube_add(location=loc, rotation=rot); o = bpy.context.object; o.scale = size
         if bevel:
-            md = o.modifiers.new('b', 'BEVEL'); md.width = bevel; md.segments = 3 if STYLE['name'] == 'smooth' else 1
+            md = o.modifiers.new('b', 'BEVEL'); md.width = bevel; md.segments = 3 if STYLE['name'] == 'smooth' else (2 if STYLE.get('detail') else 1)
         return self._fin(o, col, emit, rough)
 
     def cyl(self, loc, r, depth, col, rot=(0, 0, 0), verts=24, emit=0.0):
-        if STYLE['name'] != 'smooth': verts = min(verts, 7)
+        if STYLE.get('detail'): verts = max(verts, 16)
+        elif STYLE['name'] != 'smooth': verts = min(verts, 7)
         bpy = self.bpy; bpy.ops.mesh.primitive_cylinder_add(radius=r, depth=depth, location=loc, rotation=rot, vertices=verts)
         return self._fin(bpy.context.object, col, emit, smooth=verts > 12)
 
     def ball(self, loc, r, col, emit=0.0, scale=(1, 1, 1), subdiv=None):
         bpy = self.bpy
-        if STYLE['name'] != 'smooth': bpy.ops.mesh.primitive_ico_sphere_add(radius=r, location=loc, subdivisions=subdiv or (1 if r < 0.4 else 2))
+        if STYLE['name'] != 'smooth': bpy.ops.mesh.primitive_ico_sphere_add(radius=r, location=loc, subdivisions=(subdiv or (1 if r < 0.4 else 2)) + (2 if STYLE.get('detail') else 0))
         else: bpy.ops.mesh.primitive_uv_sphere_add(radius=r, location=loc, segments=32, ring_count=16)
         o = bpy.context.object; o.scale = scale; return self._fin(o, col, emit, smooth=True)
 
@@ -166,6 +169,9 @@ class B:
 def person(b, loc, col, pose='stand', rz=0.0, s=1.0):
     """足元 loc、高さ約1.7*s。pose: stand / lie / sit / cheer / ears / stretch / walk / show
     ローポリのときは、人に見える human()（服・髪・顔なし）で描く（2026-12-21 オーナー）"""
+    if STYLE.get('detail') and pose != 'lie':  # 細部モード（12/25 オーナー）：顔・指・服のある人物
+        import detail3d
+        return detail3d.human(b, loc, rz, {'ears': 'stand'}.get(pose, pose), top=col, s=s)
     if STYLE['name'] != 'smooth' and pose != 'lie':
         return human(b, loc, rz, {'ears': 'stand'}.get(pose, pose), top=col, s=s, look='dressed')
     x0, y0, z0 = loc; c, sn = math.cos(rz), math.sin(rz)
@@ -482,7 +488,7 @@ def render_anim(spec, dur, outdir, fps=12, res=(540, 960), samples=8):
                         "objs": {"mina": {"loc": [a, b], "scale": [a, b], "rz": [a, b], "rx": [a, b], "hop": 高さ, "ease": "in"}}}
     場面を1回だけ組み、オブジェクトとカメラを動かしながら連番 PNG を描く。戻り値はファイルのリスト。"""
     global _b
-    _b = _b or B(); b = _b; STYLE['name'] = spec.get('style', 'smooth'); STYLE['hq'] = bool(spec.get('hq'))
+    _b = _b or B(); b = _b; STYLE['name'] = spec.get('style', 'smooth'); STYLE['hq'] = bool(spec.get('hq')); STYLE['detail'] = bool(spec.get('detail'))
     SCENES[spec['scene']](b, spec)
     if spec.get('phone'):
         ph = spec['phone']; phone(b, tuple(ph['at']), float(ph['h']), math.radians(ph.get('rz', 0)))
@@ -560,18 +566,25 @@ def _cam(b, v, cams, default):
 
 def field(b, v):
     b.reset(sky=(0.32, 0.58, 1.0), sky_strength=0.55)
-    b.box((0, 2500, -0.05), (6000, 6000, 0.05), b.vary((0.22, 0.42, 0.18), 0.5, 0.12))                                  # 芝生
+    b.box((0, 2500, -0.05), (6000, 6000, 0.05), b.vary((0.22, 0.42, 0.18), 0.5, 0.12, force=STYLE.get('detail')))                                  # 芝生
     o = b.cyl((0, 90, 0.01), 75, 0.02, (0.72, 0.45, 0.32), verts=96); o.scale[1] = 0.62       # トラック
     o = b.cyl((0, 90, 0.02), 63, 0.02, (0.36, 0.56, 0.3), verts=96); o.scale[1] = 0.55
     for i in range(5): b.box((-40 + i * 2.2, 43.5, 0.025), (0.05, 6, 0.01), (0.96, 0.96, 0.96))   # 白線
-    b.box((0, 210, 9), (60, 10, 9), (0.9, 0.88, 0.82))                                         # 校舎
-    for fx in range(-9, 10):
-        for fz in (4, 9, 14): b.box((fx * 6, 199.9, fz), (2, 0.1, 1.2), (0.45, 0.6, 0.8))
-    b.box((0, 199.8, 19.5), (5, 0.3, 2), (0.95, 0.95, 0.95)); b.cyl((0, 199.6, 19.5), 1.3, 0.2, (0.2, 0.2, 0.2), rot=(math.pi / 2, 0, 0))  # 時計
     rnd = random.Random(7)
-    for _ in range(40):
-        x = rnd.choice([-1, 1]) * rnd.uniform(90, 160); y = rnd.uniform(-60, 230)
-        b.cyl((x, y, 2), 0.3, 4, (0.45, 0.32, 0.22), verts=8); b.ball((x, y, 6), rnd.uniform(2.5, 3.5), (0.25, 0.48, 0.25))
+    if STYLE.get('detail'):  # 細部モード：窓わく・さく・時計のある校舎、枝と葉のかたまりのある木
+        import detail3d
+        detail3d.school(b, 0, 200, 120, 20, 18)
+        for i in range(40):
+            x = rnd.choice([-1, 1]) * rnd.uniform(90, 160); y = rnd.uniform(-60, 230)
+            detail3d.tree(b, (x, y, 0), rnd.uniform(7, 10), seed=i)
+    else:
+        b.box((0, 210, 9), (60, 10, 9), (0.9, 0.88, 0.82))                                         # 校舎
+        for fx in range(-9, 10):
+            for fz in (4, 9, 14): b.box((fx * 6, 199.9, fz), (2, 0.1, 1.2), (0.45, 0.6, 0.8))
+        b.box((0, 199.8, 19.5), (5, 0.3, 2), (0.95, 0.95, 0.95)); b.cyl((0, 199.6, 19.5), 1.3, 0.2, (0.2, 0.2, 0.2), rot=(math.pi / 2, 0, 0))  # 時計
+        for _ in range(40):
+            x = rnd.choice([-1, 1]) * rnd.uniform(90, 160); y = rnd.uniform(-60, 230)
+            b.cyl((x, y, 2), 0.3, 4, (0.45, 0.32, 0.22), verts=8); b.ball((x, y, 6), rnd.uniform(2.5, 3.5), (0.25, 0.48, 0.25))
     kinds = {'earth': (0.0075, (0.15, 0.4, 0.85), 0.9), 'moon': (0.002, (0.75, 0.75, 0.72), 0.6), 'sun': (0.82, (1.0, 0.55, 0.12), 3.5),
              'jupiter': (0.082, (0.85, 0.7, 0.52), 0), 'neptune': (0.029, (0.3, 0.45, 0.95), 0)}
     for it in v.get('objs', []):
@@ -932,7 +945,7 @@ _b = None
 
 def render(spec, path):
     global _b
-    _b = _b or B(); STYLE['name'] = spec.get('style', 'smooth'); STYLE['hq'] = bool(spec.get('hq'))
+    _b = _b or B(); STYLE['name'] = spec.get('style', 'smooth'); STYLE['hq'] = bool(spec.get('hq')); STYLE['detail'] = bool(spec.get('detail'))
     SCENES[spec['scene']](_b, spec)
     if spec.get('phone'):  # {"at": [x, y, z], "h": 高さ, "rz": 向き(度)}：大きくなっていくスマホ
         ph = spec['phone']; phone(_b, tuple(ph['at']), float(ph['h']), math.radians(ph.get('rz', 0)))
