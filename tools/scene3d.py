@@ -9,7 +9,7 @@ scene: bedroom / house / street / city / nature / earth
 import os, math, random, subprocess, sys
 
 RES = (720, 1280)
-STYLE = {'name': 'smooth'}  # spec['style']：smooth（従来）/ lowpoly（ローポリ）/ lowline（ローポリ＋輪郭線）
+STYLE = {'name': 'smooth', 'hq': False}  # hq：spec['hq']=True で高画質（光・空・地面のむら・線の強弱）。既存の動画は変わらない／ spec['style']：smooth（従来）/ lowpoly（ローポリ）/ lowline（ローポリ＋輪郭線）
 VERSION = 6  # 見た目を変えたら上げる（キャッシュの作り直し）
 SAMPLES = 12
 MINT = (0.35, 0.75, 0.66); YELLOW = (0.95, 0.70, 0.17); BLUE = (0.36, 0.50, 0.84); GRAY = (0.70, 0.71, 0.76)
@@ -39,7 +39,7 @@ class B:
 
     def reset(self, sky=(0.75, 0.83, 0.95), sky_strength=0.9):
         bpy = self.bpy
-        bpy.ops.wm.read_factory_settings(use_empty=True); self.mats = {}; self.parent = None; self.tags = {}
+        bpy.ops.wm.read_factory_settings(use_empty=True); self.mats = {}; self.parent = None; self.tags = {}; self._lsd = None
         sc = bpy.context.scene
         sc.render.engine = 'CYCLES'; sc.cycles.device = 'CPU'; sc.cycles.samples = SAMPLES
         sc.cycles.use_denoising = True; sc.cycles.max_bounces = 4
@@ -58,6 +58,38 @@ class B:
         w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True
         bg = w.node_tree.nodes['Background']; bg.inputs[0].default_value = (*sky, 1); bg.inputs[1].default_value = sky_strength
         self.sc = sc
+        if STYLE.get('hq'): self._hq(sky, sky_strength)
+
+    def _hq(self, sky, sky_strength):
+        """高画質：ノイズを減らす・色に深み・地平線がかすむ空・遠くの輪郭線は細く"""
+        bpy = self.bpy; sc = self.sc
+        sc.cycles.samples = 12; sc.cycles.max_bounces = 3; sc.cycles.denoiser = 'OPENIMAGEDENOISE'
+        sc.view_settings.look = 'Medium High Contrast'; sc.view_settings.exposure = -0.2
+        sc.cycles.use_fast_gi = True; sc.world.light_settings.ao_factor = 1.0; sc.world.light_settings.distance = 0.6  # すみ・接地面に影（AO）
+        if STYLE['name'] == 'lowline':
+            ls = bpy.context.view_layer.freestyle_settings.linesets[0].linestyle
+            md = ls.thickness_modifiers.new('d', 'DISTANCE_FROM_CAMERA'); md.mapping = 'LINEAR'; md.blend = 'MULTIPLY'
+            md.range_min, md.range_max = 0.0, 1.0; md.value_min, md.value_max = 1.25, 0.45; self._lsd = md
+        if max(sky) > 0.2:  # 昼の空：カメラに映る空だけ、地平線は白っぽく・上は濃く（照明は今まで通り）
+            nt = sc.world.node_tree; N = nt.nodes; L = nt.links; bg = N['Background']; out = N['World Output']
+            tc = N.new('ShaderNodeTexCoord'); sp = N.new('ShaderNodeSeparateXYZ'); L.new(tc.outputs['Generated'], sp.inputs[0])
+            cr = N.new('ShaderNodeValToRGB'); L.new(sp.outputs['Z'], cr.inputs[0]); e = cr.color_ramp
+            hz = tuple(min(1, c * 0.55 + 0.45) for c in sky); zn = tuple(c * 0.75 for c in sky)
+            e.elements[0].position = 0.0; e.elements[0].color = (*hz, 1); e.elements[1].position = 0.45; e.elements[1].color = (*zn, 1)
+            b2 = N.new('ShaderNodeBackground'); L.new(cr.outputs[0], b2.inputs[0]); b2.inputs[1].default_value = max(0.9, sky_strength * 1.6)
+            lp = N.new('ShaderNodeLightPath'); mx = N.new('ShaderNodeMixShader')
+            L.new(lp.outputs['Is Camera Ray'], mx.inputs[0]); L.new(bg.outputs[0], mx.inputs[1]); L.new(b2.outputs[0], mx.inputs[2]); L.new(mx.outputs[0], out.inputs[0])
+
+    def vary(self, col, scale, amt=0.18):
+        """高画質：地面などの大きな面に、色のむら（芝生のはげ・まだら）をつける。hq でなければ普通の色"""
+        if not STYLE.get('hq'): return col
+        m = self.mat(tuple(col)).copy(); nt = m.node_tree; N = nt.nodes; L = nt.links; p = N['Principled BSDF']
+        g = N.new('ShaderNodeNewGeometry'); nz = N.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = scale; nz.inputs['Detail'].default_value = 3
+        L.new(g.outputs['Position'], nz.inputs['Vector']); cr = N.new('ShaderNodeValToRGB'); L.new(nz.outputs['Fac'], cr.inputs[0])
+        c = p.inputs['Base Color'].default_value
+        cr.color_ramp.elements[0].position = 0.35; cr.color_ramp.elements[0].color = (c[0] * (1 - amt), c[1] * (1 - amt), c[2] * (1 - amt), 1)
+        cr.color_ramp.elements[1].position = 0.65; cr.color_ramp.elements[1].color = (min(1, c[0] * (1 + amt)), min(1, c[1] * (1 + amt)), min(1, c[2] * (1 + amt * 0.5)), 1)
+        L.new(cr.outputs[0], p.inputs['Base Color']); return m
 
     def mat(self, col, emit=0.0, rough=0.75, metal=0.0):
         if STYLE['name'] != 'smooth':  # ローポリ：少し鮮やかに、つやを消す
@@ -112,6 +144,7 @@ class B:
 
     def sun(self, rot=(0.9, 0.15, 0.7), energy=3.0, col=(1, 0.96, 0.9)):
         self.bpy.ops.object.light_add(type='SUN', rotation=rot); l = self.bpy.context.object.data; l.energy = energy; l.color = col; l.angle = 0.2
+        if STYLE.get('hq'): l.angle = 0.06; l.energy = energy * 1.25   # 影をくっきり・日なたを明るく＝立体感
 
     def point(self, loc, energy=200, col=(1, 0.9, 0.7), r=0.3):
         self.bpy.ops.object.light_add(type='POINT', location=loc); l = self.bpy.context.object.data; l.energy = energy; l.color = col; l.shadow_soft_size = r
@@ -121,6 +154,8 @@ class B:
         bpy.ops.object.empty_add(location=target); t = bpy.context.object
         c = cam.constraints.new('TRACK_TO'); c.target = t; c.track_axis = 'TRACK_NEGATIVE_Z'; c.up_axis = 'UP_Y'
         self.sc.camera = cam; self.cam = cam; self.cam_t = t
+        if getattr(self, '_lsd', None) is not None:  # 注視点より手前は太く、その2倍より遠くは細く
+            d = math.dist(loc, target); self._lsd.range_min, self._lsd.range_max = d * 0.5, d * 2.0
 
     def render(self, path):
         self.sc.render.filepath = path
@@ -447,7 +482,7 @@ def render_anim(spec, dur, outdir, fps=12, res=(540, 960), samples=8):
                         "objs": {"mina": {"loc": [a, b], "scale": [a, b], "rz": [a, b], "rx": [a, b], "hop": 高さ, "ease": "in"}}}
     場面を1回だけ組み、オブジェクトとカメラを動かしながら連番 PNG を描く。戻り値はファイルのリスト。"""
     global _b
-    _b = _b or B(); b = _b; STYLE['name'] = spec.get('style', 'smooth')
+    _b = _b or B(); b = _b; STYLE['name'] = spec.get('style', 'smooth'); STYLE['hq'] = bool(spec.get('hq'))
     SCENES[spec['scene']](b, spec)
     if spec.get('phone'):
         ph = spec['phone']; phone(b, tuple(ph['at']), float(ph['h']), math.radians(ph.get('rz', 0)))
@@ -525,7 +560,7 @@ def _cam(b, v, cams, default):
 
 def field(b, v):
     b.reset(sky=(0.32, 0.58, 1.0), sky_strength=0.55)
-    b.box((0, 2500, -0.05), (6000, 6000, 0.05), (0.22, 0.42, 0.18))                                  # 芝生
+    b.box((0, 2500, -0.05), (6000, 6000, 0.05), b.vary((0.22, 0.42, 0.18), 0.5, 0.12))                                  # 芝生
     o = b.cyl((0, 90, 0.01), 75, 0.02, (0.72, 0.45, 0.32), verts=96); o.scale[1] = 0.62       # トラック
     o = b.cyl((0, 90, 0.02), 63, 0.02, (0.36, 0.56, 0.3), verts=96); o.scale[1] = 0.55
     for i in range(5): b.box((-40 + i * 2.2, 43.5, 0.025), (0.05, 6, 0.01), (0.96, 0.96, 0.96))   # 白線
@@ -861,7 +896,7 @@ def desk(b, v):
 def skyline(b, v):
     """街と東京スカイツリー（634m）と富士山（3,776m）。単位 m。1円玉の柱は太さを強調して描く"""
     b.reset(sky=(0.42, 0.64, 1.0), sky_strength=0.7)
-    b.box((0, 20000, -1), (80000, 80000, 1), (0.36, 0.55, 0.3))                  # 地面
+    b.box((0, 20000, -1), (80000, 80000, 1), b.vary((0.36, 0.55, 0.3), 0.0015))                  # 地面
     rnd = random.Random(11)
     for _ in range(260):                                                       # 街のビル
         x, y = rnd.uniform(-1500, 1500), rnd.uniform(-900, 2200)
@@ -897,7 +932,7 @@ _b = None
 
 def render(spec, path):
     global _b
-    _b = _b or B(); STYLE['name'] = spec.get('style', 'smooth')
+    _b = _b or B(); STYLE['name'] = spec.get('style', 'smooth'); STYLE['hq'] = bool(spec.get('hq'))
     SCENES[spec['scene']](_b, spec)
     if spec.get('phone'):  # {"at": [x, y, z], "h": 高さ, "rz": 向き(度)}：大きくなっていくスマホ
         ph = spec['phone']; phone(_b, tuple(ph['at']), float(ph['h']), math.radians(ph.get('rz', 0)))
