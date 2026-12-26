@@ -1,0 +1,28 @@
+{
+ "type": "reel",
+ "series": "whatif",
+ "topic": "雑学",
+ "hook": "世界からハチが消えたら、明日の朝ごはんは残る？",
+ "test": null,
+ "vars": {
+  "concept": "whatif",
+  "format": "whatif3d_anim",
+  "voice": "voicevox",
+  "visual": "3d_anim_lowline",
+  "ask": "choice",
+  "theme": "食べ物",
+  "structure": "物語（目的→前進→つまずき→予想→裏切り→答え）"
+ },
+ "hypothesis": "E016",
+ "hypotheses": [
+  "E016",
+  "E017"
+ ],
+ "caption": "もしも世界からハチが消えたら、明日の朝ごはんは残る…？\n\n🐝 ハチなどの虫は、花から花へ花粉を運んで「受粉」させている\n🍎 リンゴ・イチゴ・メロン・カボチャなどは、実りにくくなる\n📊 世界の主な作物115種のうち87種（約75%）が、虫などの受粉に助けられている\n🌾 でも、米・小麦・トウモロコシは、自分の花粉や風で受粉するので、虫がいなくても実る\n→ 受粉に虫の助けがいる作物は、食べ物の量で見ると約35%\n\nだから、ごはんとパンは残る。…でも、イチゴジャムは消えるかも。\n\nハチがいなくなったら、いちばん困るのは？\nA：果物　B：野菜　C：ハチミツ\nA・B・Cでコメントしてね👇\n\n出典：Klein AM ほか（2007）Importance of pollinators in changing landscapes for world crops（英国王立協会紀要B）／IPBES（2016）花粉媒介者・花粉媒介及び食料生産に関する評価報告書\n音声：VOICEVOX:玄野武宏、VOICEVOX:春日部つむぎ\n\n━━━━━━━━━━\nもしもラボ｜ありえない“もしも”を本当の数字で\n→ @shinri.lab.jp\n━━━━━━━━━━\n\n#もしも #ハチ #食べ物 #雑学 #科学",
+ "format": "whatif3d",
+ "media": [
+  "reel.mp4"
+ ],
+ "cover": "reel_cover.jpg",
+ "duration": 54.69544217687074
+}
