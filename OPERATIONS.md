@@ -104,6 +104,7 @@
 3. 公開URL: `https://cdn.jsdelivr.net/gh/<github_repo>@$SHA/posts/<日付>_<slug>`
 4. `python3 tools/ig_api.py publish posts/<日付>_<slug> <公開URL>`
    - メディア取得のエラーなら、`https://raw.githubusercontent.com/<github_repo>/$SHA/posts/<日付>_<slug>` で再試行。
+     （jsDelivr は 20MB を超えるファイルを配信しない。reel.mp4 が 20MB を超えるときは最初から raw.githubusercontent を使う。2026-12-26 にエラー 2207076 で判明）
    - 1日の投稿上限エラーなら翌日に回す。
 5. `state/posts.json` が更新されるのでコミットしてプッシュ。
 - **3日に1投稿**（2026-12-18〜）。投稿日でない日は公開しない。同じ日に2回投稿しない。
