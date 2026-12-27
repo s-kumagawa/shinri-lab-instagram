@@ -42,7 +42,7 @@ def plate_anim(r, dur):
     d = f'{CACHE}/anim_{key}'
     if not os.path.exists(f'{d}/done'):
         import scene3d
-        files = scene3d.render_anim(r, round(dur, 1), d)
+        files = scene3d.render_anim(r, round(dur, 1), d, fps=24 if r.get('pixel') else 12)   # ドット絵風は軽いので 24fps
         open(f'{d}/done', 'w').write(str(len(files)))
     n = int(open(f'{d}/done').read())
     return [f'{d}/f{i:03d}.png' for i in range(n)]
@@ -155,12 +155,15 @@ def grade(im):
     return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8))
 
 
+PIX = {'on': False}
+
+
 def camera(im, z, px, py, shake, t):
     if shake > 0.5:
         r = random.Random(int(t * 60)); px += r.uniform(-shake, shake) / W; py += r.uniform(-shake, shake) / H; z = max(z, 1 + shake / 350)
     w, h = W / z, H / z; cx = min(max(px * W, w / 2), W - w / 2); cy = min(max(py * H, h / 2), H - h / 2)
     if abs(z - 1) < 0.002: return im
-    return im.crop((int(cx - w / 2), int(cy - h / 2), int(cx + w / 2), int(cy + h / 2))).resize((W, H), Image.BILINEAR)
+    return im.crop((int(cx - w / 2), int(cy - h / 2), int(cx + w / 2), int(cy + h / 2))).resize((W, H), Image.NEAREST if PIX['on'] else Image.BILINEAR)
 
 
 def rings(d, x, y, lt, power):
@@ -289,7 +292,9 @@ def whoosh(rnd, dur=0.3):
 
 # ---------------- 本体 ----------------
 def whatif3d_reel(c, out, tmp):
+    global FPS
     shutil.rmtree(tmp, ignore_errors=True); os.makedirs(tmp)
+    PIX['on'] = bool(c.get('pixel')); FPS = 24 if PIX['on'] else 30   # ドット絵風（2026-12-27 オーナー）：3Dは 24fps、2Dの寄りはぼかさない
     import tts
     shots = c['shots']
     # 声
@@ -308,6 +313,7 @@ def whatif3d_reel(c, out, tmp):
     TITLE_T = c.get('title_secs') or (times[0][1] + 0.2)
     for sh in shots:  # 動画全体のテイスト（例 "lowline"）を各場面に
         if c.get('style'): sh['r'].setdefault('style', c['style'])
+        if c.get('pixel'): sh['r'].setdefault('pixel', True); sh['r'].setdefault('detail', True); sh.setdefault('zoom', [1.0, 1.0])   # 動きは3Dのカメラでつける
         if c.get('style') and not sh['r'].get('anim'): sh['r']['anim'] = {'auto': 14}  # ローポリ（軽い）なら全カットを動かす（オーナー 12/21）
     plates = [plate_anim(sh['r'], times[i][1]) if sh['r'].get('anim') else plate(sh['r']) for i, sh in enumerate(shots)]
     nfr = int(DUR * FPS)
