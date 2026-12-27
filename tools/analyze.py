@@ -116,7 +116,7 @@ def diagnose(m, base):
     elif rr is not None and rr > 1.5: out.append(f'【配信が強い】リーチが基準の{rr:.0%}。何が効いたかを仮説にする')
     if m.get('skip_%') is not None:
         if m['skip_%'] >= 60: out.append(f'【冒頭で負け】最初の3秒で{m["skip_%"]:.0f}%が離脱。1コマ目の見た目と一言を疑う')
-        elif m['skip_%'] < 45: out.append(f'【冒頭で勝ち】3秒離脱{m["skip_%"]:.0f}%')
+        elif m['skip_%'] < 40: out.append(f'【冒頭で勝ち】3秒離脱{m["skip_%"]:.0f}%')
     if m.get('completion_%') is not None:
         if m['completion_%'] < 35: out.append(f'【離脱が早い】完走率{m["completion_%"]}%。冒頭〜2場面目で離れている')
         elif m['completion_%'] >= 60: out.append(f'【よく見られた】完走率{m["completion_%"]}%')
@@ -193,7 +193,7 @@ def main():
                      f"（{100*(fn.get('accounts_engaged') or 0)/r:.2f}%）→ プロフィール訪問 {fn.get('profile_views','–')}（{100*(fn.get('profile_views') or 0)/r:.2f}%）"
                      f"→ フォロワー増減 {fol[-1][1] - fol[max(0, len(fol) - 29)][1]:+d}" if r else '- ファネル：データなし')
             L.append(f"- ファネル（7日）：リーチ {f7.get('reach','–')} → 反応 {f7.get('accounts_engaged','–')} → プロフィール訪問 {f7.get('profile_views','–')}")
-        L.append('- **合格ライン（暫定・HARNESS.md）**：3秒離脱 45%未満／反応率（いいね+シェア+保存）/リーチ 2%以上／シェア/リーチ 0.5%以上／プロフィール訪問/リーチ 0.5%以上')
+        L.append('- **合格ライン（暫定・HARNESS.md）**：3秒離脱 40%未満／反応率（いいね+シェア+保存）/リーチ 2%以上／シェア/リーチ 0.5%以上／プロフィール訪問/リーチ 0.5%以上')
         L.append('- 基準（直近リールの初日中央値）：' + '、'.join(f'{LABEL[k]} {fmt(base[k])}' for k in KEYS) + '\n')
     # 最新投稿の診断
     L.append('## 直近の投稿の診断')
