@@ -10,7 +10,7 @@ import os, math, random, subprocess, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 RES = (720, 1280)
-STYLE = {'name': 'smooth', 'hq': False, 'detail': False}  # hq：spec['hq']=True で高画質（光・空・地面のむら・線の強弱）。既存の動画は変わらない／ spec['style']：smooth（従来）/ lowpoly（ローポリ）/ lowline（ローポリ＋輪郭線）
+STYLE = {'name': 'smooth', 'hq': False, 'detail': False, 'pixel': False}  # hq：spec['hq']=True で高画質（光・空・地面のむら・線の強弱）。既存の動画は変わらない／ spec['style']：smooth（従来）/ lowpoly（ローポリ）/ lowline（ローポリ＋輪郭線）
 VERSION = 6  # 見た目を変えたら上げる（キャッシュの作り直し）
 SAMPLES = 12
 MINT = (0.35, 0.75, 0.66); YELLOW = (0.95, 0.70, 0.17); BLUE = (0.36, 0.50, 0.84); GRAY = (0.70, 0.71, 0.76)
@@ -163,6 +163,8 @@ class B:
     def render(self, path):
         self.sc.render.filepath = path
         self.bpy.ops.render.render(write_still=True)
+        if STYLE.get('pixel'):
+            import pixel3d; pixel3d.upscale(path)
 
 
 # ---------------- 人物（ピクトグラム型を3Dに） ----------------
@@ -488,10 +490,12 @@ def render_anim(spec, dur, outdir, fps=12, res=(540, 960), samples=8):
                         "objs": {"mina": {"loc": [a, b], "scale": [a, b], "rz": [a, b], "rx": [a, b], "hop": 高さ, "ease": "in"}}}
     場面を1回だけ組み、オブジェクトとカメラを動かしながら連番 PNG を描く。戻り値はファイルのリスト。"""
     global _b
-    _b = _b or B(); b = _b; STYLE['name'] = spec.get('style', 'smooth'); STYLE['hq'] = bool(spec.get('hq')); STYLE['detail'] = bool(spec.get('detail'))
+    _b = _b or B(); b = _b; STYLE['name'] = spec.get('style', 'smooth'); STYLE['hq'] = bool(spec.get('hq')); STYLE['detail'] = bool(spec.get('detail')); STYLE['pixel'] = bool(spec.get('pixel'))
     SCENES[spec['scene']](b, spec)
     if spec.get('phone'):
         ph = spec['phone']; phone(b, tuple(ph['at']), float(ph['h']), math.radians(ph.get('rz', 0)))
+    if STYLE.get('pixel'):
+        import pixel3d; pixel3d.setup(b); pixel3d.toonify(b)
     sc = b.sc
     if STYLE['name'] == 'smooth': sc.render.resolution_x, sc.render.resolution_y = res; sc.cycles.samples = samples  # ローポリは reset() の設定（1080x1920）のまま
     an = spec.get('anim', {}); ek = an.get('ease', 'inout'); n = max(2, int(round(dur * fps)))
@@ -945,9 +949,11 @@ _b = None
 
 def render(spec, path):
     global _b
-    _b = _b or B(); STYLE['name'] = spec.get('style', 'smooth'); STYLE['hq'] = bool(spec.get('hq')); STYLE['detail'] = bool(spec.get('detail'))
+    _b = _b or B(); STYLE['name'] = spec.get('style', 'smooth'); STYLE['hq'] = bool(spec.get('hq')); STYLE['detail'] = bool(spec.get('detail')); STYLE['pixel'] = bool(spec.get('pixel'))
     SCENES[spec['scene']](_b, spec)
     if spec.get('phone'):  # {"at": [x, y, z], "h": 高さ, "rz": 向き(度)}：大きくなっていくスマホ
         ph = spec['phone']; phone(_b, tuple(ph['at']), float(ph['h']), math.radians(ph.get('rz', 0)))
+    if STYLE.get('pixel'):
+        import pixel3d; pixel3d.setup(_b); pixel3d.toonify(_b)
     _b.render(path)
     return path
