@@ -385,7 +385,7 @@ def whatif3d_reel(c, out, tmp):
     mix = np.tanh(mix * 1.1) / np.tanh(1.1)
     wav = f'{tmp}/mix.wav'; write_wav(wav, mix / max(1.0, np.abs(mix).max() / 0.95))
     subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-framerate', str(FPS), '-i', f'{tmp}/%04d.jpg', '-i', wav, '-shortest',
-                    '-c:v', 'libx264', '-profile:v', 'high', '-pix_fmt', 'yuv420p', '-crf', '20', '-movflags', '+faststart',
+                    '-c:v', 'libx264', '-profile:v', 'high', '-pix_fmt', 'yuv420p', '-crf', '23' if c.get('style') == 'real' else '20', '-r', '30', '-movflags', '+faststart',
                     '-af', 'loudnorm=I=-14:TP=-1.0:LRA=14', '-ar', '44100', '-c:a', 'aac', '-b:a', '160k', out], check=True)
     Image.open(f'{tmp}/{int(1.0 * FPS):04d}.jpg').save(out.replace('.mp4', '_cover.jpg'), quality=92)
     picks = [s0 + min(1.0, d_ * 0.6) for s0, d_ in times] + [DUR - 0.5]
