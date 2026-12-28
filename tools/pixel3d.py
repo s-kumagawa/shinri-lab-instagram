@@ -21,6 +21,10 @@ def setup(b):
     if sc.render.use_freestyle:
         sc.render.line_thickness = 1.0
         ls = b.bpy.context.view_layer.freestyle_settings.linesets[0].linestyle; ls.color = (0.16, 0.07, 0.1)
+        nl = b.bpy.data.collections.get('noline')   # 遠くの小さな物には線を引かない
+        if nl is not None:
+            st = b.bpy.context.view_layer.freestyle_settings.linesets[0]
+            st.select_by_collection = True; st.collection = nl; st.collection_negation = 'EXCLUSIVE'
 
 
 def toonify(b):

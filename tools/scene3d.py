@@ -944,6 +944,10 @@ def skyline(b, v):
 
 
 SCENES = {'desk': desk, 'skyline': skyline, 'farm': farm, 'market': market, 'breakfast': breakfast, 'island': island, 'field': field, 'kitchen': kitchen, 'tabletop': tabletop, 'bedroom': bedroom, 'house': house, 'city': city, 'nature': nature, 'earth': earth}
+try:  # 回ごとの舞台（別ファイル）
+    import snow3d; SCENES.update(snow3d.SCENES)
+except ImportError:
+    pass
 _b = None
 
 
