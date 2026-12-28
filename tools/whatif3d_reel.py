@@ -42,7 +42,7 @@ def plate_anim(r, dur):
     d = f'{CACHE}/anim_{key}'
     if not os.path.exists(f'{d}/done'):
         import scene3d
-        files = scene3d.render_anim(r, round(dur, 1), d, fps=24 if r.get('pixel') else 12)   # ドット絵風は軽いので 24fps
+        files = scene3d.render_anim(r, round(dur, 1), d, fps=24 if r.get('pixel') or r.get('style') == 'real' else 12)   # ドット絵風は軽いので 24fps
         open(f'{d}/done', 'w').write(str(len(files)))
     n = int(open(f'{d}/done').read())
     return [f'{d}/f{i:03d}.png' for i in range(n)]
@@ -294,7 +294,7 @@ def whoosh(rnd, dur=0.3):
 def whatif3d_reel(c, out, tmp):
     global FPS
     shutil.rmtree(tmp, ignore_errors=True); os.makedirs(tmp)
-    PIX['on'] = bool(c.get('pixel')); FPS = 24 if PIX['on'] else 30   # ドット絵風（2026-12-27 オーナー）：3Dは 24fps、2Dの寄りはぼかさない
+    PIX['on'] = bool(c.get('pixel')); FPS = 24 if PIX['on'] or c.get('style') == 'real' else 30   # ドット絵風（2026-12-27 オーナー）：3Dは 24fps、2Dの寄りはぼかさない
     import tts
     shots = c['shots']
     # 声
@@ -315,6 +315,8 @@ def whatif3d_reel(c, out, tmp):
         if c.get('style'): sh['r'].setdefault('style', c['style'])
         if c.get('pixel'): sh['r'].setdefault('pixel', True); sh['r'].setdefault('detail', True); sh.setdefault('zoom', [1.0, 1.0])   # 動きは3Dのカメラでつける
         if c.get('style') and not sh['r'].get('anim'): sh['r']['anim'] = {'auto': 14}  # ローポリ（軽い）なら全カットを動かす（オーナー 12/21）
+    if c.get('style') == 'real':  # 動きは3Dのカメラでつける（2Dの寄りで絵をぼかさない）
+        for sh in shots: sh['zoom'] = [1.0, 1.0]
     plates = [plate_anim(sh['r'], times[i][1]) if sh['r'].get('anim') else plate(sh['r']) for i, sh in enumerate(shots)]
     nfr = int(DUR * FPS)
     for fi in range(nfr):

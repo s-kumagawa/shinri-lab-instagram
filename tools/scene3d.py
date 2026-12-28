@@ -10,7 +10,7 @@ import os, math, random, subprocess, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 RES = (720, 1280)
-STYLE = {'name': 'smooth', 'hq': False, 'detail': False, 'pixel': False}  # hq：spec['hq']=True で高画質（光・空・地面のむら・線の強弱）。既存の動画は変わらない／ spec['style']：smooth（従来）/ lowpoly（ローポリ）/ lowline（ローポリ＋輪郭線）
+STYLE = {'name': 'smooth', 'hq': False, 'detail': False, 'pixel': False, 'real': False}  # hq：spec['hq']=True で高画質（光・空・地面のむら・線の強弱）。既存の動画は変わらない／ spec['style']：smooth（従来）/ lowpoly（ローポリ）/ lowline（ローポリ＋輪郭線）
 VERSION = 6  # 見た目を変えたら上げる（キャッシュの作り直し）
 SAMPLES = 12
 MINT = (0.35, 0.75, 0.66); YELLOW = (0.95, 0.70, 0.17); BLUE = (0.36, 0.50, 0.84); GRAY = (0.70, 0.71, 0.76)
@@ -165,6 +165,8 @@ class B:
         self.bpy.ops.render.render(write_still=True)
         if STYLE.get('pixel'):
             import pixel3d; pixel3d.upscale(path)
+        if STYLE.get('real'):
+            import real3d; real3d.post(path)
 
 
 # ---------------- 人物（ピクトグラム型を3Dに） ----------------
@@ -485,26 +487,44 @@ def _ease(k, kind):
     return k * k * (3 - 2 * k)
 
 
+def _style(spec):
+    # real（12/28 オーナーの参考動画の12の工夫）は、なめらかな形＋細部モードを土台にして tools/real3d.py で描く
+    real = spec.get('style') == 'real'; STYLE['real'] = real; STYLE['name'] = 'smooth' if real else spec.get('style', 'smooth')
+    STYLE['hq'] = bool(spec.get('hq')) and not real; STYLE['detail'] = bool(spec.get('detail')) or real; STYLE['pixel'] = bool(spec.get('pixel')) and not real
+
+
+def _build(b, spec):
+    if STYLE['real']:
+        import real3d
+        if spec['scene'] in real3d.SCENES: return real3d.SCENES[spec['scene']](b, spec)
+        SCENES[spec['scene']](b, spec); return real3d.dress(b)
+    b.auto_objs = {}; SCENES[spec['scene']](b, spec)
+
+
 def render_anim(spec, dur, outdir, fps=12, res=(540, 960), samples=8):
     """spec['anim'] = {"ease": "inout", "cam": {"loc": [a, b], "target": [a, b], "lens": [a, b]},
                         "objs": {"mina": {"loc": [a, b], "scale": [a, b], "rz": [a, b], "rx": [a, b], "hop": 高さ, "ease": "in"}}}
     場面を1回だけ組み、オブジェクトとカメラを動かしながら連番 PNG を描く。戻り値はファイルのリスト。"""
     global _b
-    _b = _b or B(); b = _b; STYLE['name'] = spec.get('style', 'smooth'); STYLE['hq'] = bool(spec.get('hq')); STYLE['detail'] = bool(spec.get('detail')); STYLE['pixel'] = bool(spec.get('pixel'))
-    SCENES[spec['scene']](b, spec)
+    _b = _b or B(); b = _b; _style(spec)
+    _build(b, spec)
     if spec.get('phone'):
         ph = spec['phone']; phone(b, tuple(ph['at']), float(ph['h']), math.radians(ph.get('rz', 0)))
     if STYLE.get('pixel'):
         import pixel3d; pixel3d.setup(b); pixel3d.toonify(b)
     sc = b.sc
-    if STYLE['name'] == 'smooth': sc.render.resolution_x, sc.render.resolution_y = res; sc.cycles.samples = samples  # ローポリは reset() の設定（1080x1920）のまま
+    if STYLE['name'] == 'smooth' and not STYLE['real']: sc.render.resolution_x, sc.render.resolution_y = res; sc.cycles.samples = samples  # ローポリは reset() の設定（1080x1920）のまま
     an = spec.get('anim', {}); ek = an.get('ease', 'inout'); n = max(2, int(round(dur * fps)))
     os.makedirs(outdir, exist_ok=True); files = []; track = []
     base = {name: tuple(e.location) for name, e in b.tags.items()}  # 動かす前の位置（hop の基準）
     cm = dict(an.get('cam', {}))
     if an.get('auto') and not any(k in cm for k in ('loc', 'orbit')):  # 指定がないカットも必ず動かす：ゆっくり回り込みながら寄る
         a = float(an['auto']); cm['orbit'] = {'deg': [-a / 2, a / 2], 'dist': [1.0, 0.9]}
-    objs = dict(an.get('objs', {}))
+    objs = {**getattr(b, 'auto_objs', {}), **an.get('objs', {})}
+    real = STYLE['real']; keyed = [b.cam, b.cam_t] + [b.tags[n_] for n_ in b.tags if n_ in objs or n_ == 'mina']
+    if real:  # モーションブラー：全コマの動きを先に記録してから描く
+        b.bpy.context.preferences.edit.keyframe_new_interpolation_type = 'LINEAR'; sc.render.use_motion_blur = True; sc.render.motion_blur_shutter = 0.5
+        sc.frame_start, sc.frame_end = 0, n - 1
     if 'planet' in b.tags and 'planet' not in objs: objs['planet'] = {'spin': 25, 'ease': 'linear'}   # 地球は回し続ける
     if 'mina' in b.tags and 'mina' not in objs: objs['mina'] = {'sway': 6}                           # 人物は少しきょろきょろ
     L0 = tuple(b.cam.location); T0 = tuple(b.cam_t.location); hand = an.get('handheld', 0.004)
@@ -537,10 +557,20 @@ def render_anim(spec, dur, outdir, fps=12, res=(540, 960), samples=8):
             if 'sway' in o: e.rotation_euler[2] = math.radians(o['sway'] * math.sin(k0 * math.pi * 2))
             if o.get('bob'): e.location[2] += math.sin(k0 * math.pi * 2 * o.get('bobs', 2)) * o['bob']
             if o.get('hop'): e.location[2] += abs(math.sin(k0 * math.pi * o.get('hops', 3))) * o['hop']
+        if real:
+            for e in keyed:
+                for ch in ('location', 'rotation_euler', 'scale'): e.keyframe_insert(ch, frame=f)
+            if 'lens' in cm: b.cam.data.keyframe_insert('lens', frame=f)
+            continue
         path = os.path.join(outdir, f'f{f:03d}.png')
         if not os.path.exists(path): b.render(path)  # 途中で止まっても、描けたコマから再開できる
         files.append(path)
         track.append(_screen(b, spec))
+    only = spec.get('_only')   # 下見：このコマだけ描く
+    for f in (range(n) if real else ()):
+        sc.frame_set(f); path = os.path.join(outdir, f'f{f:03d}.png')
+        if not os.path.exists(path) and (only is None or f in only): b.render(path)
+        files.append(path); track.append(_screen(b, spec))
     import json as _j
     open(os.path.join(outdir, 'track.json'), 'w').write(_j.dumps(track))  # 物の画面上の位置（ラベル・効果を物に合わせる）
     return files
@@ -949,8 +979,8 @@ _b = None
 
 def render(spec, path):
     global _b
-    _b = _b or B(); STYLE['name'] = spec.get('style', 'smooth'); STYLE['hq'] = bool(spec.get('hq')); STYLE['detail'] = bool(spec.get('detail')); STYLE['pixel'] = bool(spec.get('pixel'))
-    SCENES[spec['scene']](_b, spec)
+    _b = _b or B(); _style(spec)
+    _build(_b, spec)
     if spec.get('phone'):  # {"at": [x, y, z], "h": 高さ, "rz": 向き(度)}：大きくなっていくスマホ
         ph = spec['phone']; phone(_b, tuple(ph['at']), float(ph['h']), math.radians(ph.get('rz', 0)))
     if STYLE.get('pixel'):
