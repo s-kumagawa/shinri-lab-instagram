@@ -296,7 +296,8 @@ def wrap(b, v):
     P = []
     for i in range(n + 1):
         t = (i / n - w.get('from', 0.5)) * a; off = 0.05 * math.sin(i * 1.3) * (r / 0.07); q = 10.05 + r * 0.6; hx, hy = math.cos(d), math.sin(d)
-        P.append((q * math.sin(t) * hx - off * hy, q * math.sin(t) * hy + off * hx, q * math.cos(t)))
+        off += w.get('drift', 0) * t; c = math.sqrt(max(0.0, 1 - (off / q) ** 2)) if w.get('drift') else 1.0      # 何周もするときは、少しずつずらして重ねない
+        P.append((q * c * math.sin(t) * hx - off * hy, q * c * math.sin(t) * hy + off * hx, q * c * math.cos(t)))
     o = curve(b, P, r, m); grow(b, o, v.get('grow', [1, 1])); b.auto_objs['planet'] = {'spin': 0}; return o
 
 
@@ -427,3 +428,237 @@ def bullet(b, v):
 
 
 SCENES.update({'cloudsea': cloudsea, 'bullet': bullet})
+
+
+# ---------------- 雪の結晶（1/2） ----------------
+def ice(b, tint=(0.62, 0.82, 1.0), glow=0.10):
+    """氷：すけて、ふちが光る。中に細かい筋と霜"""
+    m, g, p = mat(b, 'ice'); q = g.new('TexCoord').outputs['Object']; n = g.noise(q, 1.4, 9, 0.65, 0.8)
+    g.put(p.inputs['Base Color'], g.mix(g.ramp(n, (0.4, (0, 0, 0)), (0.7, (1, 1, 1))), tint, (0.93, 0.97, 1.0))); g.put(p.inputs['Roughness'], g.math('ADD', g.math('MULTIPLY', n, 0.35), 0.0)); p.inputs['IOR'].default_value = 1.31
+    p.inputs['Transmission Weight'].default_value = 0.72; p.inputs['Coat Weight'].default_value = 0.6; p.inputs['Coat Roughness'].default_value = 0.05; g.put(p.inputs['Normal'], g.bump(n, 0.35, 0.06))
+    lw = g.new('LayerWeight'); lw.inputs[0].default_value = 0.35; p.inputs['Emission Color'].default_value = (0.55, 0.8, 1.0, 1); g.put(p.inputs['Emission Strength'], g.math('ADD', g.math('MULTIPLY', lw.outputs['Facing'], 0.55), glow)); m.cycles.emission_sampling = 'NONE'; return m
+
+
+def flake(b, R0=6.0, th=0.14, seed=0, bevel=True):
+    """雪の結晶の形（六角の芯・6本の枝・小枝）。6本とも同じ形。戻り値は mesh"""
+    import bmesh
+    bpy = b.bpy; rnd = random.Random(seed); bm = bmesh.new()
+    def bar(x0, y0, x1, y1, w, t=th, w1=None):
+        dx, dy = x1 - x0, y1 - y0; L = math.hypot(dx, dy) or 1e-4; nx, ny = -dy / L / 2, dx / L / 2; w1 = w if w1 is None else w1; ex, ey = dx / L * w1 * 0.6, dy / L * w1 * 0.6
+        ring = [(x0 + nx * w, y0 + ny * w), (x1 + nx * w1, y1 + ny * w1), (x1 + ex, y1 + ey), (x1 - nx * w1, y1 - ny * w1), (x0 - nx * w, y0 - ny * w)]
+        lo = [bm.verts.new((x, y, -t / 2)) for x, y in ring]; hi = [bm.verts.new((x, y, t / 2)) for x, y in ring]; bm.faces.new(hi); bm.faces.new(lo[::-1])
+        for i in range(5): j = (i + 1) % 5; bm.faces.new((lo[i], lo[j], hi[j], hi[i]))
+    def plate(r, t, rot=0.0):
+        A = [(r * math.cos(k * math.pi / 3 + rot), r * math.sin(k * math.pi / 3 + rot)) for k in range(6)]; lo = [bm.verts.new((x, y, -t / 2)) for x, y in A]; hi = [bm.verts.new((x, y, t / 2)) for x, y in A]; bm.faces.new(hi); bm.faces.new(lo[::-1])
+        for i in range(6): j = (i + 1) % 6; bm.faces.new((lo[i], lo[j], hi[j], hi[i]))
+    plate(R0 * 0.2, th * 1.5); plate(R0 * 0.13, th * 2.2); plate(R0 * 0.07, th * 2.9); nb = 6 + seed % 3; side = [rnd.uniform(0.6, 1.0) for _ in range(nb)]
+    for k in range(6):
+        a = k * math.pi / 3; ca, sa = math.cos(a), math.sin(a); bar(0, 0, R0 * ca, R0 * sa, R0 * 0.085, th * 1.25, R0 * 0.035); bar(R0 * .15 * ca, R0 * .15 * sa, R0 * .92 * ca, R0 * .92 * sa, R0 * 0.026, th * 1.7, R0 * 0.012)
+        for j in range(nb):
+            t = 0.27 + 0.62 * j / nb; px, py = R0 * t * ca, R0 * t * sa; L = R0 * 0.36 * (1 - t * 0.72) * side[j]
+            for s in (-1, 1):
+                h = a + s * math.pi / 3; ex, ey = px + L * math.cos(h), py + L * math.sin(h); bar(px, py, ex, ey, R0 * 0.045, th, R0 * 0.02)
+                if L > R0 * 0.16:
+                    for u in (0.45, 0.72):
+                        for s2 in (-1, 1): h2 = h + s2 * math.pi / 3; sx, sy = px + L * u * math.cos(h), py + L * u * math.sin(h); bar(sx, sy, sx + L * 0.24 * math.cos(h2), sy + L * 0.24 * math.sin(h2), R0 * 0.024, th * 0.85, R0 * 0.012)
+        bar(R0 * .94 * ca, R0 * .94 * sa, R0 * 1.0 * ca, R0 * 1.0 * sa, R0 * 0.07, th * 1.2, R0 * 0.05)
+    me = bpy.data.meshes.new('flake'); bm.to_mesh(me); bm.free()
+    return me
+
+
+def _town(b, z0, n=520, seed=5):
+    """真下に見える、明かりのついた雪の町（1軒ずつ屋根に雪）"""
+    bpy = b.bpy; rnd = random.Random(seed); sn = pbr(b, (0.72, 0.8, 0.93), 0.9, scale=0.02, vary=0.12); walls = [pbr(b, c, 0.85) for c in ((0.42, 0.3, 0.22), (0.5, 0.45, 0.38), (0.3, 0.33, 0.4))]; win = glow_mat(b, (1.0, 0.6, 0.22), 6); road = pbr(b, (0.25, 0.29, 0.38), 0.7, scale=0.05)
+    b.box((0, 0, z0 - 1), (90000, 90000, 1), sn); kinds = []
+    for w in walls:
+        V = [(-1, -1, 0), (1, -1, 0), (1, 1, 0), (-1, 1, 0), (-1, -1, .9), (1, -1, .9), (1, 1, .9), (-1, 1, .9), (-1.15, -1.15, .88), (1.15, -1.15, .88), (1.15, 1.15, .88), (-1.15, 1.15, .88), (0, -1.15, 1.6), (0, 1.15, 1.6)]
+        F = [(0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7), (8, 12, 13, 11), (12, 9, 10, 13), (8, 9, 12), (10, 11, 13)]; M = [0, 0, 0, 0, 1, 1, 0, 0]
+        for x0, y0, x1, y1 in ((-.7, -1.02, -.2, -1.02), (.25, -1.02, .75, -1.02), (1.02, -.6, 1.02, -.1), (1.02, .2, 1.02, .7), (-1.02, -.4, -1.02, .3)): i = len(V); V += [(x0, y0, .3), (x1, y1, .3), (x1, y1, .68), (x0, y0, .68)]; F.append((i, i + 1, i + 2, i + 3)); M.append(2)
+        me = bpy.data.meshes.new('hs'); me.from_pydata(V, [], F); [me.materials.append(x) for x in (w, sn, win)]; me.polygons.foreach_set('material_index', M); kinds.append(me)
+    for ix in range(-13, 14):
+        for iy in range(-6, 26):
+            if ix % 4 == 0 or iy % 5 == 0 or rnd.random() < 0.12: continue
+            o = bpy.data.objects.new('hs', rnd.choice(kinds)); bpy.context.collection.objects.link(o); o.location = (ix * 24 + rnd.uniform(-4, 4), iy * 24 + rnd.uniform(-4, 4), z0); s = rnd.uniform(5.5, 8); o.scale = (s, s * rnd.uniform(.9, 1.3), s * rnd.uniform(.9, 1.3)); o.rotation_euler[2] = rnd.choice([0, math.pi / 2])
+    for i in range(-3, 4): b.box((i * 96, 230, z0 + 0.05), (4.5, 420, 0.05), road)
+    for i in range(-1, 6): b.box((0, i * 120, z0 + 0.06), (330, 4.5, 0.05), road)
+    lamp = b.ball((0, 0, z0 + 6), 0.9, glow_mat(b, (1.0, 0.55, 0.2), 14), subdiv=2)
+    for i in range(260):
+        o = lamp.copy(); bpy.context.collection.objects.link(o); o.location = ((rnd.randrange(-3, 4) * 96 + rnd.choice([-6, 6])), rnd.randrange(-6, 30) * 22, z0 + 6)
+    R.trees(b, [(rnd.uniform(-320, 320), rnd.uniform(-120, 620), rnd.uniform(9, 15)) for _ in range(150)])
+    for o in bpy.data.objects:
+        if o.name.startswith('tree') and abs(o.location[2]) < 1: o.location[2] = z0
+
+
+def snowsky(b, v):
+    """雪雲の中：大きな結晶に人が乗り、まわりを何百もの結晶が落ちる。下に雪の町。結晶は直径12mに拡大"""
+    from scene3d import person
+    start(b, 0.1); bpy = b.bpy; rnd = random.Random(8); d = (-0.6, 0.75, 0.32)
+    env(b, (0.015, 0.045, 0.17), (0.19, 0.18, 0.37), d, (0.2, 0.19, 0.39), 0.0, cloud=0.0, strength=0.62, cloud_col=(0.26, 0.27, 0.46), ground=(0.19, 0.18, 0.37))
+    im = ice(b); hero = flake(b, 6.0, 0.16, 3); hero.materials.append(im); b.group('hero', (0, 0, 0)); o = bpy.data.objects.new('hero', hero); bpy.context.collection.objects.link(o); md = o.modifiers.new('b', 'BEVEL'); md.width = 0.022; md.segments = 2; md.limit_method = 'ANGLE'
+    bpy.context.view_layer.update(); o.parent = b.parent; o.matrix_parent_inverse = b.parent.matrix_world.inverted()
+    fr = pbr(b, (0.95, 0.98, 1.0), 0.6, vary=0.03)      # 枝につもった霜のつぶ
+    first = None
+    for _ in range(700):
+        a = rnd.randrange(6) * math.pi / 3; q = rnd.uniform(0.4, 5.9); P = (q * math.cos(a) + rnd.gauss(0, .13), q * math.sin(a) + rnd.gauss(0, .13), 0.1 + rnd.uniform(0, .03)); k = rnd.uniform(0.012, 0.04)
+        if first is None: first = b.ball(P, 1.0, fr, subdiv=2); o = first
+        else: o = first.copy(); bpy.context.collection.objects.link(o); o.location = P
+        o.scale = (k, k, k * .7)
+    if v.get('mina'): x, y, z = v.get('mina_at', [0.6, -0.8, 0.12]); person(b, (x, y, z), MINT, v['mina'], rz=math.radians(v.get('mina_rz', 200)))
+    b.end(); b.auto_objs['hero'] = {'bob': 0.18, 'bobs': 1, 'rx': [-2.5, 2.5]}
+    kinds = [flake(b, 1.0, 0.035, s) for s in range(5)]; [k.materials.append(im) for k in kinds]; b.group('snow', (0, 0, 0))      # まわりの結晶
+    for i in range(620):
+        far = i > 90; q = rnd.uniform(9, 26) if not far else 26 + 130 * rnd.random() ** 1.4; a = rnd.uniform(0, 6.28); z = rnd.uniform(-14, 16) if not far else rnd.uniform(-90, 60)
+        if a > 3.6 and a < 5.8 and q < 24 and rnd.random() < 0.8: continue
+        o = bpy.data.objects.new('fl', rnd.choice(kinds)); bpy.context.collection.objects.link(o); o.location = (q * math.cos(a), q * math.sin(a), z); k = rnd.uniform(0.35, 1.3) * (1 if not far else 1.8); o.scale = (k, k, k); o.rotation_euler = (rnd.uniform(-.9, .9), rnd.uniform(-.9, .9), rnd.uniform(0, 1)); o.parent = b.parent; o.matrix_parent_inverse = b.parent.matrix_world.inverted()
+    b.end(); b.auto_objs['snow'] = {'loc': [(0, 0, 1.6), (0.7, 0, -1.4)], 'ease': 'linear'}
+    _town(b, -420); enhance(b); sun(b, d, 1.1, (1, 0.62, 0.45), 0.06); area(b, (7, -9, 9), (0, 0, 0.6), 7, 750, (0.8, 0.9, 1.0)); area(b, (-7, 7, -2), (0, 0, 0), 6, 1100, (0.35, 0.6, 1.0)); haze(b, 1300, (0.12, 0.114, 0.232), 1.0)
+    dust(b, (0, 0, 1), (22, 22, 16), 160, 0.028, (0.9, 0.95, 1), 2.2, (0.6, 0, -1.8)); _cam(b, v, ((2.6, -7.0, 6.5), (0.3, -0.2, 0.4), 28), {}); b.cam.data.clip_end = 3e5
+
+
+def lattice(b, v):
+    """氷の中：水の分子が六角形に手をつないで並ぶ。単位は自由"""
+    start(b, 0.2); bpy = b.bpy; rnd = random.Random(2); env(b, (0.01, 0.05, 0.16), (0.03, 0.14, 0.34), (-0.5, 0.6, 0.6), (0.5, 0.8, 1.0), 2.0, strength=0.9, ground=(0.01, 0.04, 0.12))
+    ox = pbr(b, (0.72, 0.045, 0.04), 0.16, scale=2, vary=0.06, coat=1.0, sss=0.15, sss_r=0.1); hy = pbr(b, (0.86, 0.9, 0.95), 0.18, scale=2, vary=0.03, coat=1.0); bd = pbr(b, (0.55, 0.8, 1.0), 0.2, emit=0.35)
+    s = 0.62; L = []; a1 = (s * math.sqrt(3), 0); a2 = (s * math.sqrt(3) / 2, s * 1.5)
+    def inst(first, P, sc=1.0):
+        o = first.copy(); bpy.context.collection.objects.link(o); o.location = P; o.scale = tuple(x * sc for x in first.scale); return o
+    fo = b.ball((0, 0, -99), 0.17, ox, subdiv=4); fh = b.ball((0, 0, -99), 0.085, hy, subdiv=3)
+    for k in range(-5, 2):
+        z = k * 1.02
+        for i in range(-13, 14):
+            for j in range(-4, 24):
+                for u in (0, 1):
+                    x = i * a1[0] + j * a2[0] + (0 if u == 0 else 0); y = j * a2[1] + (s if u else 0); x -= j * 0.0
+                    x = (i + j % 2 * 0.5) * a1[0]
+                    if abs(x) > 11 or y < -5: continue
+                    zz = z + (0.13 if u else -0.13) * (1 if k % 2 else -1); L.append((x, y, zz, u, k))
+    S_ = {(round(x, 2), round(y, 2), k): (x, y, z) for x, y, z, u, k in L}
+    for x, y, z, u, k in L:
+        inst(fo, (x, y, z)); nb = [(0, -s), (a1[0] / 2, s / 2), (-a1[0] / 2, s / 2)] if u else [(0, s), (a1[0] / 2, -s / 2), (-a1[0] / 2, -s / 2)]; r = random.Random(hash((round(x, 2), round(y, 2), k)))
+        for dx, dy in r.sample(nb, 2):
+            n = S_.get((round(x + dx, 2), round(y + dy, 2), k))
+            if n: inst(fh, tuple(a + (c - a) * 0.36 for a, c in zip((x, y, z), n)))
+        if u:
+            for dx, dy in nb:
+                n = S_.get((round(x + dx, 2), round(y + dy, 2), k))
+                if n: R._bar(b, (x, y, z), n, 0.028, bd)
+    if v.get('hex'):      # 六角形を光らせる
+        hx = glow_mat(b, (1.0, 0.72, 0.2), 5); cx, cy = 0.0, 0.0; P = sorted([p for p in S_.values() if abs(p[2] - 1.02) < 0.3], key=lambda p: math.hypot(p[0] - a1[0] / 2, p[1] - s * 0.5))[:6]; mx = sum(p[0] for p in P) / 6; my = sum(p[1] for p in P) / 6; P.sort(key=lambda p: math.atan2(p[1] - my, p[0] - mx))
+        for p, q in zip(P, P[1:] + P[:1]): R._bar(b, p, q, 0.05, hx)
+    area(b, (-5, -5, 9), (0, 3, 0), 7, 1500, (0.75, 0.9, 1.0)); area(b, (7, 8, 6), (0, 4, 0), 6, 1300, (0.35, 0.6, 1.0)); area(b, (0, -4, -8), (0, 2, 0), 9, 500, (0.2, 0.5, 1.0)); haze(b, 15, (0.03, 0.13, 0.33), 0.9)
+    dust(b, (0, 3, 1.5), (12, 14, 5), 90, 0.018, (0.6, 0.85, 1), 4, (0.4, 0.2, 0.5)); _cam(b, v, ((0.9, -2.6, 3.4), (0, 0.6, 0.8), 30), {}, dof=v.get('dof', 0))
+
+
+def landing(b, v):
+    """雪の夜の町で、毛糸の手袋に結晶が着地する。単位 m（結晶は直径6cmに拡大）"""
+    start(b, 0.1); bpy = b.bpy; rnd = random.Random(7); env(b, (0.015, 0.03, 0.11), (0.10, 0.12, 0.28), (-0.6, 0.7, 0.3), (0.6, 0.6, 0.9), 0.5, cloud=0.4, strength=0.7, cloud_col=(0.14, 0.15, 0.3), ground=(0.2, 0.24, 0.36))
+    sn = pbr(b, (0.82, 0.87, 0.95), 0.85, scale=1.5, vary=0.05, bump=0.5, dist=0.05, sss=0.2, sss_r=0.1); b.box((0, 30, -0.05), (60, 60, 0.05), sn); win = glow_mat(b, (1.0, 0.56, 0.2), 7)
+    for s in (-1, 1):      # 道の両がわの家と街灯
+        for i in range(8):
+            y = 7 + i * 7.5; w = pbr(b, rnd.choice([(0.34, 0.2, 0.13), (0.3, 0.27, 0.25), (0.2, 0.24, 0.3), (0.42, 0.33, 0.24)]), 0.85, scale=1.5, vary=0.25, bump=0.4, dist=0.02); h = rnd.uniform(2.6, 4.2); x = s * rnd.uniform(6.6, 7.6); b.box((x, y, h), (2.6, 3.0, h), w); b.box((x, y, 2 * h + 0.22), (2.95, 3.3, 0.24), sn, bevel=0.18)
+            for z in (1.7, 4.4):
+                if z > 2 * h - 0.8: continue
+                for dy in (-1.4, 1.3): b.box((x - s * 2.61, y + dy, z), (0.04, 0.55, 0.62), win if rnd.random() < 0.8 else pbr(b, (0.03, 0.04, 0.07), 0.1)); b.box((x - s * 2.68, y + dy, z - 0.68), (0.12, 0.65, 0.07), sn, bevel=0.03)
+        for i in range(6): y = 5 + i * 8; b.cyl((s * 3.4, y, 1.7), 0.05, 3.4, pbr(b, (0.05, 0.05, 0.06), 0.4, metal=0.8)); b.ball((s * 3.4, y, 3.55), 0.19, glow_mat(b, (1.0, 0.62, 0.28), 16)); b.point((s * 3.4, y, 3.4), 70, (1, 0.62, 0.3), 0.2) if i < 3 else None
+    m, g, p = mat(b, 'wool'); q = g.new('TexCoord').outputs['UV']; o3 = g.new('TexCoord').outputs['Object']; s_ = g.xyz(o3)      # 毛糸：編み目のV字
+    u = g.math('MULTIPLY', s_[0], 210.0); vv = g.math('ADD', g.math('MULTIPLY', s_[1], 150.0), g.math('MULTIPLY', g.math('PINGPONG', u, 1.0), 1.1)); k = g.math('MULTIPLY', g.math('SINE', g.math('MULTIPLY', vv, 3.14159)), g.math('SINE', g.math('MULTIPLY', u, 3.14159))); k = g.math('ADD', g.math('ABSOLUTE', k), g.math('MULTIPLY', g.noise(o3, 900, 4), 0.5))
+    g.put(p.inputs['Base Color'], g.ramp(k, (0.1, (0.2, 0.012, 0.018)), (0.8, (0.62, 0.05, 0.055)))); p.inputs['Roughness'].default_value = 0.95; p.inputs['Sheen Weight'].default_value = 0.8; g.put(p.inputs['Normal'], g.bump(k, 0.9, 0.004))
+    b.group('hand', (0, 0, 1.0)); parts = [((0, -0.005, 1.0), (0.052, 0.06, 0.021)), ((0, 0.045, 1.004), (0.047, 0.055, 0.019)), ((0, 0.085, 1.012), (0.040, 0.034, 0.016)), ((0.058, 0.012, 1.012), (0.02, 0.042, 0.017)), ((0, -0.055, 0.995), (0.040, 0.035, 0.024))]
+    for c, sc in parts: b.ball(c, 1.0, m, scale=sc, subdiv=4)
+    objs = [o for o in bpy.data.objects if o.parent == b.parent and o.type == 'MESH']; bpy.ops.object.select_all(action='DESELECT'); [o.select_set(True) for o in objs]; bpy.context.view_layer.objects.active = objs[0]; bpy.ops.object.join(); h = bpy.context.object      # 1つにまとめて、なめらかにつなぐ
+    bpy.ops.object.transform_apply(location=False, rotation=False, scale=True); r = h.modifiers.new('r', 'REMESH'); r.mode = 'VOXEL'; r.voxel_size = 0.0035; r.use_smooth_shade = True; sm = h.modifiers.new('s', 'SMOOTH'); sm.factor = 0.8; sm.iterations = 14
+    cuff = pbr(b, (0.9, 0.88, 0.84), 0.95, scale=60, vary=0.12, bump=1.0, dist=0.006); b.cyl((0, -0.11, 0.99), 0.041, 0.055, cuff, rot=(math.pi / 2, 0, 0), verts=64).modifiers.new('b', 'BEVEL').width = 0.012; co = pbr(b, (0.05, 0.09, 0.2), 0.9, scale=40, vary=0.2, bump=0.6, dist=0.004); b.limb((0, -0.12, 0.985), (0.02, -0.75, 0.86), 0.05, co)
+    b.end(); im = ice(b, glow=0.2); me = flake(b, 0.03, 0.0011, 3); me.materials.append(im); b.group('hero', (0, 0.02, 1.026)); o = bpy.data.objects.new('hero', me); bpy.context.collection.objects.link(o); bpy.context.view_layer.update(); o.parent = b.parent; o.location = (0, 0, 0); o.rotation_euler = (0.06, 0.03, 0.2)
+    if v.get('melt'):      # とけて水のつぶになる
+        dm, g, p = mat(b, 'drop'); p.inputs['Base Color'].default_value = (0.9, 0.97, 1, 1); p.inputs['Roughness'].default_value = 0.03; p.inputs['Coat Weight'].default_value = 1; lw = g.new('LayerWeight'); lw.inputs[0].default_value = 0.4; g.put(p.inputs['Alpha'], g.math('ADD', g.math('MULTIPLY', lw.outputs['Facing'], 0.55), 0.16)); b.end(); b.group('drop', (0, 0.02, 1.0235)); b.ball((0, 0.02, 1.0235), 0.0105, dm, scale=(1, 1, 0.62), subdiv=4); b.auto_objs['drop'] = {'scale': [0.02, 1.0], 'ease': 'in'}
+    b.end(); kinds = [flake(b, 0.022, 0.0009, s) for s in range(4)]; [k_.materials.append(im) for k_ in kinds]; b.group('snow', (0, 0, 0))
+    for i in range(520):
+        q = 0.35 + 16 * rnd.random() ** 1.7; a = rnd.uniform(0.35, 2.8); o = bpy.data.objects.new('fl', rnd.choice(kinds)); bpy.context.collection.objects.link(o); o.location = (q * math.cos(a), q * math.sin(a), rnd.uniform(0.2, 4.5) if q > 2 else rnd.uniform(0.75, 1.9)); k = rnd.uniform(.3, 1) * (1 + q * 0.12); o.scale = (k, k, k); o.rotation_euler = (rnd.uniform(-1, 1), rnd.uniform(-1, 1), 0); o.parent = b.parent; o.matrix_parent_inverse = b.parent.matrix_world.inverted()
+    b.end(); b.auto_objs['snow'] = {'loc': [(0, 0, 0.35), (0.12, 0, -0.35)], 'ease': 'linear'}
+    area(b, (-0.8, -0.5, 2.0), (0, 0, 1.0), 0.7, 14, (1.0, 0.72, 0.45)); area(b, (0.9, 0.7, 1.7), (0, 0, 1.0), 0.6, 13, (0.5, 0.7, 1.0)); haze(b, 45, (0.10, 0.12, 0.27), 0.7); _cam(b, v, ((0.05, -0.36, 1.27), (0, 0.03, 1.02), 35), {}, dof=v.get('dof', 0)); b.cam.data.clip_start = 0.005
+
+
+SCENES.update({'snowsky': snowsky, 'lattice': lattice, 'landing': landing})
+
+
+# ---------------- 血管（1/3） ----------------
+def redcell(b):
+    """赤血球：まん中がへこんだ円盤"""
+    n, k = 40, 14; V, F = [], []; pr = []
+    for i in range(k + 1):
+        t = i / k; h = 0.5 * math.sqrt(max(0, 1 - t * t)) * (0.21 + 2.0 * t * t - 1.12 * t ** 4); pr.append((t, h))
+    ring = [(t, h) for t, h in pr] + [(t, -h) for t, h in reversed(pr[:-1])]
+    for t, h in ring: V += [(max(t, 1e-3) * math.cos(j / n * math.tau), max(t, 1e-3) * math.sin(j / n * math.tau), h) for j in range(n)]
+    for i in range(1, len(ring)): F += [((i - 1) * n + j, i * n + j, i * n + (j + 1) % n, (i - 1) * n + (j + 1) % n) for j in range(n)]
+    m, g, p = mat(b, 'rbc'); q = g.new('TexCoord').outputs['Object']; lw = g.new('LayerWeight'); lw.inputs[0].default_value = 0.4; g.put(p.inputs['Base Color'], g.mix(g.noise(q, 3, 5), (0.36, 0.006, 0.008), (0.6, 0.016, 0.014))); p.inputs['Roughness'].default_value = 0.32; p.inputs['Coat Weight'].default_value = 0.5
+    p.inputs['Subsurface Weight'].default_value = 0.4; p.inputs['Subsurface Scale'].default_value = 0.3; p.inputs['Subsurface Radius'].default_value = (1, 0.2, 0.1); p.inputs['Emission Color'].default_value = (1, 0.13, 0.07, 1); g.put(p.inputs['Emission Strength'], g.math('MULTIPLY', lw.outputs['Facing'], 0.28)); m.cycles.emission_sampling = 'NONE'
+    me = b.bpy.data.meshes.new('rbc'); me.from_pydata(V, [], F); me.materials.append(m); me.shade_smooth(); return me
+
+
+def vessel(b, v):
+    """血管の中：赤血球が流れていく。流れの向きは +Y。r＝太さ（赤血球の半径＝1）。thin＝1列でしか通れない毛細血管"""
+    from mathutils import noise as mn, Vector
+    thin = bool(v.get('thin')); r = 1.45 if thin else 6.5; bpy = b.bpy; rnd = random.Random(4); start(b, 0.15); env(b, (0.5, 0.08, 0.06), (0.9, 0.22, 0.14), (0, 1, 0), (1, 0.6, 0.4), 1.5, strength=0.5, ground=(0.3, 0.03, 0.03))
+    m, g, p = mat(b, 'wall'); q = g.new('TexCoord').outputs['Object']; n = g.noise(q, 0.55 if not thin else 1.6, 8, 0.6, 1.0); vo = g.new('TexVoronoi', feature='DISTANCE_TO_EDGE'); s = g.xyz(q); g.put(vo.inputs['Vector'], g.vec(s[0], g.math('MULTIPLY', s[1], 0.35), s[2])); vo.inputs['Scale'].default_value = 0.55 if not thin else 1.2
+    ed = g.math('SUBTRACT', 1.0, g.math('MULTIPLY', vo.outputs['Distance'], 5.0), True); g.put(p.inputs['Base Color'], g.mix(ed, g.mix(n, (0.5, 0.08, 0.06), (0.85, 0.3, 0.22)), (0.32, 0.03, 0.035))); p.inputs['Roughness'].default_value = 0.35; p.inputs['Coat Weight'].default_value = 0.6; p.inputs['Subsurface Weight'].default_value = 0.35; p.inputs['Subsurface Scale'].default_value = 0.8
+    p.inputs['Emission Color'].default_value = (0.9, 0.10, 0.06, 1); p.inputs['Emission Strength'].default_value = 0.09; g.put(p.inputs['Normal'], g.bump(g.math('ADD', n, g.math('MULTIPLY', ed, -0.4)), 0.7, 0.35 if not thin else 0.1)); V, F, na, nz = [], [], 80, 260; L = 150 if not thin else 60; bx = lambda y: (0.0016 * y * y if not thin else 0.006 * y * y) * (1 if y > 0 else 0.3)
+    for i in range(nz + 1):
+        y = -14 + (L + 14) * i / nz
+        for j in range(na): a = j / na * math.tau; c, s_ = math.cos(a), math.sin(a); k = r * (1 + 0.09 * mn.fractal(Vector((c * 1.3, s_ * 1.3, y * 0.6 / r)), 0.9, 2.0, 4)); V.append((bx(y) + k * c, y, k * s_))
+        if i: F += [((i - 1) * na + j, (i - 1) * na + (j + 1) % na, i * na + (j + 1) % na, i * na + j) for j in range(na)]
+    _mesh(b, 'wall', V, F, m); rb = redcell(b); wh = pbr(b, (0.86, 0.82, 0.74), 0.45, scale=1.4, vary=0.1, bump=1.0, dist=0.25, sss=0.4, sss_r=0.5); sp = float(v.get('flow', 16 if not thin else 6)); lay = {}
+    for gi in range(4):      # 流れの速さが少しずつ違う群れ
+        b.group(f'flow{gi}', (0, 0, 0)); N = (130 if not thin else 0) if gi else (130 if not thin else 22)
+        for i in range(N):
+            if thin: y = 1.5 + i * 2.6 + rnd.uniform(-.3, .3); P = (bx(y) + rnd.uniform(-.1, .1), y, rnd.uniform(-.1, .1)); rot = (math.pi / 2 + rnd.uniform(.5, .8) * rnd.choice((-1, 1)), 0, rnd.uniform(-.5, .5)); k = 1.0
+            else:
+                y = -26 + 150 * rnd.random() ** 1.15; q0 = r * 0.84 * math.sqrt(rnd.random()); a = rnd.uniform(0, 6.28); P = (bx(y) + q0 * math.cos(a), y, q0 * math.sin(a)); rot = (rnd.uniform(0, 3.1), rnd.uniform(0, 3.1), rnd.uniform(0, 3.1)); k = rnd.uniform(.9, 1.05)
+            if abs(P[0]) < 1.6 and abs(P[2]) < 1.6 and P[1] < 9 and not thin: continue
+            o = bpy.data.objects.new('rbc', rb); bpy.context.collection.objects.link(o); o.location = P; o.rotation_euler = rot; o.scale = (k, k, k * (1 if not thin else 1.15)); o.parent = b.parent; o.matrix_parent_inverse = b.parent.matrix_world.inverted()
+        if gi == 1 and not thin:
+            for y, x, z in ((24, 2.9, -2.6), (62, -2.0, 2.4)): b.ball((bx(y) + x, y, z), 1.75, wh, subdiv=5)
+        b.end(); u = 1 + 0.18 * gi; b.auto_objs[f'flow{gi}'] = {'loc': [(0, -sp * u * .5, 0), (0, sp * u * .5, 0)], 'ease': 'linear'}
+    area(b, (0, -6, r * 0.6), (0, 20, 0), r * .5, 380 if not thin else 75, (1, 0.86, 0.76)); area(b, (bx(45), 45 if not thin else 26, 0), (0, 0, 0), r * .9, 2600 if not thin else 420, (1, 0.5, 0.3)); haze(b, 62 if not thin else 26, (0.42, 0.045, 0.03), 0.85)
+    if not thin: dust(b, (0, 16, 0), (r * 1.5, 40, r * 1.5), 90, 0.05, (1, 0.8, 0.5), 2, (0, sp, 0))
+    _cam(b, v, ((0, -7.5, 0.4), (0.4, 20, 0), 24), {})
+
+
+def body(b, v):
+    """暗い部屋に立つ、血管が赤く光って見える人（体の中は模式図）。単位 m"""
+    from mathutils import noise as mn, Vector
+    start(b, 0.1); bpy = b.bpy; rnd = random.Random(3); env(b, (0.01, 0.02, 0.05), (0.03, 0.06, 0.12), (-0.6, 0.4, 0.6), (0.3, 0.5, 0.9), 0.4, strength=0.7, ground=(0.01, 0.015, 0.03)); fl = pbr(b, (0.03, 0.04, 0.06), 0.18, coat=0.6, scale=1.5); b.box((0, 0, -0.05), (60000, 60000, 0.05), fl)
+    J = {'head': (0, 0, 1.58), 'neck': (0, 0, 1.42), 'chest': (0, 0, 1.22), 'pel': (0, 0, 0.92)}; limbs = []
+    for s in (-1, 1):
+        sh, el, wr, hd = (s * .19, 0, 1.38), (s * .33, .02, 1.12), (s * .46, -.03, .90), (s * .50, -.05, .80); hp, kn, an, ft = (s * .10, 0, .90), (s * .13, -.02, .49), (s * .15, .01, .09), (s * .17, -.13, .03); limbs += [((sh, el), .052, .041), ((el, wr), .041, .029), ((wr, hd), .032, .026), ((hp, kn), .082, .056), ((kn, an), .052, .034), ((an, ft), .036, .03)]
+    gm, g, p = mat(b, 'skinglass'); lw = g.new('LayerWeight'); lw.inputs[0].default_value = 0.35; f = lw.outputs['Facing']; g.N.remove(p); e = g.new('Emission'); e.inputs[0].default_value = (0.22, 0.5, 0.95, 1); g.put(e.inputs[1], g.math('MULTIPLY', g.math('POWER', f, 2.4), 0.75)); ad = g.new('AddShader'); g.L.new(g.new('BsdfTransparent').outputs[0], ad.inputs[0]); g.L.new(e.outputs[0], ad.inputs[1]); g.L.new(ad.outputs[0], g.N['Material Output'].inputs['Surface'])
+    b.group('body', (0, 0, 0)); mb = bpy.data.metaballs.new('skin'); mb.resolution = mb.render_resolution = 0.016; mb.threshold = 0.12; ob = bpy.data.objects.new('skin', mb); bpy.context.collection.objects.link(ob); mb.materials.append(gm)
+    def blob(P, rad, sc=(1, 1, 1)): el_ = mb.elements.new(type='ELLIPSOID'); el_.co = P; el_.radius = rad * 1.28; el_.size_x, el_.size_y, el_.size_z = sc
+    blob((0, 0, 1.60), .115, (.85, .95, 1.15)); blob((0, 0, 1.47), .06); 
+    for i in range(9): t = i / 8; z = .90 + .50 * t; w = .15 + .05 * math.sin(t * 2.6 - .5); [blob((dx * w * .62, 0, z), .088, (1, .85, 1)) for dx in (-1, 0, 1)]
+    for (a, c), r0, r1 in limbs:
+        n = max(4, int(math.dist(a, c) / .035))
+        for i in range(n + 1): t = i / n; blob(tuple(x + (y - x) * t for x, y in zip(a, c)), r0 + (r1 - r0) * t)
+    bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get(); me = bpy.data.meshes.new_from_object(ob.evaluated_get(dg)); bpy.data.objects.remove(ob); me.materials.clear(); me.materials.append(gm); me.shade_smooth(); so = bpy.data.objects.new('skin', me); bpy.context.collection.objects.link(so); so.parent = b.parent; so.visible_shadow = False
+    red = glow_mat(b, (1.0, 0.035, 0.02), 0.95); blue = glow_mat(b, (0.32, 0.03, 0.22), 0.9); fine = glow_mat(b, (0.95, 0.045, 0.03), 0.42)
+    bag = {}
+    def tube(pts, r, m):
+        k = (m.name, r)
+        if k not in bag: cu = bpy.data.curves.new('vein', 'CURVE'); cu.dimensions = '3D'; cu.resolution_u = 3; cu.bevel_depth = r; cu.bevel_resolution = 1 if r < .002 else 3; cu.materials.append(m); o = bpy.data.objects.new('vein', cu); bpy.context.collection.objects.link(o); o.parent = b.parent; bag[k] = cu
+        sp = bag[k].splines.new('NURBS'); sp.points.add(len(pts) - 1); sp.use_endpoint_u = True; sp.order_u = min(4, len(pts))
+        for q_, w_ in zip(sp.points, pts): q_.co = (*w_, 1)
+    def path(a, c, w, n=7): return [tuple(x + (y - x) * i / n + (rnd.gauss(0, w) if 0 < i < n else 0) for x, y in zip(a, c)) for i in range(n + 1)]
+    for off, m in ((-.012, red), (.014, blue)):
+        tube([(off, 0, z) for z in (.93, 1.05, 1.2, 1.3, 1.4, 1.5, 1.6)], .0085, m)
+        for s in (-1, 1): tube([(off, 0, 1.33), (s * .1, 0, 1.38), (s * .19 + off, 0, 1.36)], .006, m); tube([(off, 0, .95), (s * .05, 0, .91), (s * .10 + off, 0, .87)], .0065, m)
+        for (a, c), r0, r1 in limbs: tube([(x + off, y, z) for x, y, z in path(a, c, .004)], .0045 if r0 > .035 else .003, m)
+    for (a, c), r0, r1 in limbs:      # 細い枝
+        for _ in range(int(150 * r0 / .05)):
+            t = rnd.random(); P = Vector(a).lerp(Vector(c), t); D = Vector((rnd.gauss(0, 1), rnd.gauss(0, 1), rnd.gauss(0, .9))).normalized(); rr = (r0 + (r1 - r0) * t) * .74; q1 = P + D * rr * .5 + Vector((0, 0, rnd.gauss(0, .02))); q2 = P + D * rr + Vector((0, 0, rnd.gauss(0, .03))); tube([tuple(P), tuple(q1), tuple(q2)], .0011, fine)
+    for _ in range(1100):
+        z = rnd.uniform(.88, 1.42); t = (z - .9) / .5; w = .15 + .05 * math.sin(t * 2.6 - .5); a = rnd.uniform(0, 6.28); q = rnd.uniform(.35, .80); P = (w * q * math.cos(a), .085 * q * math.sin(a), z); P0 = (P[0] * .35, P[1] * .3, z + rnd.gauss(0, .04)); tube([P0, tuple((x + y) / 2 + rnd.gauss(0, .012) for x, y in zip(P0, P)), P], .0012, fine)
+    for _ in range(420): a, u = rnd.uniform(0, 6.28), rnd.uniform(-1, 1); k = math.sqrt(1 - u * u); P = (.085 * k * math.cos(a), .098 * k * math.sin(a), 1.60 + .115 * u); P0 = (P[0] * .3, P[1] * .3, 1.56 + .06 * u); tube([P0, tuple((x + y) / 2 + rnd.gauss(0, .012) for x, y in zip(P0, P)), P], .001, fine)
+    b.end(); b.group('heart', (.03, -.03, 1.25)); hm = glow_mat(b, (1.0, 0.04, 0.025), 1.6); b.ball((.03, -.03, 1.25), .042, hm, scale=(1, .85, 1.2), subdiv=4); b.ball((.0, -.03, 1.275), .03, hm, subdiv=4); b.end(); b.auto_objs['heart'] = {'bob': 0.004, 'bobs': 5}
+    area(b, (-1.6, -1.2, 2.4), (0, 0, 1.1), 1.0, 30, (0.4, 0.6, 1.0)); haze(b, 14, (0.03, 0.06, 0.12), 0.95); dust(b, (0, 0, 1.1), (1.8, 1.4, 1.8), 90, 0.0028, (0.5, 0.75, 1), 4, (0.05, 0.02, 0.1)); _cam(b, v, ((0.5, -3.0, 1.25), (0, 0, 0.95), 35), {}); b.cam.data.clip_end = 3e5
+
+
+SCENES.update({'vessel': vessel, 'body': body})
