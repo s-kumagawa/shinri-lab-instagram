@@ -506,7 +506,7 @@ def render_anim(spec, dur, outdir, fps=12, res=(540, 960), samples=8):
                         "objs": {"mina": {"loc": [a, b], "scale": [a, b], "rz": [a, b], "rx": [a, b], "hop": 高さ, "ease": "in"}}}
     場面を1回だけ組み、オブジェクトとカメラを動かしながら連番 PNG を描く。戻り値はファイルのリスト。"""
     global _b
-    _b = _b or B(); b = _b; _style(spec)
+    _b = _b or B(); b = _b; _style(spec); b.nframes = max(2, int(round(dur * fps)))
     _build(b, spec)
     if spec.get('phone'):
         ph = spec['phone']; phone(b, tuple(ph['at']), float(ph['h']), math.radians(ph.get('rz', 0)))

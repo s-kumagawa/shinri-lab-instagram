@@ -368,6 +368,7 @@ def field(b, v):
         if v['mina'] == 'sit': b.ball((mx, my - 0.02, 0.2), 0.34, pbr(b, (0.3, 0.29, 0.27), 0.85, scale=4, vary=0.3, bump=0.5, dist=0.03), scale=(1.1, 0.9, 0.78))
         b.end()
     if v.get('stack'): stack(b, v['stack'])
+    if v.get('strand'): import real_scenes; real_scenes.strand(b, v)
     enhance(b); sun(b, GOLD['d'], 7.0, GOLD['col'])
     cam = _cam(b, v, ((4, -9, 2.2), (0, 2, 1.0), 28), {}, dof=v.get('dof', 0))
     spots = {tuple(v.get('mina_at', [0, 0]))}
@@ -452,6 +453,7 @@ def skyline(b, v):
     p.inputs['Roughness'].default_value = 0.8; g.put(p.inputs['Normal'], g.bump(g.noise(q, 0.006, 8), 0.8, 60.0)); me.materials.append(m)
     b.bpy.context.collection.objects.link(b.bpy.data.objects.new('fujiobj', me)); b.group('fuji', (0, fy, 3776)); b.end()
     if v.get('stack'): stack(b, v['stack'], 8.0)
+    if v.get('strand'): import real_scenes; real_scenes.strand(b, v)
     if v.get('level'): sx, sy = v['stack'][:2]; _bar(b, (sx, sy, 3776), (0, fy, 3776), 11, glow_mat(b, (1.0, 0.7, 0.25), 4))
     if fuji_cut:
         sun(b, d, 6.5, (1, 0.72, 0.5)); haze(b, 95000, (0.75, 0.62, 0.68), 0.8, top=3000)
@@ -511,6 +513,7 @@ def earth(b, v):
     if v.get('cut') and v.get('fall') is not None:      # 穴と、落ちていく人（光る点）
         z0, z1 = v['fall']; b.group('me', (0, -0.12, z0)); b.ball((0, -0.12, z0), 0.2, glow_mat(b, (0.02, 0.62, 0.42), 1.5), subdiv=3); b.ball((0, 0.16, z0), 0.27, glow_mat(b, (0.01, 0.01, 0.01), 0.2), subdiv=3); b.end()
         b.auto_objs['me'] = {'loc': [(0, -0.12, z0), (0, -0.12, z1)], 'ease': v.get('fall_ease', 'inout')}
+    if v.get('wrap'): import real_scenes; real_scenes.wrap(b, v)
     if v.get('spike') is not None:
         h = float(v['spike']) / 637.1; b.group('spike', (0, 0, 9.995)); r = 0.012 if h > 0.05 else 0.004
         b.cyl((0, 0, 9.995 + h / 2), r, h + 0.01, glow_mat(b, (1.0, 0.62, 0.2), 5), verts=24); b.end()
