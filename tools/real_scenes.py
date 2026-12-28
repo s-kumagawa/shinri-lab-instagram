@@ -135,7 +135,7 @@ def sea(b, v):
     """海。sky: 'dawn'（日の出）/ 'day'。hole＝[x, y, 半径] で海に穴。shore＝true で砂浜。単位 m"""
     from scene3d import person
     dawn = v.get('sky', 'dawn') == 'dawn'; el = float(v.get('sun', 0.035)); d = (0.02, 1, el) if dawn else (-0.7, 0.5, 0.55); start(b, 0.1)
-    if dawn: env(b, (0.10, 0.2, 0.48), (1.0, 0.45, 0.2), d, (1, 0.62, 0.28), 4.0, cloud=0.6, strength=0.8, cloud_col=(1.0, 0.55, 0.4), ground=(0.5, 0.22, 0.12))
+    if dawn: env(b, (0.08, 0.18, 0.46), (0.95, 0.42, 0.2), d, (1, 0.6, 0.28), 1.6, cloud=0.5, strength=0.8, cloud_col=(1.0, 0.55, 0.4), ground=(0.5, 0.22, 0.12))
     else: env(b, (0.07, 0.25, 0.7), (0.62, 0.8, 0.95), d, (1, 0.95, 0.85), 3.0, cloud=0.55, strength=1.0, cloud_col=(1, 1, 1), ground=(0.2, 0.4, 0.5))
     ho = v.get('hole'); bpy = b.bpy
     if v.get('shore'): _shore(b)
@@ -166,7 +166,25 @@ def sea(b, v):
     _cam(b, v, ((3.2, -7.5, 2.4), (0, 0, 1.6), 28), {}); b.cam.data.clip_end = 1e5
 
 
-def _shore(b): _ocean(b)
+def _shore(b):
+    """波打ちぎわの砂浜（手前 y<2 が砂、奥が海）"""
+    from mathutils import noise as mn, Vector
+    _ocean(b, (0, 131, 0.01), size=258, n=260, amp=0.3)
+    m, g, p = mat(b, 'sand'); q = g.new('NewGeometry').outputs['Position']; s = g.xyz(q); w = g.math('SUBTRACT', 1.0, g.math('MULTIPLY', g.math('SUBTRACT', s[2], 0.05), 7.0), True)      # 水ぎわほどぬれて暗く、空を映す
+    dry = g.mix(g.noise(q, 9, 8, 0.7), (0.30, 0.2, 0.13), (0.52, 0.39, 0.27)); g.put(p.inputs['Base Color'], g.mix(w, dry, (0.10, 0.065, 0.045))); g.put(p.inputs['Roughness'], g.math('SUBTRACT', 0.92, g.math('MULTIPLY', w, 0.78)))
+    g.put(p.inputs['Normal'], g.bump(g.math('ADD', g.noise(q, 60, 4), g.math('MULTIPLY', g.noise(q, 3.5, 6), 1.6)), 0.35, 0.03)); V, F, n = [], [], 200
+    for i in range(n + 1):
+        for j in range(n + 1):
+            x, y = (i / n - 0.5) * 60, -22 + j / n * 30; e = y - 2.4 - 0.9 * math.sin(x * 0.21) - 0.5 * math.sin(x * 0.53 + 1); V.append((x, y, 0.06 - 0.075 * e * (1 if e < 0 else 1.4) + 0.05 * mn.fractal(Vector((x * .5, y * .5, 0)), 0.9, 2.1, 5)))
+    for i in range(n):
+        for j in range(n): a = i * (n + 1) + j; F.append((a, a + n + 1, a + n + 2, a + 1))
+    _mesh(b, 'sand', V, F, m); fm, g, p = mat(b, 'foamline'); q = g.new('NewGeometry').outputs['Position']; p.inputs['Base Color'].default_value = (0.9, 0.9, 0.9, 1); p.inputs['Roughness'].default_value = 0.5      # 寄せる波の白いふち
+    g.put(p.inputs['Alpha'], g.ramp(g.noise(q, 3.2, 10, 0.75, 0.6), (0.44, (0, 0, 0)), (0.6, (0.9, 0.9, 0.9)))); V, F = [], []
+    for i in range(241):
+        x = (i / 240 - 0.5) * 60; e = 2.4 + 0.9 * math.sin(x * 0.21) + 0.5 * math.sin(x * 0.53 + 1) + 0.25 * math.sin(x * 1.7)
+        for k, (dy, z) in enumerate(((-0.25, 0.10), (0.15, 0.12), (0.9, 0.10), (1.9, 0.12))): V.append((x, e + dy, z))
+        if i: F += [((i - 1) * 4 + k, i * 4 + k, i * 4 + k + 1, (i - 1) * 4 + k + 1) for k in range(3)]
+    b.group('surf', (0, 0, 0)); _mesh(b, 'surf', V, F, fm); b.end(); b.auto_objs['surf'] = {'loc': [(0, 0.7, 0), (0, -0.35, 0.03)], 'ease': 'inout'}
 
 
 SCENES = {'hole': hole, 'tunnel': tunnel, 'sea': sea}
@@ -282,6 +300,16 @@ def wrap(b, v):
     o = curve(b, P, r, m); grow(b, o, v.get('grow', [1, 1])); b.auto_objs['planet'] = {'spin': 0}; return o
 
 
+def parallels(b, v):
+    """緯度の輪（北ほど小さい）。v['parallels']＝[[緯度, 色], ...]。日本は +Z、北は +Y の側"""
+    from mathutils import Vector
+    t = math.radians(R.LAT_TURN); N = Vector((0, math.sin(t), math.cos(t)))
+    for lat, col in v['parallels']:
+        l = math.radians(lat); b.bpy.ops.mesh.primitive_torus_add(major_radius=10.03 * math.cos(l), minor_radius=0.035, major_segments=256, minor_segments=10, location=N * 10.03 * math.sin(l), rotation=N.to_track_quat('Z', 'Y').to_euler())
+        o = b.bpy.context.object; o.data.materials.append(glow_mat(b, {'orange': (1.0, 0.42, 0.08), 'mint': (0.1, 0.9, 0.62)}[col], 4)); o.visible_shadow = False
+    b.auto_objs['planet'] = {'spin': 0}
+
+
 def vessel_mat(b):
     m, g, p = mat(b, 'vesselred'); p.inputs['Base Color'].default_value = (0.7, 0.03, 0.03, 1); p.inputs['Roughness'].default_value = 0.3; p.inputs['Coat Weight'].default_value = 0.8
     p.inputs['Emission Color'].default_value = (1, 0.05, 0.04, 1); p.inputs['Emission Strength'].default_value = 0.6; return m
@@ -307,3 +335,95 @@ def moonline(b, v):
 
 
 SCENES.update({'soba': soba, 'moonline': moonline})
+
+
+# ---------------- 初日の出（1/1） ----------------
+def cloudsea(b, v):
+    """雲の上：旅客機と朝日。単位 m。plane は auto で少しゆれ、雲が後ろへ流れる"""
+    from mathutils import noise as mn, Vector
+    start(b, 0.1); el = float(v.get('sun', 0.05)); az = float(v.get('az', 0.25)); d = (az, 1, el); bpy = b.bpy
+    env(b, (0.05, 0.13, 0.42), (1.0, 0.46, 0.2), d, (1, 0.66, 0.3), 4.5, cloud=0.12, strength=0.8, cloud_col=(1.0, 0.6, 0.45), ground=(0.7, 0.34, 0.24))
+    m, g, p = mat(b, 'cloudsea'); p.inputs['Base Color'].default_value = (0.97, 0.96, 0.97, 1); p.inputs['Roughness'].default_value = 1; p.inputs['Subsurface Weight'].default_value = 0.8; p.inputs['Subsurface Scale'].default_value = 30.0; p.inputs['Emission Color'].default_value = (1.0, 0.62, 0.5, 1); p.inputs['Emission Strength'].default_value = 0.12
+    q = g.new('NewGeometry').outputs['Position']; g.put(p.inputs['Normal'], g.bump(g.noise(g.new('TexCoord').outputs['Object'], 0.09, 10, 0.75), 0.9, 6.0)); V, F, n = [], [], 340
+    for i in range(n + 1):
+        for j in range(n + 1):
+            x = (i / n - 0.5) * 2600 * (1 + j / n * 2.4); y = -260 + (j / n) ** 1.5 * 6500; P = Vector((x * 0.0042, y * 0.0042, 0.7))
+            h = 0; k_, am = 1.0, 1.0
+            for o_ in range(6): h += am * (abs(mn.noise(P * k_ + Vector((o_ * 7.3, 0, 0)))) * 2) ** 0.8; k_ *= 2.13; am *= 0.5
+            V.append((x, y, -108 + 62 * h))
+    for i in range(n):
+        for j in range(n): a = i * (n + 1) + j; F.append((a, a + n + 1, a + n + 2, a + 1))
+    b.group('clouds', (0, 0, 0)); _mesh(b, 'clouds', V, F, m); b.end(); b.auto_objs['clouds'] = {'loc': [(0, 0, 0), (float(v.get('flow', 90)), 0, 0)], 'ease': 'linear'}
+    b.box((0, 20000, -90), (60000, 14000, 1), m)
+    if v.get('plane', True): airplane(b)
+    enhance(b); l = math.sqrt(1 + az * az + el * el); D = 16000.0; b.ball(tuple(D * c / l for c in d), 260, glow_mat(b, (1.0, 0.66, 0.28), 18), subdiv=4)
+    sun(b, (az, 1, max(el, 0.09)), 5.5, (1, 0.56, 0.28), 0.03); area(b, (30, -70, 60), (0, 0, 0), 70, 60000, (0.55, 0.68, 1.0)); haze(b, 5200, (1.0, 0.5, 0.27), 0.8, top=200)
+    _cam(b, v, ((34, -52, 14), (0, 0, 0), 32), {}); b.cam.data.clip_end = 2e5
+
+
+def airplane(b):
+    """双発の旅客機（全長約60m。機首は -X＝西へ）"""
+    w = pbr(b, (0.86, 0.87, 0.9), 0.22, scale=0.3, vary=0.04, coat=0.8); gr = pbr(b, (0.35, 0.37, 0.42), 0.35, metal=0.6, scale=0.5); dk = pbr(b, (0.015, 0.018, 0.025), 0.1, coat=1.0); tl = pbr(b, (0.05, 0.42, 0.36), 0.25, coat=0.8, vary=0.05); lit = glow_mat(b, (1.0, 0.78, 0.45), 3)
+    b.group('plane', (0, 0, 0)); prof = [(-30, 0.05, -0.7), (-29.4, 0.75, -0.6), (-28, 1.55, -0.35), (-26, 2.25, -0.1), (-23, 2.8, 0), (-19, 2.95, 0), (12, 2.95, 0), (18, 2.55, 0.35), (24, 1.6, 1.1), (29, 0.6, 1.8), (30.5, 0.1, 2.0)]; V, F, n = [], [], 48
+    for i, (x, r, z) in enumerate(prof):
+        for j in range(n): a = j / n * math.tau; V.append((x, r * math.cos(a), z + r * math.sin(a)))
+        if i: F += [((i - 1) * n + j, (i - 1) * n + (j + 1) % n, i * n + (j + 1) % n, i * n + j) for j in range(n)]
+    _mesh(b, 'body', V, F, w).modifiers.new('s', 'SUBSURF').render_levels = 1
+    def wing(root, tip, cr, ct, th, m, up=False):
+        V = []
+        for (x, y, z), c, t in ((root, cr, th), (tip, ct, th * 0.35)):
+            for u, h in ((0, 0), (0.12, 0.5), (0.4, 0.62), (1, 0.03), (1, -0.03), (0.4, -0.4), (0.12, -0.35)): V.append((x + u * c, y + (h * t if up else 0), z + (0 if up else h * t)))
+        F = [(i, (i + 1) % 7, 7 + (i + 1) % 7, 7 + i) for i in range(7)] + [tuple(range(7)), tuple(range(13, 6, -1))]; _mesh(b, 'wing', V, F, m, False)
+    for s in (-1, 1):
+        wing((-9, s * 2.2, -1.5), (9.5, s * 30, 1.4), 12.5, 2.6, 1.5, w); wing((9.5, s * 30, 1.4), (12, s * 31.2, 3.8), 2.6, 1.0, 0.4, tl); wing((22, s * 1.0, 1.6), (28, s * 10.5, 2.4), 5.6, 2.0, 0.6, w)
+        c = (-4.2, s * 9.6, -3.0); b.cyl(c, 1.75, 5.6, w, rot=(0, math.pi / 2, 0), verts=40); b.cyl((c[0] - 2.72, c[1], c[2]), 1.5, 0.3, dk, rot=(0, math.pi / 2, 0), verts=40); b.cone((c[0] + 3.6, c[1], c[2]), 1.4, 0.5, 2.2, gr, verts=32, rot=(0, math.pi / 2, 0)); b.box((c[0] + 1, c[1], c[2] + 1.6), (2.6, 0.18, 0.8), w)
+        for i in range(44):
+            if i in (12, 28): continue
+            b.box((-22.4 + i * 0.86, s * 2.9, 0.62), (0.15, 0.07, 0.22), lit if (i * 7 + 3) % 5 else dk, bevel=0.04)
+        b.box((-27.35, s * 0.85, 0.95), (0.6, 0.55, 0.26), dk, rot=(0, -0.42, 0), bevel=0.08)
+    wing((20, 0, 2.4), (27.5, 0, 11.5), 8.0, 3.2, 0.9, tl, True)
+    b.end(); b.auto_objs['plane'] = {'bob': 0.5, 'bobs': 1, 'rx': [-2.5, 2.5]}
+
+
+def bullet(b, v):
+    """海ぞいの高架を走る新幹線ふうの列車（実在の車両の色や形は写さない）。単位 m。先頭は -X"""
+    start(b, 0.15); d = (0.35, 1, 0.09); env(b, (0.09, 0.2, 0.5), (1.0, 0.47, 0.22), d, (1, 0.64, 0.3), 4.0, cloud=0.5, strength=0.85, cloud_col=(1.0, 0.58, 0.42), ground=(0.4, 0.2, 0.13)); bpy = b.bpy; rnd = random.Random(6)
+    b.group('sea', (0, 60, -16)); _ocean(b, (0, 150, 0.01), size=300, n=220); b.end()
+    con = pbr(b, (0.5, 0.49, 0.47), 0.85, scale=0.5, vary=0.2, bump=0.4, dist=0.03); st = pbr(b, (0.3, 0.27, 0.25), 0.3, metal=1.0); w = pbr(b, (0.88, 0.89, 0.9), 0.16, scale=0.2, vary=0.03, coat=1.0); tl = pbr(b, (0.03, 0.36, 0.3), 0.18, coat=1.0, vary=0.03); dk = pbr(b, (0.012, 0.015, 0.02), 0.06, coat=1.0); lit = glow_mat(b, (1.0, 0.74, 0.42), 2.6)
+    b.box((0, 0, -0.9), (700, 5.4, 0.7), con)
+    for s in (-1, 1): b.box((0, s * 5.2, 0.15), (700, 0.16, 0.55), con)
+    for y in (-2.9, -1.45, 1.45, 2.9): b.box((0, y, -0.08), (700, 0.035, 0.08), st)
+    b.group('ground', (0, 0, 0))      # 流れる景色：柱・まくら木・木
+    for i in range(-14, 26): b.box((i * 25, 0, -9), (1.1, 2.2, 7.6), con); b.box((i * 25, 5.0, 3.0), (0.1, 0.1, 3.4), st); b.box((i * 25, 2.6, 6.2), (0.05, 2.5, 0.05), st)
+    tie = b.box((0, -2.2, -0.17), (0.12, 1.1, 0.05), con) or bpy.context.object
+    for i in range(-200, 420):
+        o = tie.copy(); bpy.context.collection.objects.link(o); o.location[0] = i * 0.75
+    gm = pbr(b, (0.10, 0.12, 0.035), 0.95, scale=0.2, vary=0.5, bump=0.6, dist=0.2); b.box((0, -260, -17), (900, 262, 1), gm); R.trees(b, [(rnd.uniform(-330, 600), -12 - abs(rnd.gauss(0, 34)), rnd.uniform(9, 15)) for _ in range(120)])
+    for o in bpy.data.objects:
+        if o.name.startswith('tree'): o.location[2] = -16; o.parent = b.parent; o.matrix_parent_inverse = b.parent.matrix_world.inverted()
+    b.end(); sp = float(v.get('speed', 88)); b.auto_objs['ground'] = {'loc': [(-sp * 1.5, 0, 0), (sp * 1.5, 0, 0)], 'ease': 'linear'}
+    b.group('train', (0, 2.2, 0)); n = 72
+    def sec(t):      # 先頭 0 → 1 で断面が大きくなる（長い鼻）
+        k = min(1, t); e = k ** 0.55; return 0.18 + 1.5 * e, 0.45 + 3.15 * (k ** 0.85)
+    V, F = [], []; xs = [i / 60 for i in range(61)] + [1.2, 4.0]
+    for i, t in enumerate(xs):
+        hw, hh = sec(t)
+        for j in range(n): a = j / n * math.tau; c, s = math.cos(a), math.sin(a); f = lambda u: abs(u) ** 0.62 * (1 if u > 0 else -1); V.append((-10 + t * 10, 2.2 + hw * f(c), 0.35 + hh * (f(s) * 0.5 + 0.5)))
+        if i: F += [((i - 1) * n + j, (i - 1) * n + (j + 1) % n, i * n + (j + 1) % n, i * n + j) for j in range(n)]
+    F.append(tuple(range(n))); no = _mesh(b, 'nose', V, F, w); no.data.materials.append(dk)
+    for f in no.data.polygons:      # 運転席の窓（黒）
+        c = f.center; t = (c[0] + 10) / 10
+        if 0.50 < t < 0.80 and c[2] > 0.35 + sec(t)[1] * 0.80 and abs(c[1] - 2.2) < sec(t)[0] * 0.8: f.material_index = 1
+    for k in range(9):
+        x = 29.6 + k * 25.2 - (0 if k else 0); L = 12.4 if k else 10.0
+        if k == 0: x = 30 + 10.0 - 9.8 + 0.0
+        b.box((x + (0 if k else 0), 2.2, 2.15), (L, 1.66, 1.78), w, bevel=0.5); b.box((x, 2.2, 1.35), (L - 0.1, 1.675, 0.16), tl)
+        for i in range(int(L * 2 / 1.55) - 1): b.box((x - L + 1.7 + i * 1.55, 0.54, 2.45), (0.46, 0.03, 0.34), lit if (i * 3 + k) % 7 else dk, bevel=0.08)
+    for s in (-1, 1): b.ball((-8.7, 2.2 + s * 0.55, 1.0), 0.16, glow_mat(b, (1, 0.95, 0.85), 22), scale=(1.5, 1, 0.6))
+    b.end(); b.auto_objs['train'] = {'bob': 0.015, 'bobs': 6}
+    l = math.sqrt(1 + 0.35 ** 2 + 0.05 ** 2); b.ball((8000 * 0.35 / l, 8000 / l, 8000 * 0.05 / l), 130, glow_mat(b, (1.0, 0.64, 0.27), 16), subdiv=4)
+    sun(b, d, 5.0, (1, 0.57, 0.28), 0.03); area(b, (-20, -30, 18), (0, 0, 2), 26, 9000, (0.6, 0.72, 1.0)); haze(b, 2600, (1.0, 0.5, 0.27), 0.75, top=300)
+    _cam(b, v, ((-22, -9, 4.4), (4, 2.5, 1.8), 30), {}); b.cam.data.clip_end = 2e5
+
+
+SCENES.update({'cloudsea': cloudsea, 'bullet': bullet})

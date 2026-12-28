@@ -504,7 +504,7 @@ def earth(b, v):
     ball(10.016, 'cloudb').data.materials.append(m); b.end()
     m, g, p = mat(b, 'atm'); g.N.remove(p); lw = g.new('LayerWeight'); lw.inputs[0].default_value = 0.5      # 大気：地平線ほど青く光る
     k = g.math('POWER', lw.outputs['Facing'], 7.0); e = g.new('Emission'); e.inputs[0].default_value = (0.2, 0.48, 1, 1)
-    dt = g.new('VectorMath', operation='DOT_PRODUCT'); g.put(dt.inputs[0], g.new('NewGeometry').outputs['Normal']); S = (-0.62, 0.35, 0.7); dt.inputs[1].default_value = S
+    dt = g.new('VectorMath', operation='DOT_PRODUCT'); g.put(dt.inputs[0], g.new('NewGeometry').outputs['Normal']); S = tuple(v.get('sundir', (-0.62, 0.35, 0.7))); dt.inputs[1].default_value = S
     g.put(e.inputs[1], g.math('MULTIPLY', g.math('MULTIPLY', k, 1.5), g.math('ADD', dt.outputs['Value'], 0.25, True)))
     ad = g.new('AddShader'); g.L.new(g.new('BsdfTransparent').outputs[0], ad.inputs[0]); g.L.new(e.outputs[0], ad.inputs[1]); g.L.new(ad.outputs[0], g.N['Material Output'].inputs['Surface'])
     a = ball(10.157 if v.get('spike') is not None else 10.3, 'atmb'); a.parent = None; a.data.materials.append(m); a.visible_shadow = a.visible_glossy = a.visible_diffuse = False
@@ -513,6 +513,8 @@ def earth(b, v):
     if v.get('cut') and v.get('fall') is not None:      # 穴と、落ちていく人（光る点）
         z0, z1 = v['fall']; b.group('me', (0, -0.12, z0)); b.ball((0, -0.12, z0), 0.2, glow_mat(b, (0.02, 0.62, 0.42), 1.5), subdiv=3); b.ball((0, 0.16, z0), 0.27, glow_mat(b, (0.01, 0.01, 0.01), 0.2), subdiv=3); b.end()
         b.auto_objs['me'] = {'loc': [(0, -0.12, z0), (0, -0.12, z1)], 'ease': v.get('fall_ease', 'inout')}
+    if v.get('parallels'): import real_scenes; real_scenes.parallels(b, v)
+    if v.get('sundir'): area(b, (-14, -16, 34), (0, 0, 8), 26, 9500, (0.42, 0.56, 1.0))      # 夜の側も、うっすら見える
     if v.get('wrap'): import real_scenes; real_scenes.wrap(b, v)
     if v.get('spike') is not None:
         h = float(v['spike']) / 637.1; b.group('spike', (0, 0, 9.995)); r = 0.012 if h > 0.05 else 0.004
