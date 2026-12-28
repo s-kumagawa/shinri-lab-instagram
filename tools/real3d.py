@@ -529,7 +529,7 @@ SCENES = {'desk': desk, 'field': field, 'skyline': skyline, 'earth': earth}
 def dress(b):
     """専用の場面がないとき：普通の場面に、やわらかい影・材質のむら・AgX を足す"""
     sc = b.sc; sc.render.resolution_x, sc.render.resolution_y = RES; sc.cycles.samples = SAMPLES; sc.render.use_persistent_data = True
-    sc.view_settings.view_transform = 'AgX'; sc.view_settings.look = 'AgX - Medium High Contrast'; sc.view_settings.exposure = 0.5
+    sc.view_settings.view_transform = 'AgX'; sc.view_settings.look = 'AgX - Medium High Contrast'; sc.view_settings.exposure = -0.9
     enhance(b); b.auto_objs = {}
 
 
