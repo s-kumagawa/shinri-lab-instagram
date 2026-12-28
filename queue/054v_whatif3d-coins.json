@@ -6,8 +6,8 @@
  "hook": "1円玉を積み上げたら、宇宙まで届く？",
  "hypothesis": "E017",
  "hypotheses": [
-  "E016",
-  "E017"
+  "E017",
+  "E019"
  ],
  "vars": {
   "concept": "whatif",
