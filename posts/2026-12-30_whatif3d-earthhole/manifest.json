@@ -1,0 +1,29 @@
+{
+ "type": "reel",
+ "series": "whatif",
+ "topic": "雑学",
+ "hook": "地球の裏側まで穴を掘って落ちたら、何分で着く？",
+ "test": null,
+ "vars": {
+  "concept": "whatif",
+  "format": "whatif3d_anim",
+  "voice": "voicevox",
+  "visual": "3d_real",
+  "ask": "choice",
+  "theme": "宇宙・地球",
+  "structure": "物語（目的→前進→つまずき→予想→裏切り→答え）",
+  "type": "なってみたら"
+ },
+ "hypothesis": "E019",
+ "hypotheses": [
+  "E017",
+  "E019"
+ ],
+ "caption": "もしも地球の裏側まで穴を掘って飛びこんだら、何分で着く…？\n\n🕳 10秒後：時速350km（新幹線より速い）\n⛰ 1分後：深さ約18km・時速約2,100km（音より速い）\n🔥 19分後：地球の中心。約5,000℃。重力はゼロなのに、時速3万5,000kmで止まれない\n🌊 38分後：裏側に到着！\n→ でも東京の裏側は、ブラジル沖の大西洋。つかまらないと、また落ちて、76分後に日本へ戻ってくる\n\n地球に穴をあけるなら、どこへ行きたい？\nA：ブラジル　B：地球の中心　C：すぐ帰る\nA・B・Cでコメントしてね👇\n\n出典：A. Klotz「The gravity tunnel in a non-uniform Earth」American Journal of Physics 83, 231（2015）（裏側まで約38分）／Dziewonski & Anderson 1981 の地球モデル PREM（途中の速さ・深さはこのモデルで計算）\n※穴の空気・熱・自転の影響は無いものとして計算した目安。実際に掘ることはできません\n音声：VOICEVOX:玄野武宏、VOICEVOX:春日部つむぎ\n\n━━━━━━━━━━\nもしもラボ｜ありえない“もしも”を本当の数字で\n→ @shinri.lab.jp\n━━━━━━━━━━\n\n#もしも #地球 #宇宙 #雑学 #理科",
+ "format": "whatif3d",
+ "media": [
+  "reel.mp4"
+ ],
+ "cover": "reel_cover.jpg",
+ "duration": 57.57807256235828
+}
