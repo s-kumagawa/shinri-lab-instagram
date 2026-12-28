@@ -458,7 +458,7 @@ def skyline(b, v):
         bpy = b.bpy; rnd = random.Random(3)      # 雲海：ふもとにたまる雲
         cm, g, p = mat(b, 'cloudsea'); q = g.new('NewGeometry').outputs['Position']; p.inputs['Base Color'].default_value = (1, 0.88, 0.8, 1); p.inputs['Roughness'].default_value = 1
         s = g.xyz(q); f = g.ramp(g.noise(g.vec(s[0], g.math('MULTIPLY', s[1], 0.5), 0.0), 0.00045, 9, 0.6), (0.44, (0, 0, 0)), (0.62, (0.92, 0.92, 0.92))); g.put(p.inputs['Alpha'], f); g.put(p.inputs['Normal'], g.bump(g.noise(q, 0.0009, 8), 1.0, 300.0))
-        b.box((0, 24000, 620), (22000, 13000, 1), cm)
+        b.box((0, 14000, 620), (60000, 60000, 1), cm)      # カメラの手前まで敷く（切れ目が画面下に見えるため）
     else:
         rnd = random.Random(11); fm = [facade(b, c, i) for i, c in enumerate([(0.42, 0.4, 0.4), (0.3, 0.32, 0.36), (0.5, 0.42, 0.34), (0.24, 0.24, 0.27)])]
         cube = [None] * 4; bpy = b.bpy
@@ -495,7 +495,7 @@ def earth(b, v):
     land = g.ramp(t.outputs[0], (0.35, (0, 0, 0)), (0.65, (1, 1, 1))); n1 = g.noise(co, 1.6, 9, 0.62); n2 = g.noise(co, 9, 8, 0.6)
     lc = g.mix(g.ramp(n1, (0.4, (0, 0, 0)), (0.62, (1, 1, 1))), (0.05, 0.12, 0.03), (0.26, 0.2, 0.1)); lc = g.mix(g.math('MULTIPLY', n2, 0.6), lc, (0.02, 0.06, 0.02))
     oc = g.mix(g.noise(co, 0.8, 5), (0.004, 0.025, 0.09), (0.01, 0.07, 0.17)); g.put(p.inputs['Base Color'], g.mix(land, oc, lc))
-    g.put(p.inputs['Roughness'], g.math('ADD', g.math('MULTIPLY', land, 0.6), 0.28)); g.put(p.inputs['Normal'], g.bump(g.math('MULTIPLY', land, g.noise(co, 14, 8, 0.65)), 0.5, 0.05))
+    g.put(p.inputs['Roughness'], g.math('ADD', g.math('MULTIPLY', land, 0.5), 0.42)); p.inputs['Specular IOR Level'].default_value = 0.1; g.put(p.inputs['Normal'], g.bump(g.math('MULTIPLY', land, g.noise(co, 14, 8, 0.65)), 0.5, 0.05))
     ball(10, 'earthb').data.materials.append(m)
     m, g, p = mat(b, 'clouds'); co = g.new('TexCoord').outputs['Object']; p.inputs['Base Color'].default_value = (1, 1, 1, 1); p.inputs['Roughness'].default_value = 1
     f = g.math('MULTIPLY', g.noise(co, 0.75, 9, 0.62, 0.8), g.math('ADD', g.noise(co, 5.0, 8, 0.62, 0.5), 0.5)); g.put(p.inputs['Alpha'], g.ramp(f, (0.54, (0, 0, 0)), (0.78, (0.85, 0.85, 0.85)))); g.put(p.inputs['Normal'], g.bump(g.noise(co, 6, 8, 0.62), 0.5, 0.04))
