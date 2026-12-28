@@ -59,7 +59,7 @@
      ],
      "mina": "stand",
      "mina_rz": 0,
-     "sun": 0.03,
+     "sun": 0.03, "glint": 0.01,
      "anim": {
       "cam": {
        "loc": [
@@ -661,7 +661,7 @@
      ],
      "mina": "cheer",
      "mina_rz": 160,
-     "sun": 0.06,
+     "sun": 0.06, "glint": 0.012,
      "anim": {
       "cam": {
        "loc": [

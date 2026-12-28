@@ -132,7 +132,7 @@ def _ocean(b, hole=None, size=260, n=330, amp=0.35, deep=(0.004, 0.03, 0.05), sh
 
 
 def sea(b, v):
-    """海。sky: 'dawn'（日の出）/ 'day'。hole＝[x, y, 半径] で海に穴。shore＝true で砂浜。単位 m"""
+    """海。sky: 'dawn'（日の出）/ 'day'。hole＝[x, y, 半径] で海に穴。shore＝true で砂浜。glint＝海に映る太陽の強さ（1 だと白く飛ぶ。砂浜は 0.03 前後）。単位 m"""
     from scene3d import person
     dawn = v.get('sky', 'dawn') == 'dawn'; el = float(v.get('sun', 0.035)); d = (0.02, 1, el) if dawn else (-0.7, 0.5, 0.55); start(b, 0.1)
     if dawn: env(b, (0.08, 0.18, 0.46), (0.95, 0.42, 0.2), d, (1, 0.6, 0.28), 1.6, cloud=0.5, strength=0.8, cloud_col=(1.0, 0.55, 0.4), ground=(0.5, 0.22, 0.12))
@@ -159,8 +159,12 @@ def sea(b, v):
         x, y, z = (list(v.get('mina_at', [0, 0])) + [0])[:3]; b.group('mina', (x, y, z)); person(b, (x, y, z), MINT, v['mina'], rz=math.radians(v.get('mina_rz', 180))); b.end()
     enhance(b)
     if dawn:
-        l = math.sqrt(1 + el * el); D = 9000.0; b.group('sun', (0.02 * D, D / l, D * el / l)); b.ball((0.02 * D, D / l, D * el / l), 150, glow_mat(b, (1.0, 0.62, 0.25), 16), subdiv=4); b.end()
-        sun(b, (0.02, 1, max(el, 0.05)), 4.5, (1, 0.55, 0.25), 0.02); area(b, (3, -9, 7), (0, 0, 1), 7, 420, (0.55, 0.68, 1.0))
+        l = math.sqrt(1 + el * el); D = 9000.0; b.group('sun', (0.02 * D, D / l, D * el / l)); so = b.ball((0.02 * D, D / l, D * el / l), 150, glow_mat(b, (1.0, 0.62, 0.25), 16), subdiv=4); b.end()
+        sun(b, (0.02, 1, max(el, 0.05)), 4.5, (1, 0.55, 0.25), 0.02); gl = float(v.get('glint', 1))
+        if gl < 1:      # 水に映る太陽の白飛びをおさえる：照らす光と、映り込む弱い光に分ける
+            so.visible_glossy = False; bpy.context.object.visible_glossy = False
+            sun(b, (0.02, 1, max(el, 0.05)), 4.5 * gl, (1, 0.5, 0.2), 0.05); bpy.context.object.visible_diffuse = False
+        area(b, (3, -9, 7), (0, 0, 1), 7, 420, (0.55, 0.68, 1.0))
         haze(b, 5200, (1.0, 0.46, 0.22), 0.75, top=260)
     else: sun(b, d, 5.5, (1, 0.95, 0.86)); haze(b, 5200, (0.6, 0.78, 0.92), 0.8)
     _cam(b, v, ((3.2, -7.5, 2.4), (0, 0, 1.6), 28), {}); b.cam.data.clip_end = 1e5
