@@ -495,7 +495,7 @@ def _style(spec):
 
 def _build(b, spec):
     if STYLE['real']:
-        import real3d
+        import real3d; real3d._more()
         if spec['scene'] in real3d.SCENES: return real3d.SCENES[spec['scene']](b, spec)
         SCENES[spec['scene']](b, spec); return real3d.dress(b)
     b.auto_objs = {}; SCENES[spec['scene']](b, spec)

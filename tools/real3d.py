@@ -506,11 +506,37 @@ def earth(b, v):
     g.put(e.inputs[1], g.math('MULTIPLY', g.math('MULTIPLY', k, 1.5), g.math('ADD', dt.outputs['Value'], 0.25, True)))
     ad = g.new('AddShader'); g.L.new(g.new('BsdfTransparent').outputs[0], ad.inputs[0]); g.L.new(e.outputs[0], ad.inputs[1]); g.L.new(ad.outputs[0], g.N['Material Output'].inputs['Surface'])
     a = ball(10.157 if v.get('spike') is not None else 10.3, 'atmb'); a.parent = None; a.data.materials.append(m); a.visible_shadow = a.visible_glossy = a.visible_diffuse = False
-    sun(b, S, 5.0, (1, 0.95, 0.88), 0.01); b.auto_objs['planet'] = {'spin': 3, 'ease': 'linear'}
+    if v.get('cut'): _cut(b)
+    sun(b, S, 5.0, (1, 0.95, 0.88), 0.01); b.auto_objs['planet'] = {'spin': 0 if v.get('cut') else 3, 'ease': 'linear'}
+    if v.get('cut') and v.get('fall') is not None:      # 穴と、落ちていく人（光る点）
+        z0, z1 = v['fall']; b.group('me', (0, -0.12, z0)); b.ball((0, -0.12, z0), 0.2, glow_mat(b, (0.02, 0.62, 0.42), 1.5), subdiv=3); b.ball((0, 0.16, z0), 0.27, glow_mat(b, (0.01, 0.01, 0.01), 0.2), subdiv=3); b.end()
+        b.auto_objs['me'] = {'loc': [(0, -0.12, z0), (0, -0.12, z1)], 'ease': v.get('fall_ease', 'inout')}
     if v.get('spike') is not None:
         h = float(v['spike']) / 637.1; b.group('spike', (0, 0, 9.995)); r = 0.012 if h > 0.05 else 0.004
         b.cyl((0, 0, 9.995 + h / 2), r, h + 0.01, glow_mat(b, (1.0, 0.62, 0.2), 5), verts=24); b.end()
     _cam(b, v, ((0, -38, 6), (0, 0, 2), 50), {'limb': ((0, -1.0, 10.1), (0, 0, 10.02), 30), 'far': ((0, -4.2, 10.75), (0, 0, 10.0), 30)})
+
+
+def _cut(b):
+    """地球を縦に半分に切って、中（マントル・外核・内核）を見せる。手前（-Y）側を外す"""
+    import bmesh
+    bpy = b.bpy
+    for n in ('earthb', 'cloudb', 'atmb'):
+        o = next(o for o in bpy.data.objects if o.name.split('.')[0] == n); bm = bmesh.new(); bm.from_mesh(o.data)
+        bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=(0, 0, 0), plane_no=(0, 1, 0), clear_inner=True); bm.to_mesh(o.data); bm.free()
+    m, g, p = mat(b, 'core'); q = g.new('TexCoord').outputs['Object']; ln = g.new('VectorMath', operation='LENGTH'); g.put(ln.inputs[0], q); r = g.math('DIVIDE', ln.outputs['Value'], 10.0)
+    n = g.noise(q, 0.55, 9, 0.62, 1.4); w = g.math('ADD', r, g.math('MULTIPLY', g.math('SUBTRACT', n, 0.5), 0.05)); n2 = g.noise(q, 1.6, 8, 0.65, 2.0)
+    col = g.ramp(w, (0.0, (1.0, 0.86, 0.5)), (0.185, (1.0, 0.74, 0.32)), (0.2, (1.0, 0.4, 0.07)), (0.53, (0.9, 0.2, 0.025)), (0.55, (0.36, 0.05, 0.014)), (0.95, (0.13, 0.032, 0.014)), (0.985, (0.16, 0.09, 0.05)))
+    col = g.mix(g.math('MULTIPLY', n2, 0.55), col, (0.03, 0.005, 0.002), 'MULTIPLY'); g.put(p.inputs['Base Color'], col); p.inputs['Roughness'].default_value = 0.7
+    g.put(p.inputs['Emission Color'], col); g.put(p.inputs['Emission Strength'], g.ramp(w, (0.0, (3.2,) * 3), (0.19, (2.6,) * 3), (0.21, (1.7,) * 3), (0.53, (1.2,) * 3), (0.56, (0.55,) * 3), (0.97, (0.22,) * 3))); m.cycles.emission_sampling = 'NONE'
+    g.put(p.inputs['Normal'], g.bump(n2, 0.5, 0.12))
+    V = [(0, 0, 0)]; F = []; na, nr = 256, 24
+    for i in range(1, nr + 1):
+        for j in range(na): a = j / na * math.tau; V.append((10 * i / nr * math.cos(a), 0, 10 * i / nr * math.sin(a)))
+    F = [(0, 1 + (j + 1) % na, 1 + j) for j in range(na)] + [(1 + (i - 1) * na + j, 1 + (i - 1) * na + (j + 1) % na, 1 + i * na + (j + 1) % na, 1 + i * na + j) for i in range(1, nr) for j in range(na)]
+    me = bpy.data.meshes.new('disk'); me.from_pydata(V, [], F); me.materials.append(m); bpy.context.collection.objects.link(bpy.data.objects.new('disk', me))
+    b.box((0, -0.02, 0), (0.07, 0.02, 10), (0.01, 0.006, 0.005))      # まっすぐな穴
+    area(b, (-9, -22, 16), (0, 0, 0), 14, 2600, (0.75, 0.86, 1.0))
 
 
 LAT_TURN, LON_TURN = 54.6, 138.7      # 日本（北緯35.4・東経138.7＝富士山）を +Z へ
@@ -524,6 +550,11 @@ def _cam(b, v, default, cams, dof=0, unit=1.0):
 
 
 SCENES = {'desk': desk, 'field': field, 'skyline': skyline, 'earth': earth}
+
+
+def _more():      # 題材ごとの場面（別ファイル。互いに読み込むので最後に登録する）
+    import real_scenes
+    for k, f in real_scenes.SCENES.items(): SCENES.setdefault(k, f)
 
 
 def dress(b):
