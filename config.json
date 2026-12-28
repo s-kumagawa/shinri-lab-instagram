@@ -20,5 +20,10 @@
     "sekai.fushigi"
   ],
   "post_every_days": 3,
-  "post_cadence_since": "2026-12-18"
+  "post_cadence_since": "2026-12-18",
+  "daily_posting": {
+    "from": "2026-12-29",
+    "to": "2027-01-03",
+    "reason": "年末年始は毎日投稿（オーナー 2026-12-28）"
+  }
 }
