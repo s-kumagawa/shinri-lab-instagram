@@ -604,7 +604,7 @@ def vessel(b, v):
     from mathutils import noise as mn, Vector
     thin = bool(v.get('thin')); r = 1.45 if thin else 6.5; bpy = b.bpy; rnd = random.Random(4); start(b, 0.15); env(b, (0.5, 0.08, 0.06), (0.9, 0.22, 0.14), (0, 1, 0), (1, 0.6, 0.4), 1.5, strength=0.5, ground=(0.3, 0.03, 0.03))
     m, g, p = mat(b, 'wall'); q = g.new('TexCoord').outputs['Object']; n = g.noise(q, 0.55 if not thin else 1.6, 8, 0.6, 1.0); vo = g.new('TexVoronoi', feature='DISTANCE_TO_EDGE'); s = g.xyz(q); g.put(vo.inputs['Vector'], g.vec(s[0], g.math('MULTIPLY', s[1], 0.35), s[2])); vo.inputs['Scale'].default_value = 0.55 if not thin else 1.2
-    ed = g.math('SUBTRACT', 1.0, g.math('MULTIPLY', vo.outputs['Distance'], 5.0), True); g.put(p.inputs['Base Color'], g.mix(ed, g.mix(n, (0.5, 0.08, 0.06), (0.85, 0.3, 0.22)), (0.32, 0.03, 0.035))); p.inputs['Roughness'].default_value = 0.35; p.inputs['Coat Weight'].default_value = 0.6; p.inputs['Subsurface Weight'].default_value = 0.35; p.inputs['Subsurface Scale'].default_value = 0.8
+    ed = g.math('SUBTRACT', 1.0, g.math('MULTIPLY', vo.outputs['Distance'], 5.0), True); g.put(p.inputs['Base Color'], g.mix(ed, g.mix(n, (0.5, 0.08, 0.06), (0.85, 0.3, 0.22)), (0.32, 0.03, 0.035))); p.inputs['Roughness'].default_value = 0.35 if thin else 0.62; p.inputs['Coat Weight'].default_value = 0.6 if thin else 0.08; p.inputs['Subsurface Weight'].default_value = 0.35; p.inputs['Subsurface Scale'].default_value = 0.8
     p.inputs['Emission Color'].default_value = (0.9, 0.10, 0.06, 1); p.inputs['Emission Strength'].default_value = 0.09; g.put(p.inputs['Normal'], g.bump(g.math('ADD', n, g.math('MULTIPLY', ed, -0.4)), 0.7, 0.35 if not thin else 0.1)); V, F, na, nz = [], [], 80, 260; L = 150 if not thin else 60; bx = lambda y: (0.0016 * y * y if not thin else 0.006 * y * y) * (1 if y > 0 else 0.3)
     for i in range(nz + 1):
         y = -14 + (L + 14) * i / nz
@@ -622,7 +622,7 @@ def vessel(b, v):
         if gi == 1 and not thin:
             for y, x, z in ((24, 2.9, -2.6), (62, -2.0, 2.4)): b.ball((bx(y) + x, y, z), 1.75, wh, subdiv=5)
         b.end(); u = 1 + 0.18 * gi; b.auto_objs[f'flow{gi}'] = {'loc': [(0, -sp * u * .5, 0), (0, sp * u * .5, 0)], 'ease': 'linear'}
-    area(b, (0, -6, r * 0.6), (0, 20, 0), r * .5, 380 if not thin else 75, (1, 0.86, 0.76)); area(b, (bx(45), 45 if not thin else 26, 0), (0, 0, 0), r * .9, 2600 if not thin else 420, (1, 0.5, 0.3)); haze(b, 62 if not thin else 26, (0.42, 0.045, 0.03), 0.85)
+    area(b, (0, -6, r * 0.6), (0, 20, 0), r * .5, 380 if not thin else 75, (1, 0.86, 0.76)); area(b, (bx(45), 45 if not thin else 26, 0), (0, 0, 0), r * .9, 1500 if not thin else 420, (1, 0.5, 0.3)); haze(b, 62 if not thin else 26, (0.42, 0.045, 0.03), 0.85)
     if not thin: dust(b, (0, 16, 0), (r * 1.5, 40, r * 1.5), 90, 0.05, (1, 0.8, 0.5), 2, (0, sp, 0))
     _cam(b, v, ((0, -7.5, 0.4), (0.4, 20, 0), 24), {})
 
@@ -630,7 +630,7 @@ def vessel(b, v):
 def body(b, v):
     """暗い部屋に立つ、血管が赤く光って見える人（体の中は模式図）。単位 m"""
     from mathutils import noise as mn, Vector
-    start(b, 0.1); bpy = b.bpy; rnd = random.Random(3); env(b, (0.01, 0.02, 0.05), (0.03, 0.06, 0.12), (-0.6, 0.4, 0.6), (0.3, 0.5, 0.9), 0.4, strength=0.7, ground=(0.01, 0.015, 0.03)); fl = pbr(b, (0.03, 0.04, 0.06), 0.18, coat=0.6, scale=1.5); b.box((0, 0, -0.05), (60000, 60000, 0.05), fl)
+    start(b, 0.1); bpy = b.bpy; rnd = random.Random(3); env(b, (0.01, 0.02, 0.05), (0.03, 0.06, 0.12), (-0.6, 0.4, 0.6), (0.3, 0.5, 0.9), 0.4, strength=0.7, ground=(0.03, 0.06, 0.12)); fl = pbr(b, (0.03, 0.04, 0.06), 0.18, coat=0.6, scale=1.5); b.box((0, 0, -0.05), (60000, 60000, 0.05), fl)
     J = {'head': (0, 0, 1.58), 'neck': (0, 0, 1.42), 'chest': (0, 0, 1.22), 'pel': (0, 0, 0.92)}; limbs = []
     for s in (-1, 1):
         sh, el, wr, hd = (s * .19, 0, 1.38), (s * .33, .02, 1.12), (s * .46, -.03, .90), (s * .50, -.05, .80); hp, kn, an, ft = (s * .10, 0, .90), (s * .13, -.02, .49), (s * .15, .01, .09), (s * .17, -.13, .03); limbs += [((sh, el), .052, .041), ((el, wr), .041, .029), ((wr, hd), .032, .026), ((hp, kn), .082, .056), ((kn, an), .052, .034), ((an, ft), .036, .03)]
@@ -657,12 +657,13 @@ def body(b, v):
         for (a, c), r0, r1 in limbs: tube([(x + off, y, z) for x, y, z in path(a, c, .004)], .0045 if r0 > .035 else .003, m)
     for (a, c), r0, r1 in limbs:      # 細い枝
         for _ in range(int(150 * r0 / .05)):
-            t = rnd.random(); P = Vector(a).lerp(Vector(c), t); D = Vector((rnd.gauss(0, 1), rnd.gauss(0, 1), rnd.gauss(0, .9))).normalized(); rr = (r0 + (r1 - r0) * t) * .74; q1 = P + D * rr * .5 + Vector((0, 0, rnd.gauss(0, .02))); q2 = P + D * rr + Vector((0, 0, rnd.gauss(0, .03))); tube([tuple(P), tuple(q1), tuple(q2)], .0011, fine)
+            t = rnd.random(); P = Vector(a).lerp(Vector(c), t); ax = (Vector(c) - Vector(a)).normalized(); D = Vector((rnd.gauss(0, 1), rnd.gauss(0, 1), rnd.gauss(0, .9))); D = (D - ax * D.dot(ax)).normalized(); rr = (r0 + (r1 - r0) * t) * .62; q1 = P + D * rr * .5 + ax * rnd.gauss(0, .02); q2 = P + D * rr + ax * rnd.gauss(0, .025); tube([tuple(P), tuple(q1), tuple(q2)], .0011, fine)
     for _ in range(1100):
         z = rnd.uniform(.88, 1.42); t = (z - .9) / .5; w = .15 + .05 * math.sin(t * 2.6 - .5); a = rnd.uniform(0, 6.28); q = rnd.uniform(.35, .80); P = (w * q * math.cos(a), .085 * q * math.sin(a), z); P0 = (P[0] * .35, P[1] * .3, z + rnd.gauss(0, .04)); tube([P0, tuple((x + y) / 2 + rnd.gauss(0, .012) for x, y in zip(P0, P)), P], .0012, fine)
     for _ in range(420): a, u = rnd.uniform(0, 6.28), rnd.uniform(-1, 1); k = math.sqrt(1 - u * u); P = (.085 * k * math.cos(a), .098 * k * math.sin(a), 1.60 + .115 * u); P0 = (P[0] * .3, P[1] * .3, 1.56 + .06 * u); tube([P0, tuple((x + y) / 2 + rnd.gauss(0, .012) for x, y in zip(P0, P)), P], .001, fine)
-    b.end(); b.group('heart', (.03, -.03, 1.25)); hm = glow_mat(b, (1.0, 0.04, 0.025), 1.6); b.ball((.03, -.03, 1.25), .042, hm, scale=(1, .85, 1.2), subdiv=4); b.ball((.0, -.03, 1.275), .03, hm, subdiv=4); b.end(); b.auto_objs['heart'] = {'bob': 0.004, 'bobs': 5}
-    area(b, (-1.6, -1.2, 2.4), (0, 0, 1.1), 1.0, 30, (0.4, 0.6, 1.0)); haze(b, 14, (0.03, 0.06, 0.12), 0.95); dust(b, (0, 0, 1.1), (1.8, 1.4, 1.8), 90, 0.0028, (0.5, 0.75, 1), 4, (0.05, 0.02, 0.1)); _cam(b, v, ((0.5, -3.0, 1.25), (0, 0, 0.95), 35), {}); b.cam.data.clip_end = 3e5
+    b.end(); b.group('heart', (.03, -.03, 1.25)); hm = pbr(b, (0.62, 0.03, 0.025), 0.3, scale=60, vary=0.25, bump=0.5, dist=0.002, coat=0.8, emit=0.22); [b.ball(P_, k_, hm, scale=s_, subdiv=4) for P_, k_, s_ in (((.034, -.03, 1.243), .036, (.95, .85, 1.25)), ((.012, -.034, 1.272), .027, (1, .9, 1)), ((.042, -.028, 1.278), .022, (1, .9, 1)))]; b.cyl((.012, -.03, 1.305), .0095, .05, hm); b.cyl((.032, -.026, 1.305), .008, .04, hm);
+    area(b, (.35, -.7, 1.6), (.02, 0, 1.25), .25, 5, (1, .85, .8)); b.end(); b.auto_objs['heart'] = {'bob': 0.004, 'bobs': 5}
+    area(b, (-1.6, -1.2, 2.4), (0, 0, 1.1), 1.0, 30, (0.4, 0.6, 1.0)); haze(b, 9, (0.03, 0.06, 0.12), 0.7); dust(b, (0, 0, 1.1), (1.8, 1.4, 1.8), 90, 0.0028, (0.5, 0.75, 1), 4, (0.05, 0.02, 0.1)); _cam(b, v, ((0.5, -3.0, 1.25), (0, 0, 0.95), 35), {}); b.cam.data.clip_end = 3e5
 
 
 SCENES.update({'vessel': vessel, 'body': body})
