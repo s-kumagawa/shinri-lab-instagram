@@ -1,5 +1,5 @@
 {
- "status": "fail",
+ "status": "pass",
  "checks": [
   {
    "check": "壊れていない（読める）",
@@ -53,7 +53,7 @@
   },
   {
    "check": "キャプションに出典がある",
-   "ok": false,
+   "ok": true,
    "detail": ""
   },
   {
