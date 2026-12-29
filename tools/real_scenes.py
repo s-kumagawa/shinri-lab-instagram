@@ -520,8 +520,8 @@ def snowsky(b, v):
 
 
 def lattice(b, v):
-    """氷の中：水の分子が六角形に手をつないで並ぶ。単位は自由"""
-    start(b, 0.2); bpy = b.bpy; rnd = random.Random(2); env(b, (0.01, 0.05, 0.16), (0.03, 0.14, 0.34), (-0.5, 0.6, 0.6), (0.5, 0.8, 1.0), 2.0, strength=0.9, ground=(0.01, 0.04, 0.12))
+    """氷の中：水の分子が六角形に手をつないで並ぶ。far＝遠くまで見せる（背景の境目を消す）。単位は自由"""
+    start(b, 0.2); bpy = b.bpy; rnd = random.Random(2); env(b, (0.01, 0.05, 0.16), (0.03, 0.14, 0.34), (-0.5, 0.6, 0.6), (0.5, 0.8, 1.0), 2.0, strength=0.9, ground=(0.03, 0.14, 0.34) if v.get('far') else (0.01, 0.04, 0.12))
     ox = pbr(b, (0.72, 0.045, 0.04), 0.16, scale=2, vary=0.06, coat=1.0, sss=0.15, sss_r=0.1); hy = pbr(b, (0.86, 0.9, 0.95), 0.18, scale=2, vary=0.03, coat=1.0); bd = pbr(b, (0.55, 0.8, 1.0), 0.2, emit=0.35)
     s = 0.62; L = []; a1 = (s * math.sqrt(3), 0); a2 = (s * math.sqrt(3) / 2, s * 1.5)
     def inst(first, P, sc=1.0):
