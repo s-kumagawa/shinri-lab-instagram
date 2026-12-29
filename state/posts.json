@@ -2815,5 +2815,32 @@
    "reels_skip_rate": 46.8,
    "reposts": 0
   }
+ },
+ {
+  "media_id": "17971761939233099",
+  "permalink": "https://www.instagram.com/reel/Dhh5bhCO8oW/",
+  "timestamp": "2026-12-29T10:48:12+0000",
+  "type": "reel",
+  "slug": "2026-12-29_whatif3d-coins",
+  "topic": "雑学",
+  "hook": "1円玉を積み上げたら、宇宙まで届く？",
+  "test": null,
+  "series": "whatif",
+  "format": "whatif3d",
+  "vars": {
+   "concept": "whatif",
+   "format": "whatif3d_anim",
+   "voice": "voicevox",
+   "visual": "3d_real",
+   "ask": "choice",
+   "theme": "学校・仕事・お金",
+   "structure": "物語（目的→前進→つまずき→予想→裏切り→答え）"
+  },
+  "hypothesis": "E017",
+  "hypotheses": [
+   "E017",
+   "E019"
+  ],
+  "duration": 52.45340136054422
  }
 ]
