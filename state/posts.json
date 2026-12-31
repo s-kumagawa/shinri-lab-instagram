@@ -2902,6 +2902,23 @@
    "E017",
    "E019"
   ],
-  "duration": 57.57807256235828
+  "duration": 57.57807256235828,
+  "d1": {
+   "auto": true,
+   "age_h": 24,
+   "measured_at": "2026-12-31T19:45",
+   "reach": 357,
+   "views": 416,
+   "likes": 2,
+   "comments": 0,
+   "saved": 0,
+   "shares": 0,
+   "follows": null,
+   "profile_visits": null,
+   "ig_reels_avg_watch_time": 19133,
+   "reels_skip_rate": 48.4,
+   "reposts": 0
+  },
+  "follower_delta_d1": 0
  }
 ]
