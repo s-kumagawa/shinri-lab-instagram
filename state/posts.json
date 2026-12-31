@@ -2920,5 +2920,33 @@
    "reposts": 0
   },
   "follower_delta_d1": 0
+ },
+ {
+  "media_id": "17934679353182901",
+  "permalink": "https://www.instagram.com/reel/DhnC-nXOX79/",
+  "timestamp": "2026-12-31T10:47:55+0000",
+  "type": "reel",
+  "slug": "2026-12-31_whatif3d-soba",
+  "topic": "雑学",
+  "hook": "年越しそばを1本につないだら、月まで届く？",
+  "test": null,
+  "series": "whatif",
+  "format": "whatif3d",
+  "vars": {
+   "concept": "whatif",
+   "format": "whatif3d_anim",
+   "voice": "voicevox",
+   "visual": "3d_real",
+   "ask": "choice",
+   "theme": "食べ物",
+   "structure": "物語（目的→前進→つまずき→予想→裏切り→答え）",
+   "type": "比べたら"
+  },
+  "hypothesis": "E019",
+  "hypotheses": [
+   "E017",
+   "E019"
+  ],
+  "duration": 54.226122448979595
  }
 ]
