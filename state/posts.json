@@ -3058,5 +3058,33 @@
    "reposts": 0
   },
   "follower_delta_d1": 0
+ },
+ {
+  "media_id": "17967577032255013",
+  "permalink": "https://www.instagram.com/reel/DhsMrmeiJ6m/",
+  "timestamp": "2027-01-02T10:48:58+0000",
+  "type": "reel",
+  "slug": "2027-01-02_whatif3d-snowflake",
+  "topic": "雑学",
+  "hook": "雪の結晶に乗って、雲から家まで帰れる？",
+  "test": null,
+  "series": "whatif",
+  "format": "whatif3d",
+  "vars": {
+   "concept": "whatif",
+   "format": "whatif3d_anim",
+   "voice": "voicevox",
+   "visual": "3d_real",
+   "ask": "choice",
+   "theme": "天気・自然災害",
+   "structure": "物語（目的→前進→つまずき→予想→裏切り→答え）",
+   "type": "なってみたら"
+  },
+  "hypothesis": "E019",
+  "hypotheses": [
+   "E017",
+   "E019"
+  ],
+  "duration": 53.91480725623583
  }
 ]
